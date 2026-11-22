@@ -2404,3 +2404,37 @@ fn test_comparison_last_use_of_mut_ref_on_right() {
             &lifetime.upcast() = ?lt_1"#]],
     );
 }
+
+#[test]
+fn trait_impl_can_constrain_an_inferred_region() {
+    FormalityTest::new(crates![crate foo {
+        trait Static {}
+        impl Static for &'static u32 {}
+        fn needs<'b>(y: &'b u32) -> () where &'b u32: Static { }
+        fn caller(r: &'static u32) -> () {
+            exists<'b> {
+                let y: &'b u32 = r;
+                needs::<'b>(y);
+            }
+        }
+    }])
+    .skip_execute()
+    .ok()
+}
+
+#[test]
+fn trait_bound_and_impl_region_constraints_have_a_weakest_choice() {
+    FormalityTest::new(crates![crate foo {
+        trait Super {}
+        impl Super for &'static u32 {}
+        fn needs<'b>(y: &'b u32) -> () where &'b u32: Super { }
+        fn caller<'a>(x: &'a u32) -> () where &'a u32: Super {
+            exists<'b> {
+                let y: &'b u32 = x;
+                needs::<'b>(y);
+            }
+        }
+    }])
+    .skip_execute()
+    .ok()
+}
