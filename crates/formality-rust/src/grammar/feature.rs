@@ -14,6 +14,8 @@ pub enum FeatureGateName {
     PoloniusAlpha,
     #[grammar(branch_specialization)]
     BranchSpecialization,
+    #[grammar(spec_commit_and_verify)]
+    SpecCommitAndVerify,
     #[grammar(non_lifetime_binders)]
     NonLifetimeBinders,
     // #![feature(negative_impls)]

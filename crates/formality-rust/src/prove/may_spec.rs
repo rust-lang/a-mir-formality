@@ -1,6 +1,6 @@
 //! `may_spec(goal)` asks for one decision that covers the entire wrapped goal.
 
-use crate::grammar::{Crate, Crates, Predicate, Predicates, Substitution};
+use crate::grammar::{Crate, Crates, FeatureGateName, Predicate, Predicates, Substitution};
 use crate::prove::{
     binder_scope::enter_existentially,
     decls::Program,
@@ -9,10 +9,40 @@ use crate::prove::{
     prove_via::prove_via,
     Constraints,
 };
-use formality_core::judgment_fn;
+use formality_core::{
+    judgment::{ProofTree, Scope},
+    judgment_fn, ProvenSet,
+};
 
-fn leaves_no_region_constraints(env: &Env, c: &Constraints) -> bool {
-    c.env().pending().len() == env.pending().len() && c.substitution().is_empty()
+fn allowed_by_mode(decls: &Program, _env: &Env, c: &Constraints) -> bool {
+    decls.feature_gate_enabled(&FeatureGateName::SpecCommitAndVerify)
+        || (c.env().pending().is_empty() && c.substitution().is_empty())
+}
+
+struct DecideScope {
+    pending: Vec<Predicate>,
+}
+
+fn enter_decide_scope(decls: &Program, env: &Env) -> (DecideScope, Env) {
+    if decls.feature_gate_enabled(&FeatureGateName::SpecCommitAndVerify) {
+        (DecideScope { pending: vec![] }, env.clone())
+    } else {
+        (
+            DecideScope {
+                pending: env.pending().to_vec(),
+            },
+            env.without_pending(),
+        )
+    }
+}
+
+impl Scope<(Constraints,)> for DecideScope {
+    fn leave(&self, (mut c,): (Constraints,)) -> ProvenSet<(Constraints,)> {
+        for pending in &self.pending {
+            c.env = c.env.with_pending(pending.clone());
+        }
+        ProvenSet::singleton(((c,), ProofTree::leaf("leave positive decision")))
+    }
 }
 
 /// Search for a witness at any instantiation of the free variables.
@@ -73,15 +103,17 @@ judgment_fn! {
 
         (
             (a in assumptions)!
-            (prove_via(decls, env, assumptions, a, Predicate::may_spec(goal)) => c)
-            (if leaves_no_region_constraints(&env, &c))
+            (scope(enter_decide_scope(&decls, &env) => decision_env) with(c)
+                (prove_via(decls, decision_env, assumptions, a, Predicate::may_spec(goal)) => c)
+                (if allowed_by_mode(&decls, &env, &c)))
             ----------------------------- ("assumption")
             (decide(decls, env, assumptions, goal) => c)
         )
 
         (
-            (prove(decls, env, assumptions, goal) => c)
-            (if leaves_no_region_constraints(&env, &c))
+            (scope(enter_decide_scope(&decls, &env) => decision_env) with(c)
+                (prove(decls, decision_env, assumptions, goal) => c)
+                (if allowed_by_mode(&decls, &env, &c)))
             ----------------------------- ("holds")
             (decide(decls, env, assumptions, goal) => c)
         )

@@ -1,5 +1,5 @@
 //! Explicit `may_spec` where-clauses and the obligations they put on callers.
-//! Behavior tests snapshot the strict decision with `FormalityTest::spec_modes`.
+//! Behavior tests snapshot both decision modes with `FormalityTest::spec_modes`.
 
 use a_mir_formality::{crates, FormalityTest};
 use expect_test::expect;
@@ -161,6 +161,7 @@ fn may_spec_concrete_caller_decides() {
     }])
     .spec_modes(expect![[r#"
         strict: ok, prints ""
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -180,6 +181,7 @@ fn may_spec_generic_caller_without_bound() {
 
             the rule "trait implied bound" at (prove_predicate.rs) failed because
               expression evaluated to an empty collection: `decls.trait_invariants()`
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -194,6 +196,7 @@ fn may_spec_generic_caller_with_positive_bound() {
     }])
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -208,6 +211,7 @@ fn may_spec_generic_caller_with_may_spec_bound() {
     }])
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -233,6 +237,7 @@ fn may_spec_subtrait_bound_does_not_decide_supertrait() {
             crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: Sub(!ty_0), via: @ may_spec(Sub(!ty_0)), assumptions: {@ may_spec(Sub(!ty_0))}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
 
             crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: Sub(!ty_0), via: Super(?ty_1), assumptions: {@ may_spec(Sub(!ty_0))}, env: Env { variables: [!ty_0, ?ty_1], bias: Soundness, pending: [], allow_pending_outlives: true } }
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -256,6 +261,7 @@ fn may_spec_supertrait_bound_does_not_decide_subtrait() {
             crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: Sub(!ty_0), via: @ may_spec(Super(!ty_0)), assumptions: {@ may_spec(Super(!ty_0))}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
 
             crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: Sub(!ty_0), via: Super(?ty_1), assumptions: {@ may_spec(Super(!ty_0))}, env: Env { variables: [!ty_0, ?ty_1], bias: Soundness, pending: [], allow_pending_outlives: true } }
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -271,6 +277,7 @@ fn may_spec_two_bounds() {
     }])
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -292,6 +299,7 @@ fn may_spec_negative_impl_does_not_decide_generic() {
 
             the rule "trait implied bound" at (prove_predicate.rs) failed because
               expression evaluated to an empty collection: `decls.trait_invariants()`
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -315,6 +323,7 @@ fn may_spec_non_lifetime_binder_is_undecided() {
 
             the rule "local" at (nll.rs) failed because
               unknown local variable `spec`
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -338,6 +347,7 @@ fn may_spec_decided_downstream() {
     .skip_execute()
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -352,6 +362,7 @@ fn may_spec_higher_ranked_bound_decides_instance() {
     }])
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -366,6 +377,7 @@ fn may_spec_higher_ranked_bound_decides_same_bound() {
     }])
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -386,6 +398,7 @@ fn may_spec_higher_ranked_bound_lifetime_dependent_undecided() {
 
             failed at (proven_set.rs) because
               `!lt_1 : ' static` cannot be restated without `!lt_1`
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -406,6 +419,7 @@ fn may_spec_nested_higher_ranked_bound_lifetime_dependent_undecided() {
 
             failed at (proven_set.rs) because
               `!lt_2 : ' static` cannot be restated without `!lt_2`
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -423,6 +437,7 @@ fn may_spec_refutes_higher_ranked_impl_for_static() {
     }])
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -446,6 +461,7 @@ fn may_spec_instance_bound_does_not_decide_higher_ranked() {
 
             the rule "trait implied bound" at (prove_predicate.rs) failed because
               expression evaluated to an empty collection: `decls.trait_invariants()`
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -461,6 +477,7 @@ fn may_spec_signature_outlives_can_decide_a_bound() {
     }])
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -513,6 +530,7 @@ fn may_spec_generic_wrapper_decided_by_coherence() {
     .skip_execute()
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -535,6 +553,7 @@ fn may_spec_generic_wrapper_decided_by_coherence_with_local_region() {
     .skip_execute()
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -554,6 +573,7 @@ fn may_spec_upstream_wrapper_without_an_impl_is_decided() {
     ])
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -574,6 +594,7 @@ fn may_spec_probe_checks_impl_prerequisites_across_crates() {
     ])
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -605,6 +626,7 @@ fn may_spec_probe_allows_a_downstream_impl_for_a_prerequisite() {
 
             the rule "trait implied bound" at (prove_predicate.rs) failed because
               expression evaluated to an empty collection: `decls.trait_invariants()`
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -630,14 +652,9 @@ fn may_spec_probe_accounts_for_a_lifetime_dependent_downstream_impl() {
               condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
 
             the rule "holds" at (may_spec.rs) failed because
-              condition evaluated to false: `leaves_no_region_constraints(&env, &c)`
-                &env = Env { variables: [!lt_0], bias: Soundness, pending: [], allow_pending_outlives: true }
-                &c = Constraints { env: Env { variables: [!lt_0], bias: Soundness, pending: [!lt_0 : ' static], allow_pending_outlives: true }, known_true: true, substitution: {} }
-
-            the rule "holds" at (may_spec.rs) failed because
-              condition evaluated to false: `leaves_no_region_constraints(&env, &c)`
-                &env = Env { variables: [!lt_0], bias: Soundness, pending: [], allow_pending_outlives: true }
-                &c = Constraints { env: Env { variables: [!lt_0], bias: Soundness, pending: [' static : !lt_0, !lt_0 : ' static], allow_pending_outlives: true }, known_true: true, substitution: {} }
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+        commit-and-verify: err:
+            crates/formality-rust/src/check/borrow_check/outlives.rs:56:1: no applicable rules for can_outlive { param_a: !lt_1, param_b: ' static, assumptions: {}, env: TypeckEnv { env: Env { variables: [!lt_1], bias: Soundness, pending: [], allow_pending_outlives: false }, output_ty: Some(()) }, outlives: {pending_outlives(!lt_1, ' static)} }
     "#]]);
 }
 
@@ -657,6 +674,7 @@ fn may_spec_upstream_trait_local_wrapper_decided_by_coherence() {
     ])
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -676,6 +694,7 @@ fn may_spec_reference_can_be_decided_downstream() {
 
             the rule "trait implied bound" at (prove_predicate.rs) failed because
               expression evaluated to an empty collection: `decls.trait_invariants()`
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -709,6 +728,75 @@ fn may_spec_impl_can_overlap_after_instantiation() {
               condition evaluated to false: `impl_a == impl_b`
                 impl_a = impl <ty> Bar for ^ty0_0 where may_spec(^ty0_0 : Baz) { }
                 impl_b = impl <ty> Bar for ^ty0_0 where ^ty0_0 : Bound { }
+        commit-and-verify: as strict
+    "#]]);
+}
+
+#[test]
+fn may_spec_local_region_borrowed_from_static() {
+    FormalityTest::new(crates![crate foo {
+        trait Static {}
+        impl Static for &'static u32 {}
+        fn spec<'b>(y: &'b u32) -> () where may_spec(&'b u32: Static) { }
+        fn caller(r: &'static u32) -> () {
+            exists<'x> {
+                let y: &'x u32 = r;
+                spec::<'x>(y);
+            }
+        }
+    }])
+    .spec_modes(expect![[r#"
+        strict: err:
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Static(&?lt_0 u32)), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            the rule "does not hold" at (may_spec.rs) failed because
+              condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
+
+            the rule "holds" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Static(&?lt_0 u32)), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            the rule "does not hold" at (may_spec.rs) failed because
+              condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
+
+            the rule "holds" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+        commit-and-verify: ok
+    "#]]);
+}
+
+#[test]
+fn may_spec_local_region_required_by_callee() {
+    FormalityTest::new(crates![crate foo {
+        trait Static {}
+        impl<'a> Static for &'a u32 where 'a: 'static {}
+        fn spec<'b>(y: &'b u32) -> () where 'b: 'static, may_spec(&'b u32: Static) { }
+        fn caller(r: &'static u32) -> () {
+            exists<'x> {
+                let y: &'x u32 = r;
+                spec::<'x>(y);
+            }
+        }
+    }])
+    .spec_modes(expect![[r#"
+        strict: err:
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Static(&?lt_0 u32)), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            the rule "does not hold" at (may_spec.rs) failed because
+              condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
+
+            the rule "holds" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Static(&?lt_0 u32)), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            the rule "does not hold" at (may_spec.rs) failed because
+              condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
+
+            the rule "holds" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+        commit-and-verify: ok
     "#]]);
 }
 
@@ -728,6 +816,7 @@ fn may_spec_refutes_unimplemented_trait_with_callee_outlives_bound() {
     }])
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -820,6 +909,7 @@ fn may_spec_cannot_refute_an_impl_with_an_undecided_may_spec_bound() {
 
             the rule "trait implied bound" at (prove_predicate.rs) failed because
               expression evaluated to an empty collection: `decls.trait_invariants()`
+        commit-and-verify: as strict
     "#]]);
 }
 
@@ -838,6 +928,232 @@ fn may_spec_can_refute_an_impl_with_an_impossible_bound() {
     }])
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
+    "#]]);
+}
+
+#[test]
+fn may_spec_on_impl_decided_inside_a_proof() {
+    FormalityTest::new(crates![crate foo {
+        trait Static {}
+        impl Static for &'static u32 {}
+        trait Baz {}
+        impl<T> Baz for T where may_spec(T: Static) {}
+        fn needs_baz<T>() -> () where T: Baz { }
+        fn caller(r: &'static u32) -> () {
+            exists<'x> {
+                let y: &'x u32 = r;
+                needs_baz::<&'x u32>();
+            }
+        }
+    }])
+    .spec_modes(expect![[r#"
+        strict: err:
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: Baz(&?lt_0 u32), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Static(&?lt_0 u32)), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0), Baz(&?lt_0 u32)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Static(&?lt_0 u32)), via: Baz(&?lt_0 u32), assumptions: {@ wf(?lt_0), Baz(&?lt_0 u32)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            the rule "does not hold" at (may_spec.rs) failed because
+              condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
+
+            the rule "holds" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+
+            the rule "trait implied bound" at (prove_predicate.rs) failed because
+              expression evaluated to an empty collection: `decls.trait_invariants()`
+
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: Baz(&?lt_0 u32), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Static(&?lt_0 u32)), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0), Baz(&?lt_0 u32)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Static(&?lt_0 u32)), via: Baz(&?lt_0 u32), assumptions: {@ wf(?lt_0), Baz(&?lt_0 u32)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            the rule "does not hold" at (may_spec.rs) failed because
+              condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
+
+            the rule "holds" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+
+            the rule "trait implied bound" at (prove_predicate.rs) failed because
+              expression evaluated to an empty collection: `decls.trait_invariants()`
+        commit-and-verify: ok
+    "#]]);
+}
+
+#[test]
+fn may_spec_local_region_bound_and_impl_incomparable() {
+    FormalityTest::new(crates![crate foo {
+        trait Super {}
+        impl Super for &'static u32 {}
+        fn spec<'x>(y: &'x u32) -> () where may_spec(&'x u32: Super) { }
+        fn caller<'a>(x: &'a u32) -> () where may_spec(&'a u32: Super) {
+            exists<'x> {
+                let local: u32 = 0_u32;
+                let y: &'x u32 = &'x local;
+                spec::<'x>(y);
+            }
+        }
+    }])
+    .spec_modes(expect![[r#"
+        strict: err:
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Super(&?lt_0 u32)), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0), @ may_spec(Super(&!lt_1 u32))}, env: Env { variables: [!lt_1, ?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            the rule "assumption" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+
+            the rule "does not hold" at (may_spec.rs) failed because
+              condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
+
+            the rule "holds" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+        commit-and-verify: err:
+            failed at (proven_set.rs) because
+              no weakest set of region constraints among [{pending_outlives(' static, ?lt_2), pending_outlives(?lt_2, ' static)}, {pending_outlives(!lt_1, ?lt_2), pending_outlives(?lt_2, !lt_1)}, {pending_outlives(' static, ?lt_2), pending_outlives(?lt_2, ' static)}, {pending_outlives(!lt_1, ?lt_2), pending_outlives(?lt_2, !lt_1)}, {pending_outlives(?lt_2, ' static)}]
+    "#]]);
+}
+
+#[test]
+fn may_spec_local_region_bound_accepted() {
+    FormalityTest::new(crates![crate foo {
+        trait Super {}
+        impl Super for &'static u32 {}
+        fn spec<'x>(y: &'x u32) -> () where may_spec(&'x u32: Super) { }
+        fn caller<'a>(x: &'a u32) -> () where may_spec(&'a u32: Super) {
+            exists<'x> {
+                let y: &'x u32 = x;
+                spec::<'x>(y);
+            }
+        }
+    }])
+    .spec_modes(expect![[r#"
+        strict: err:
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Super(&?lt_0 u32)), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0), @ may_spec(Super(&!lt_1 u32))}, env: Env { variables: [!lt_1, ?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            the rule "assumption" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+
+            the rule "does not hold" at (may_spec.rs) failed because
+              condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
+
+            the rule "holds" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Super(&?lt_0 u32)), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0), @ may_spec(Super(&!lt_1 u32))}, env: Env { variables: [!lt_1, ?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            the rule "assumption" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+
+            the rule "does not hold" at (may_spec.rs) failed because
+              condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
+
+            the rule "holds" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+        commit-and-verify: ok
+    "#]]);
+}
+
+#[test]
+fn may_spec_cannot_extend_signature_lifetime_to_static() {
+    FormalityTest::new(crates![crate foo {
+        trait Static {}
+        impl Static for &'static u32 {}
+        fn spec<'b>(y: &'b u32) -> () where may_spec(&'b u32: Static) { }
+        fn caller<'a>(r: &'a u32) -> () {
+            exists<'x> {
+                let y: &'x u32 = r;
+                spec::<'x>(y);
+            }
+        }
+    }])
+    .spec_modes(expect![[r#"
+        strict: err:
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Static(&?lt_0 u32)), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            the rule "does not hold" at (may_spec.rs) failed because
+              condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
+
+            the rule "holds" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Static(&?lt_0 u32)), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            the rule "does not hold" at (may_spec.rs) failed because
+              condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
+
+            the rule "holds" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+        commit-and-verify: err:
+            crates/formality-rust/src/check/borrow_check/outlives.rs:56:1: no applicable rules for can_outlive { param_a: !lt_1, param_b: ' static, assumptions: {@ wf(?lt_2)}, env: TypeckEnv { env: Env { variables: [!lt_1, ?lt_2], bias: Soundness, pending: [], allow_pending_outlives: false }, output_ty: Some(()) }, outlives: {pending_outlives(!lt_1, ?lt_2), pending_outlives(?lt_2, ' static)} }
+
+            crates/formality-rust/src/check/borrow_check/outlives.rs:56:1: no applicable rules for can_outlive { param_a: !lt_1, param_b: ' static, assumptions: {@ wf(?lt_2)}, env: TypeckEnv { env: Env { variables: [!lt_1, ?lt_2], bias: Soundness, pending: [], allow_pending_outlives: false }, output_ty: Some(()) }, outlives: {pending_outlives(!lt_1, ?lt_2), pending_outlives(?lt_2, ' static)} }
+    "#]]);
+}
+
+#[test]
+fn may_spec_cannot_extend_local_borrow_to_static() {
+    FormalityTest::new(crates![crate foo {
+        trait Static {}
+        impl Static for &'static u32 {}
+        fn spec<'a>(y: &'a u32) -> () where may_spec(&'a u32: Static) { }
+        fn caller() -> () {
+            exists<'x> {
+                let local: u32 = 22_u32;
+                let y: &'x u32 = &'x local;
+                spec::<'x>(y);
+            }
+        }
+    }])
+    .spec_modes(expect![[r#"
+        strict: err:
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(Static(&?lt_0 u32)), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            the rule "does not hold" at (may_spec.rs) failed because
+              condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
+
+            the rule "holds" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+        commit-and-verify: err:
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
+                &loan.place = local : u32
+                &access.place = local : u32
+
+            the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
+              condition evaluated to false: `outlived_by_loan.iter().all(|p| match p
+              {
+                  Parameter::Ty(_) => false, Parameter::Lt(lt) => match lt.as_ref()
+                  {
+                      Lt::Static => false, Lt::Variable(Variable::UniversalVar(_)) => false,
+                      Lt::Variable(Variable::ExistentialVar(_)) => true,
+                      Lt::Variable(Variable::BoundVar(_)) =>
+                      panic!("cannot outlive a bound var"), Lt::Erased => true,
+                  }, Parameter::Const(_) => panic!("cannot outlive a constant"),
+              })`
+
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `local`
+
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
+                &loan.place = local : u32
+                &access.place = local : u32
+
+            the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
+              condition evaluated to false: `outlived_by_loan.iter().all(|p| match p
+              {
+                  Parameter::Ty(_) => false, Parameter::Lt(lt) => match lt.as_ref()
+                  {
+                      Lt::Static => false, Lt::Variable(Variable::UniversalVar(_)) => false,
+                      Lt::Variable(Variable::ExistentialVar(_)) => true,
+                      Lt::Variable(Variable::BoundVar(_)) =>
+                      panic!("cannot outlive a bound var"), Lt::Erased => true,
+                  }, Parameter::Const(_) => panic!("cannot outlive a constant"),
+              })`
+
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `local`
     "#]]);
 }
 
@@ -854,5 +1170,32 @@ fn may_spec_higher_ranked_bound_decides_instance_with_local_region() {
     }])
     .spec_modes(expect![[r#"
         strict: ok
+        commit-and-verify: as strict
+    "#]]);
+}
+
+#[test]
+fn may_spec_commit_and_verify_executes_higher_ranked_call() {
+    FormalityTest::new(crates![crate foo {
+        struct Tag<'b> { value: &'b u32 }
+        trait Tr<'a> {}
+        impl<'a, 'b> Tr<'a> for Tag<'b> where 'b: 'a {}
+        fn needs<'b>() -> () where may_spec(for<'a> Tag<'b>: Tr<'a>) { }
+        fn main() -> () {
+            exists<'b> {
+                needs::<'b>();
+            }
+        }
+    }])
+    .spec_modes(expect![[r#"
+        strict: err:
+            crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ may_spec(for <lt> Tr(Tag<?lt_0>, ^lt0_0)), via: @ wf(?lt_0), assumptions: {@ wf(?lt_0)}, env: Env { variables: [?lt_0], bias: Soundness, pending: [], allow_pending_outlives: true } }
+
+            the rule "does not hold" at (may_spec.rs) failed because
+              condition evaluated to false: `!may_hold(decls, env, assumptions, goal)`
+
+            the rule "holds" at (may_spec.rs) failed because
+              condition evaluated to false: `allowed_by_mode(&decls, &env, &c)`
+        commit-and-verify: ok, prints ""
     "#]]);
 }

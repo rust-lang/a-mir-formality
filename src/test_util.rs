@@ -152,12 +152,23 @@ impl FormalityTest {
         check_rustc(&input, rustc_override);
     }
 
-    /// Snapshot the strict outcome. A successful
+    /// Snapshot the outcomes under strict and commit-and-verify. A successful
     /// program with a `main` also records its stdout unless execution is skipped.
     #[track_caller]
     pub fn spec_modes(self, expect: Expect) {
         let strict = self.spec_mode_outcome(&[FeatureGateName::BranchSpecialization]);
-        expect.assert_eq(&format!("strict: {strict}\n"));
+        let commit_and_verify = self.spec_mode_outcome(&[
+            FeatureGateName::BranchSpecialization,
+            FeatureGateName::SpecCommitAndVerify,
+        ]);
+        let commit_and_verify = if commit_and_verify == strict {
+            "as strict"
+        } else {
+            &commit_and_verify
+        };
+        expect.assert_eq(&format!(
+            "strict: {strict}\ncommit-and-verify: {commit_and_verify}\n"
+        ));
     }
 
     fn spec_mode_outcome(&self, feature_gates: &[FeatureGateName]) -> String {

@@ -47,3 +47,28 @@ fn forward<'x, T>() -> () where may_spec(for<'a> T: Tr<'a>) {
     needs::<'x, T>();
 }
 ```
+
+## Commit and verify
+
+By default, a decision must add no region constraints. With
+`spec_commit_and_verify`, borrow checking can verify new constraints.
+
+```rust,ignore
+#![feature(branch_specialization)]
+#![feature(spec_commit_and_verify)]
+
+trait Static {}
+impl Static for &'static u32 {}
+
+fn needs<'a>(r: &'a u32) -> () where may_spec(&'a u32: Static) {}
+
+fn caller(r: &'static u32) -> () {
+    exists<'x> {
+        let y: &'x u32 = r;
+        needs::<'x>(y); // This decision requires 'x == 'static.
+    }
+}
+```
+
+When proofs leave different constraints, the type checker requires a set
+that all the alternatives entail.
