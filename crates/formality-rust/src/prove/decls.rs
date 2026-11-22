@@ -359,6 +359,7 @@ impl TraitDecl {
                 Predicate::AtomicPredicate(_) => false,
                 Predicate::ForAll(binder) => is_supertrait(self_var, binder.peek()),
                 Predicate::Implies(_, c) => is_supertrait(self_var, c),
+                Predicate::MaySpec(_) => false,
             }
         }
 

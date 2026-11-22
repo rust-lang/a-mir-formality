@@ -2,7 +2,10 @@ use expect_test::Expect;
 use formality_core::{test_util::AnyhowResultTestExt, with_tracing_logs};
 use formality_rust::grammar::FeatureGateName;
 
-use crate::{run_rustc, test_program_ok, test_program_ok_with_feature_gates};
+use crate::{
+    check_program_with_feature_gates, run_rustc, test_program_ok,
+    test_program_ok_with_feature_gates,
+};
 
 /// Stringify a list of crate declarations and wrap them in the `[ ... ]`
 /// brackets that the Crates grammar expects.
@@ -149,6 +152,43 @@ impl FormalityTest {
         check_rustc(&input, rustc_override);
     }
 
+    /// Snapshot the strict outcome. A successful
+    /// program with a `main` also records its stdout unless execution is skipped.
+    #[track_caller]
+    pub fn spec_modes(self, expect: Expect) {
+        let strict = self.spec_mode_outcome(&[FeatureGateName::BranchSpecialization]);
+        expect.assert_eq(&format!("strict: {strict}\n"));
+    }
+
+    fn spec_mode_outcome(&self, feature_gates: &[FeatureGateName]) -> String {
+        match check_program_with_feature_gates(&self.input, feature_gates) {
+            Ok((program, proof_tree)) => {
+                formality_core::judgment::coverage::record_coverage(std::iter::once(&proof_tree));
+                if self.skip_execute || !has_main(&program) {
+                    "ok".to_string()
+                } else {
+                    let stdout = execute_crates(&program, self.execution_step_limit);
+                    format!("ok, prints {stdout:?}")
+                }
+            }
+            Err(error) => {
+                formality_core::test_util::record_negative_coverage_from_anyhow(&error);
+                let leaves = formality_core::test_util::normalize_paths(
+                    formality_core::test_util::format_error_leaves(&error),
+                );
+                let mut outcome = String::from("err:");
+                for line in leaves.lines() {
+                    outcome.push('\n');
+                    if !line.is_empty() {
+                        outcome.push_str("    ");
+                        outcome.push_str(line);
+                    }
+                }
+                outcome
+            }
+        }
+    }
+
     /// Assert formality accepts the program under every borrowck mode. After
     /// type-checking passes, also runs codegen + execution unless
     /// `.skip_execute()` was called.
@@ -257,17 +297,24 @@ fn execute_program(input: &str, step_limit: usize) -> String {
     let crates: formality_rust::grammar::Crates =
         formality_rust::rust::try_term(input).expect("failed to parse program");
 
-    let has_main = crates.crates.iter().any(|c| {
-        c.items.iter().any(
-            |item| matches!(item, formality_rust::grammar::CrateItem::Fn(f) if &**f.id == "main"),
-        )
-    });
-
-    if !has_main {
+    if !has_main(&crates) {
         panic!("program has no `main` function — add one, or call `.skip_execute()` on the test");
     }
 
-    let program = formality_rust::codegen::codegen_program(&crates).expect("codegen failed");
+    execute_crates(&crates, step_limit)
+}
+
+fn has_main(crates: &formality_rust::grammar::Crates) -> bool {
+    crates.crates.iter().any(|c| {
+        c.items.iter().any(
+            |item| matches!(item, formality_rust::grammar::CrateItem::Fn(f) if &**f.id == "main"),
+        )
+    })
+}
+
+#[track_caller]
+fn execute_crates(crates: &formality_rust::grammar::Crates, step_limit: usize) -> String {
+    let program = formality_rust::codegen::codegen_program(crates).expect("codegen failed");
 
     let stdout_buf = std::sync::Arc::new(std::sync::Mutex::new(Vec::<u8>::new()));
     let stderr_buf = std::sync::Arc::new(std::sync::Mutex::new(Vec::<u8>::new()));

@@ -18,4 +18,5 @@
 - [`formality_rust`: the Rust model](./formality_rust.md)
   - [Borrow checking](./formality_rust/borrow_check.md)
   - [Coherence checking](./formality_rust/coherence.md)
+  - [Deciding trait bounds with `may_spec`](./formality_rust/may_spec.md)
   - [Code generation](./formality_rust/codegen.md)

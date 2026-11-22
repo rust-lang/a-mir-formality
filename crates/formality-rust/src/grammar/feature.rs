@@ -12,6 +12,8 @@ pub enum FeatureGateName {
     PoloniusUnlocked,
     #[grammar(polonius_alpha)]
     PoloniusAlpha,
+    #[grammar(branch_specialization)]
+    BranchSpecialization,
     #[grammar(non_lifetime_binders)]
     NonLifetimeBinders,
     // #![feature(negative_impls)]
