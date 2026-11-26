@@ -4,7 +4,6 @@ use crate::check::borrow_check::outlives::{transitively_outlived_by, verify_univ
 use crate::check::borrow_check::typed_place_expression::{
     TypedPlaceExpr, TypedPlaceExpressionData,
 };
-use crate::check::feature_gate_enabled_in_program;
 
 use crate::grammar::expr::{BinOpKind, Block, Expr, Init, Literal, PlaceExpr, Stmt};
 use crate::grammar::{
@@ -301,7 +300,7 @@ judgment_fn! {
         )
 
         (
-            (if feature_gate_enabled_in_program(&env.program, &FeatureGateName::PoloniusUnlocked))!
+            (if env.program.feature_gate_enabled(&FeatureGateName::PoloniusUnlocked))!
             // Existential variables: enter the binder and check the inner block
             (scope(env.enter_existentially(&with_variables(binder)) => (env, (vars, block))) with(state)
                 (let assumptions_body = (assumptions, wf_assumptions_for_existential_vars(vars)))
@@ -311,7 +310,7 @@ judgment_fn! {
         )
 
         (
-            (if feature_gate_enabled_in_program(&env.program, &FeatureGateName::PoloniusAlpha))!
+            (if env.program.feature_gate_enabled(&FeatureGateName::PoloniusAlpha))!
             // Existential variables: enter the binder and check the inner block
             (scope(env.enter_existentially(&with_variables(binder)) => (env, (vars, block))) with(state)
                 (let assumptions_body = (assumptions, wf_assumptions_for_existential_vars(vars)))
@@ -325,7 +324,7 @@ judgment_fn! {
         )
 
         (
-            (if !feature_gate_enabled_in_program(&env.program, &FeatureGateName::PoloniusUnlocked) && !feature_gate_enabled_in_program(&env.program, &FeatureGateName::PoloniusAlpha))!
+            (if !env.program.feature_gate_enabled(&FeatureGateName::PoloniusUnlocked) && !env.program.feature_gate_enabled(&FeatureGateName::PoloniusAlpha))!
             // Existential variables: enter the binder and check the inner block
             (scope(env.enter_existentially(&with_variables(binder)) => (env, (vars, block))) with(state)
                 (let assumptions_body = (assumptions, wf_assumptions_for_existential_vars(vars)))
@@ -1028,7 +1027,10 @@ fn places_live_for_loan(
 ) -> LivePlaces {
     // `-Z polonius=legacy` accepts some programs because its datalog error derivation keeps subsets per-point
     // This allows formality to match legacy polonius' *outcome*.
-    if feature_gate_enabled_in_program(&env.program, &FeatureGateName::PoloniusUnlocked) {
+    if env
+        .program
+        .feature_gate_enabled(&FeatureGateName::PoloniusUnlocked)
+    {
         places_live_after_access.clone()
     } else {
         let mut p = places_live_after_access.clone();
