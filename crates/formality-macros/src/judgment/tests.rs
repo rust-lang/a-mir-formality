@@ -2775,12 +2775,6 @@ fn codegen_commit_point() {
                     #[allow(unused)]
                     let input_string = format!("{:?}", input);
                     {
-                        #[allow(dead_code)]
-                        struct WrongJudgmentNameInConclusion;
-                        const _: WrongJudgmentNameInConclusion = {
-                            let check_place_move = WrongJudgmentNameInConclusion;
-                            check_place_move
-                        };
                         if let Some(__JudgmentStruct(place)) = Some(&input) {
                             let __judgment_name = stringify!(check_place_move);
                             let __attributes: Vec<(String, String)> = vec![
@@ -2891,12 +2885,6 @@ fn codegen_commit_point() {
                         }
                     };
                     {
-                        #[allow(dead_code)]
-                        struct WrongJudgmentNameInConclusion;
-                        const _: WrongJudgmentNameInConclusion = {
-                            let check_place_move = WrongJudgmentNameInConclusion;
-                            check_place_move
-                        };
                         if let Some(__JudgmentStruct(place)) = Some(&input) {
                             let __judgment_name = stringify!(check_place_move);
                             let __attributes: Vec<(String, String)> = vec![
