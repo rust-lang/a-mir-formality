@@ -1941,3 +1941,13 @@ fn parse_scope_with_state() {
     "#]]
     .assert_debug_eq(&ast);
 }
+
+#[test]
+fn implication_over_for_all_premise() {
+    let ast: ast::Premise = syn::parse2(quote! {
+        (for_all(decls) => c2)
+    })
+    .unwrap();
+
+    assert!(matches!(ast.kind, ast::PremiseKind::Implication(_)));
+}

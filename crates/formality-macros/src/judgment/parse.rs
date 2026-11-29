@@ -236,7 +236,11 @@ impl Parse for Premise {
             let inner;
             span = parenthesized!(inner in input).span.span();
 
-            if inner.peek(Token![if]) && inner.peek2(Token![let]) {
+            let fork = inner.fork();
+            if let Ok(implication) = fork.parse::<Implication>() {
+                inner.advance_to(&fork);
+                PremiseKind::Implication(implication)
+            } else if inner.peek(Token![if]) && inner.peek2(Token![let]) {
                 PremiseKind::IfLet(inner.parse()?)
             } else if inner.peek(Token![if]) {
                 PremiseKind::If(inner.parse()?)
@@ -257,7 +261,7 @@ impl Parse for Premise {
             } else if inner.peek2(Token![in]) {
                 PremiseKind::In(inner.parse()?)
             } else {
-                PremiseKind::Implication(inner.parse()?)
+                return Err(input.error("Could not parse the premise"));
             }
         };
 
