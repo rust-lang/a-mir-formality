@@ -9,8 +9,8 @@ mod ast;
 mod codegen;
 mod lowering;
 mod parse;
-#[cfg(test)]
-mod tests;
+mod test_codegen;
+mod test_parse;
 
 // TODO: Add support for renaming formality-core, by extending the judgment_fn! syntax with the new name of the core package.
 // E.g. judgment{my_formality_core, fn ...}
