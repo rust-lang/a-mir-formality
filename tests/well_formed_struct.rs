@@ -68,3 +68,15 @@ fn used_lifetime_param_is_accepted() {
     .skip_execute()
     .ok()
 }
+
+// Rustc only rejects unused type and lifetime parameters (E0392). An unused const
+// parameter is fine, so formality must accept it too.
+#[test]
+fn unused_const_param_is_allowed() {
+    FormalityTest::new(crates![crate Foo {
+        struct S<const N> where type_of_const N is usize {}
+    }])
+    .skip_execute()
+    .rustc_ok()
+    .ok();
+}
