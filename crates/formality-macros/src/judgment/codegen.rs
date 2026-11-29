@@ -532,7 +532,7 @@ pub(crate) fn emit_for_all(
         commit_point: None,
     });
     let inner = emit_premises(for_all_body, name, &item_proof_trees);
-    let body = emit_premises(rest, name, &proof_trees);
+    let body = emit_premises(rest, name, proof_trees);
     let record_failure = emit_record_failure(name, span);
 
     quote_spanned! {span=>

@@ -139,15 +139,15 @@ fn comprehension_into_for_all(
 }
 
 fn lower_for_all(mut for_all: ForAll, span: Span, commit_point: Option<Token![!]>) -> Premise {
-    let next_carried_and_proof = internal_ident("next_carried_and_proof");
+    let next = internal_ident("next_carried_and_proof");
     let item_proof_trees = internal_ident("item_proof_trees");
     let with_var = for_all.state.clone();
 
     for_all.body.premises.push_back(Premise {
         kind: PremiseKind::Collect(Collect::Loop {
-            next: next_carried_and_proof.clone(),
-            with_var: with_var,
-            item_proof_trees: item_proof_trees.clone(),
+            next,
+            with_var,
+            item_proof_trees,
         }),
         span,
         commit_point: None,

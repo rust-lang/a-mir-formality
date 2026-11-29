@@ -358,7 +358,7 @@ impl Scope {
 
 pub fn is_unit_pattern(pat: &syn::Pat) -> bool {
     match pat {
-        Pat::Tuple(pat_tuple) => pat_tuple.elems.len() == 0,
+        Pat::Tuple(pat_tuple) => pat_tuple.elems.is_empty(),
         _ => false,
     }
 }
