@@ -1,11 +1,15 @@
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use proc_macro2::Span;
 use quote::quote_spanned;
 use syn::{Expr, Ident, Token, Type};
 
 use crate::judgment::{
-    ast::{Ast, Comprehesion, ForAll, Premise, PremiseKind},
+    ast::{Ast, Collect, Comprehesion, ForAll, Premise, PremiseKind},
     internal_ident,
 };
+
+static COUNTER: AtomicUsize = AtomicUsize::new(0);
 
 pub fn lower(mut judgment: Ast) -> syn::Result<Ast> {
     judgment.body.rules.rules = judgment
@@ -41,6 +45,7 @@ fn lower_premise(mut acc: Vec<Premise>, premise: Premise) -> Vec<Premise> {
 }
 
 fn lower_comprehension(comprehension: Comprehesion, span: Span) -> Vec<Premise> {
+    let counter = COUNTER.fetch_add(1, Ordering::SeqCst);
     let identifier = comprehension
         .binding
         .identifier()
@@ -48,22 +53,24 @@ fn lower_comprehension(comprehension: Comprehesion, span: Span) -> Vec<Premise> 
     let ty = comprehension.binding.ty();
     let value = &comprehension.body.result;
 
-    let def_collected = comprehension_def_collect(span);
+    let def_collected = comprehension_def_collect(counter, span);
 
-    let collect = comprehension_collect(value, span);
+    let collect = comprehension_collect(value, counter, span);
     let for_all = lower_for_all(
-        comprehension_into_for_all(comprehension, collect),
+        comprehension_into_for_all(comprehension, counter, collect),
         span,
         None,
     );
 
-    let conclusion = comprehension_conclusion(identifier, ty, span);
+    let conclusion = comprehension_conclusion(identifier, ty, counter, span);
+
+    COUNTER.fetch_sub(1, Ordering::SeqCst);
 
     vec![def_collected, for_all, conclusion]
 }
 
-fn comprehension_def_collect(span: Span) -> Premise {
-    let collected = internal_ident("collected");
+fn comprehension_def_collect(counter: usize, span: Span) -> Premise {
+    let collected = internal_ident(&format!("collected_{counter}"));
     let collected = syn::parse2(quote_spanned! (span=> let #collected: Vec<_> = Vec::new()))
         .expect("is always valid");
 
@@ -74,8 +81,8 @@ fn comprehension_def_collect(span: Span) -> Premise {
     }
 }
 
-fn comprehension_collect(value: &Expr, span: Span) -> Premise {
-    let collected = internal_ident("collected");
+fn comprehension_collect(value: &Expr, counter: usize, span: Span) -> Premise {
+    let collected = internal_ident(&format!("collected_{counter}"));
     let next = internal_ident("next");
 
     let collect = syn::parse2(quote_spanned! {span=>
@@ -94,8 +101,8 @@ fn comprehension_collect(value: &Expr, span: Span) -> Premise {
     }
 }
 
-fn comprehension_conclusion(identifier: Ident, ty: Type, span: Span) -> Premise {
-    let collected = internal_ident("collected");
+fn comprehension_conclusion(identifier: Ident, ty: Type, counter: usize, span: Span) -> Premise {
+    let collected = internal_ident(&format!("collected_{counter}"));
     let result = internal_ident("result");
 
     let conclusion = syn::parse2(quote_spanned! {span=>
@@ -112,8 +119,12 @@ fn comprehension_conclusion(identifier: Ident, ty: Type, span: Span) -> Premise 
     }
 }
 
-fn comprehension_into_for_all(mut comprehension: Comprehesion, collect: Premise) -> ForAll {
-    let collected = internal_ident("collected");
+fn comprehension_into_for_all(
+    mut comprehension: Comprehesion,
+    counter: usize,
+    collect: Premise,
+) -> ForAll {
+    let collected = internal_ident(&format!("collected_{counter}"));
     comprehension.body.premises.premises.push_back(collect);
 
     ForAll {
@@ -125,6 +136,19 @@ fn comprehension_into_for_all(mut comprehension: Comprehesion, collect: Premise)
 }
 
 fn lower_for_all(mut for_all: ForAll, span: Span, commit_point: Option<Token![!]>) -> Premise {
+    let next_carried_and_proof = internal_ident("next_carried_and_proof");
+    let item_proof_trees = internal_ident("item_proof_trees");
+    let with_var = for_all.state.clone();
+
+    for_all.body.premises.push_back(Premise {
+        kind: PremiseKind::Collect(Collect::Loop {
+            next: next_carried_and_proof.clone(),
+            with_var: with_var,
+            item_proof_trees: item_proof_trees.clone(),
+        }),
+        span,
+        commit_point: None,
+    });
     for_all.body.premises = for_all
         .body
         .premises
