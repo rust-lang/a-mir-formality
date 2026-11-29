@@ -817,33 +817,23 @@ pub(crate) fn emit_scope(
     let expression = &scope.expression;
     let inside = &scope.inside;
     let with_var = &scope.state;
+
+    let scope_proofs = scope.scope_proofs().expect("is availabel when lowered");
+    let inner_proof_trees = scope
+        .inner_proof_trees()
+        .expect("is availabel when lowered");
+
     let e = internal_ident("e");
     let cause = internal_ident("cause");
     let scope_var = internal_ident("scope");
-    let scope_proofs = internal_ident("scope_proofs");
     let values = internal_ident("values");
-    let inner_proof_trees = internal_ident("inner_proof_trees");
     let leave_proof_tree = internal_ident("leave_proof_tree");
     let len = internal_ident("len");
     let scope_proof_trees = internal_ident("scope_proof_trees");
     let inside_var = internal_ident("inside");
 
     let record_failure = emit_record_failure(name, span);
-
-    // let collect =
-    //     quote! { #scope_proofs.push(((#(#with_var.clone(),)*), #inner_proof_trees.clone())); };
-
-    let mut scope_body = scope.body.clone();
-    scope_body.premises.push_back(Premise {
-        kind: PremiseKind::Collect(Collect::Scope {
-            scope_proofs: scope_proofs.clone(),
-            with_var: with_var.clone(),
-            inner_proof_trees: inner_proof_trees.clone(),
-        }),
-        span,
-        commit_point: None,
-    });
-    let inner = emit_premises(scope_body, name, &inner_proof_trees);
+    let inner = emit_premises(scope.body.clone(), name, &inner_proof_trees);
     let body = emit_premises(rest, name, proof_trees);
     quote_spanned! {span=>
         match ::formality_core::judgment::try_catch(|| Ok(#expression)) {

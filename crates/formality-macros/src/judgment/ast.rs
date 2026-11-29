@@ -322,6 +322,40 @@ impl Premise {
     }
 }
 
+impl Scope {
+    pub fn scope_proofs(&self) -> Option<Ident> {
+        match self.body.premises.back() {
+            Some(Premise {
+                kind:
+                    PremiseKind::Collect(Collect::Scope {
+                        scope_proofs,
+                        with_var,
+                        inner_proof_trees,
+                    }),
+                span,
+                commit_point,
+            }) => Some(scope_proofs.clone()),
+            _ => None,
+        }
+    }
+
+    pub fn inner_proof_trees(&self) -> Option<Ident> {
+        match self.body.premises.back() {
+            Some(Premise {
+                kind:
+                    PremiseKind::Collect(Collect::Scope {
+                        scope_proofs,
+                        with_var,
+                        inner_proof_trees,
+                    }),
+                span,
+                commit_point,
+            }) => Some(inner_proof_trees.clone()),
+            _ => None,
+        }
+    }
+}
+
 pub fn is_unit_pattern(pat: &syn::Pat) -> bool {
     match pat {
         Pat::Tuple(pat_tuple) => pat_tuple.elems.len() == 0,

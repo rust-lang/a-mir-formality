@@ -5,7 +5,7 @@ use quote::quote_spanned;
 use syn::{Expr, Ident, Token, Type};
 
 use crate::judgment::{
-    ast::{Ast, Collect, Comprehesion, ForAll, Premise, PremiseKind},
+    ast::{Ast, Collect, Comprehesion, ForAll, Premise, PremiseKind, Scope},
     internal_ident,
 };
 
@@ -38,6 +38,9 @@ fn lower_premise(mut acc: Vec<Premise>, premise: Premise) -> Vec<Premise> {
         }
         PremiseKind::ForAll(for_all) => {
             acc.push(lower_for_all(for_all, premise.span, premise.commit_point))
+        }
+        PremiseKind::Scope(scope) => {
+            acc.push(lower_scope(scope, premise.span, premise.commit_point))
         }
         _ => acc.push(premise),
     };
@@ -158,6 +161,38 @@ fn lower_for_all(mut for_all: ForAll, span: Span, commit_point: Option<Token![!]
 
     Premise {
         kind: PremiseKind::ForAll(for_all),
+        span,
+        commit_point,
+    }
+}
+
+fn lower_scope(mut scope: Scope, span: Span, commit_point: Option<Token![!]>) -> Premise {
+    let counter = COUNTER.fetch_add(1, Ordering::SeqCst);
+
+    let with_var = scope.state.clone();
+    let scope_proofs = internal_ident(&format!("scope_proofs_{counter}"));
+    let inner_proof_trees = internal_ident(&format!("inner_proof_trees_{counter}"));
+
+    scope.body.premises.push_back(Premise {
+        kind: PremiseKind::Collect(Collect::Scope {
+            scope_proofs,
+            with_var,
+            inner_proof_trees,
+        }),
+        span,
+        commit_point: None,
+    });
+    scope.body.premises = scope
+        .body
+        .premises
+        .into_iter()
+        .fold(Vec::new(), lower_premise)
+        .into();
+
+    COUNTER.fetch_sub(1, Ordering::SeqCst);
+
+    Premise {
+        kind: PremiseKind::Scope(scope),
         span,
         commit_point,
     }

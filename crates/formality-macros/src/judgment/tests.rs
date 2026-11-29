@@ -2554,13 +2554,24 @@ fn codegen_scope() {
 
     let state = vec![];
     let body = Premises {
-        premises: std::collections::VecDeque::from([ast::Premise {
-            kind: ast::PremiseKind::If(ast::If {
-                expression: syn::parse2(quote! { dummy_expression }).unwrap(),
-            }),
-            span: Span::mixed_site(),
-            commit_point: None,
-        }]),
+        premises: std::collections::VecDeque::from([
+            ast::Premise {
+                kind: ast::PremiseKind::If(ast::If {
+                    expression: syn::parse2(quote! { dummy_expression }).unwrap(),
+                }),
+                span: Span::mixed_site(),
+                commit_point: None,
+            },
+            ast::Premise {
+                kind: ast::PremiseKind::Collect(ast::Collect::Scope {
+                    scope_proofs: crate::judgment::internal_ident("scope_proofs"),
+                    with_var: vec![],
+                    inner_proof_trees: crate::judgment::internal_ident("inner_proof_trees"),
+                }),
+                span: Span::mixed_site(),
+                commit_point: None,
+            },
+        ]),
     };
 
     let scope = ast::Scope {
