@@ -20,7 +20,7 @@ pub fn analyze(ast: Ast) -> syn::Result<Ast> {
 
         if rule.conclusion.name != *ast.name() {
             return Err(syn::Error::new(
-                rule.conclusion.patterns.span(),
+                rule.conclusion.name.span(),
                 format!(
                     "Wrong name in the conclusion: Got {}, expected {}",
                     rule.conclusion.name,
