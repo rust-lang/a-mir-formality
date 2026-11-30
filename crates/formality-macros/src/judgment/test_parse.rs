@@ -1976,10 +1976,9 @@ fn conclusion_with_pattern_matching() {
 }
 
 #[test]
-fn blub3() {
+fn parse_assert() {
     let ast: ast::Premise = syn::parse2(quote! {
-        (prove(decls, env, assumptions, Predicates::all_eq(&a.parameters, &parameters)) => c)
-
+        (assert a.name == *name)
     })
     .unwrap();
 }

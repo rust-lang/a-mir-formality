@@ -11,9 +11,9 @@ use syn::{
 use std::collections::VecDeque;
 
 use crate::judgment::ast::{
-    Argument, Assert, Asserts, Ast, Binding, ComprehensionBody, Comprehesion, Conclusion, Debug,
-    Fail, ForAll, If, IfLet, Implication, In, Judgment, JudgmentBody, Label, Let, Premise,
-    PremiseKind, Premises, Rule, Rules, Scope, Signature, Trivial, Trivials,
+    Argument, Assert, AssertPremise, Asserts, Ast, Binding, ComprehensionBody, Comprehesion,
+    Conclusion, Debug, Fail, ForAll, If, IfLet, Implication, In, Judgment, JudgmentBody, Label,
+    Let, Premise, PremiseKind, Premises, Rule, Rules, Scope, Signature, Trivial, Trivials,
 };
 use crate::judgment::keyword;
 
@@ -240,6 +240,8 @@ impl Parse for Premise {
             if let Ok(implication) = fork.parse::<Implication>() {
                 inner.advance_to(&fork);
                 PremiseKind::Implication(implication)
+            } else if inner.peek(keyword::assert) {
+                PremiseKind::Assert(inner.parse()?)
             } else if inner.peek(Token![if]) && inner.peek2(Token![let]) {
                 PremiseKind::IfLet(inner.parse()?)
             } else if inner.peek(Token![if]) {
@@ -276,6 +278,15 @@ impl Parse for Premise {
             span,
             commit_point,
         })
+    }
+}
+
+impl Parse for AssertPremise {
+    fn parse(input: ParseStream) -> Result<Self> {
+        input.parse::<keyword::assert>()?;
+        let expression = input.parse()?;
+
+        Ok(AssertPremise { expression })
     }
 }
 

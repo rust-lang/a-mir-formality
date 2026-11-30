@@ -127,6 +127,7 @@ pub struct Premise {
 
 #[derive(Debug, Clone)]
 pub enum PremiseKind {
+    Assert(AssertPremise),
     IfLet(IfLet),
     If(If),
     ForAll(ForAll),
@@ -137,6 +138,11 @@ pub enum PremiseKind {
     In(In),
     Scope(Scope),
     Collect(Collect),
+}
+
+#[derive(Debug, Clone)]
+pub struct AssertPremise {
+    pub expression: Expr,
 }
 
 #[derive(Debug, Clone)]

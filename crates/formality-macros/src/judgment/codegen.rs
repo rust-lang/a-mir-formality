@@ -4,8 +4,8 @@ use syn::{spanned::Spanned, Attribute, BinOp, Expr, ExprBinary, ExprUnary, Ident
 
 use crate::judgment::{
     ast::{
-        self, Argument, Ast, Binding, Collect, Fail, ForAll, If, IfLet, Implication, In, Judgment,
-        Label, Let, Premise, PremiseKind, Premises, Rule, Scope, Signature,
+        self, Argument, AssertPremise, Ast, Binding, Collect, Fail, ForAll, If, IfLet, Implication,
+        In, Judgment, Label, Let, Premise, PremiseKind, Premises, Rule, Scope, Signature,
     },
     internal_ident,
 };
@@ -324,6 +324,7 @@ fn emit_premises(mut premises: Premises, name: &str, proof_trees: &Ident) -> Tok
     };
 
     match &premise.kind {
+        PremiseKind::Assert(assert) => emit_assert(assert, state),
         PremiseKind::IfLet(if_let) => emit_if_let(if_let, state),
         PremiseKind::If(if_) => emit_if(if_, state),
         PremiseKind::ForAll(for_all) => emit_for_all(for_all, state),
@@ -336,6 +337,25 @@ fn emit_premises(mut premises: Premises, name: &str, proof_trees: &Ident) -> Tok
         PremiseKind::In(in_) => emit_in(in_, state),
         PremiseKind::Scope(scope) => emit_scope(scope, state),
         PremiseKind::Collect(collect) => emit_collect(collect, state),
+    }
+}
+
+pub(crate) fn emit_assert(
+    assert: &AssertPremise,
+    State {
+        span,
+        name,
+        proof_trees,
+        rest,
+    }: State,
+) -> TokenStream {
+    let expression = &assert.expression;
+    let span = expression.span();
+    let body = emit_premises(rest, name, proof_trees);
+
+    quote_spanned! {span=>
+                   assert!(#expression);
+                   #body
     }
 }
 
