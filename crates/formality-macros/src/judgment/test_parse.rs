@@ -1961,7 +1961,7 @@ fn implication_over_for_all_premise() {
 
 #[test]
 fn conclusion_with_ident_and_type() {
-    let ast: ast::Conclusion = syn::parse2(quote! {
+    let _ast: ast::Conclusion = syn::parse2(quote! {
         (loan_not_required_by_parameter(loan, live_lt: Lt) => ())
     })
     .unwrap();
@@ -1969,7 +1969,7 @@ fn conclusion_with_ident_and_type() {
 
 #[test]
 fn conclusion_with_pattern_matching() {
-    let ast: ast::Conclusion = syn::parse2(quote! {
+    let _ast: ast::Conclusion = syn::parse2(quote! {
         (borrow_check_statement(state, Stmt::Let { label, id, ty, init: Some(Init { expr }) }) => ())
 
     }).unwrap();
@@ -1977,7 +1977,7 @@ fn conclusion_with_pattern_matching() {
 
 #[test]
 fn parse_assert() {
-    let ast: ast::Premise = syn::parse2(quote! {
+    let _ast: ast::Premise = syn::parse2(quote! {
         (assert a.name == *name)
     })
     .unwrap();

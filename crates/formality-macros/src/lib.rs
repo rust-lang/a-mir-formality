@@ -96,6 +96,6 @@ pub fn respan(t: TokenStream) -> TokenStream {
 }
 
 #[proc_macro]
-pub fn judgment(input: TokenStream) -> TokenStream {
+pub fn judgment_fn(input: TokenStream) -> TokenStream {
     judgment::judgment(input)
 }

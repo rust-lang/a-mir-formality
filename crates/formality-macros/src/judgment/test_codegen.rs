@@ -61,7 +61,6 @@ fn codegen_let() {
         binding: ast::Binding::Pattern { pattern },
         expression,
     };
-    let dummy = quote!(dummy stream);
 
     let s = render_block(codegen::emit_let(&let_, STATE.clone()));
     expect![[r#"
@@ -790,15 +789,15 @@ fn codegen_commit_point() {
 
                 (
                     (if let Place::Local(_) = place)!
-                        --------------------------------------- ("local-ok")
-                        (check_place_move(place) => ())
+                    --------------------------------------- ("local-ok")
+                    (check_place_move(place) => ())
                 )
 
                 (
                     (if let Place::Deref(_) = place)!
-                        (fail "cannot move out of `{:?}`, as it is behind a reference", place)
-                        --------------------------------------- ("deref-fail")
-                        (check_place_move(place) => ())
+                    (fail "cannot move out of `{:?}`, as it is behind a reference", place)
+                    --------------------------------------- ("deref-fail")
+                    (check_place_move(place) => ())
                 )
         }
     })

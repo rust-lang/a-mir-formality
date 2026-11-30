@@ -235,7 +235,6 @@ fn emit_rules(judgment: &Judgment) -> TokenStream {
 fn emit_rule(judgment: &Judgment, rule: &Rule) -> TokenStream {
     let input_names = judgment.input_names();
     let judgment_name = judgment.name();
-    let conclusion_name = rule.conclusion.name.clone();
     let rule_name = rule.label.name.clone();
     let match_default = !rule.has_commit_point();
 
@@ -346,7 +345,7 @@ fn emit_premises(mut premises: Premises, name: &str, proof_trees: &Ident) -> Tok
 pub(crate) fn emit_assert(
     assert: &AssertPremise,
     State {
-        span,
+        span: _,
         name,
         proof_trees,
         rest,
@@ -477,7 +476,7 @@ fn if_helper(expression: &Expr) -> (Vec<Ident>, Vec<&Expr>, TokenStream) {
             }
         }
         Expr::Binary(ExprBinary {
-            attrs,
+            attrs: _,
             left,
             op,
             right,
@@ -503,11 +502,11 @@ fn if_helper(expression: &Expr) -> (Vec<Ident>, Vec<&Expr>, TokenStream) {
             _ => {}
         },
         Expr::Unary(ExprUnary {
-            attrs,
+            attrs: _,
             op: UnOp::Not(_),
             expr,
         }) => {
-            let (argnx, argex, condx) = if_helper(expr);
+            let (argnx, argex, _) = if_helper(expr);
             argn = argnx;
             arge = argex;
             cond = quote! { !#cond };
@@ -550,9 +549,7 @@ pub(crate) fn emit_for_all(
     let collection_span = collection.span();
     let debug_information = quote_spanned!(collection_span=> (file!(), line!(), column!()));
 
-    // let collect = quote! { #next_carried_and_proof.push(((#(#with_var.clone(),)*), #item_proof_trees.clone())); };
-    // TODO: I do not like, that I modify the AST in codegen.
-    // Is there a better way?
+    // TODO: Move to lowering
     let mut for_all_body = for_all.body.clone();
     for_all_body.premises.push_back(Premise {
         kind: PremiseKind::Collect(Collect::Loop {
@@ -565,7 +562,6 @@ pub(crate) fn emit_for_all(
     });
     let inner = emit_premises(for_all_body, name, &item_proof_trees);
     let body = emit_premises(rest, name, proof_trees);
-    let record_failure = emit_record_failure(name, span);
 
     quote_spanned! {span=>
         {
@@ -633,7 +629,7 @@ pub(crate) fn emit_fail(
         span,
         name,
         proof_trees,
-        rest,
+        rest: _,
     }: State,
 ) -> TokenStream {
     let fmt = &fail.message;
@@ -669,7 +665,7 @@ pub(crate) fn emit_let(
     let t = &let_.binding.ty();
     let p = match &let_.binding {
         Binding::Pattern { pattern } => quote! { #pattern },
-        Binding::Identifier { identifier, ty } => quote! { #identifier},
+        Binding::Identifier { identifier, ty: _ } => quote! { #identifier},
     };
     let proof_tree = internal_ident("proof_tree");
     let p_var = internal_ident("p");
@@ -965,13 +961,12 @@ fn emit_record_failure(rule_name: &str, span: Span) -> TokenStream {
 }
 
 fn emit_collect(collect: &Collect, state: State) -> TokenStream {
-    let next_carried_and_proof = internal_ident("next_carried_and_proof");
     match collect {
         Collect::Judgment {
             judgment_name,
             result_value,
             label,
-        } => emit_collect2(judgment_name, result_value, label, state),
+        } => emit_collect2(judgment_name, result_value, label),
         Collect::Scope {
             scope_proofs,
             with_var,
@@ -991,17 +986,7 @@ fn emit_collect(collect: &Collect, state: State) -> TokenStream {
     }
 }
 
-fn emit_collect2(
-    judgment_name: &Ident,
-    result_value: &Expr,
-    label: &Label,
-    State {
-        span,
-        name,
-        proof_trees,
-        rest,
-    }: State,
-) -> TokenStream {
+fn emit_collect2(judgment_name: &Ident, result_value: &Expr, label: &Label) -> TokenStream {
     let rule_name = &label.name;
     let span = label.name.span();
 

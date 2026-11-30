@@ -1,6 +1,3 @@
-#![expect(dead_code)]
-#![expect(unused_variables)]
-
 use proc_macro2::Span;
 use syn::Ident;
 

@@ -8,14 +8,12 @@ pub type Ast = Judgment;
 
 #[derive(Debug, Eq, PartialEq)]
 pub enum JudgmentError {
-    ParseError,
     CodegenError,
 }
 
 impl std::fmt::Display for JudgmentError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let out = match self {
-            JudgmentError::ParseError => "Error during parsing",
             JudgmentError::CodegenError => "Error during code generation",
         };
 
@@ -256,7 +254,7 @@ impl Judgment {
         self.signature
             .arguments
             .iter()
-            .map(|Argument { name, ty }| ty)
+            .map(|Argument { name: _, ty }| ty)
             .collect()
     }
 
@@ -264,7 +262,7 @@ impl Judgment {
         self.signature
             .arguments
             .iter()
-            .map(|Argument { name, ty }| name)
+            .map(|Argument { name, ty: _ }| name)
             .collect()
     }
 
@@ -296,7 +294,7 @@ impl Binding {
             Binding::Pattern {
                 pattern: Pat::Ident(i),
             } => &i.ident,
-            Binding::Identifier { identifier, ty } => identifier,
+            Binding::Identifier { identifier, ty: _ } => identifier,
             _ => {
                 return Err(JudgmentError::CodegenError);
             }
@@ -307,7 +305,7 @@ impl Binding {
     pub fn ty(&self) -> Type {
         match self {
             Binding::Identifier {
-                identifier,
+                identifier: _,
                 ty: Some(ty),
             } => ty.clone(),
             _ => Type::Infer(TypeInfer {
@@ -336,11 +334,11 @@ impl Scope {
                 kind:
                     PremiseKind::Collect(Collect::Scope {
                         scope_proofs,
-                        with_var,
-                        inner_proof_trees,
+                        with_var: _,
+                        inner_proof_trees: _,
                     }),
-                span,
-                commit_point,
+                span: _,
+                commit_point: _,
             }) => Some(scope_proofs.clone()),
             _ => None,
         }
@@ -351,12 +349,12 @@ impl Scope {
             Some(Premise {
                 kind:
                     PremiseKind::Collect(Collect::Scope {
-                        scope_proofs,
-                        with_var,
+                        scope_proofs: _,
+                        with_var: _,
                         inner_proof_trees,
                     }),
-                span,
-                commit_point,
+                span: _,
+                commit_point: _,
             }) => Some(inner_proof_trees.clone()),
             _ => None,
         }
