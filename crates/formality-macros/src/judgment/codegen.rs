@@ -67,6 +67,9 @@ fn emit_judgment_struct(judgment: &Judgment) -> TokenStream {
     let name = judgment.name();
     let debug_input_names = judgment.debug_input_names();
 
+    let f = internal_ident("f");
+    let fmt = internal_ident("fmt");
+
     quote! {
         #[derive(Ord, PartialOrd, Eq, PartialEq, Hash, Clone)]
         struct __JudgmentStruct(#(#input_tys),*);
@@ -74,13 +77,13 @@ fn emit_judgment_struct(judgment: &Judgment) -> TokenStream {
         ::formality_core::cast_impl!(__JudgmentStruct);
 
         impl std::fmt::Debug for __JudgmentStruct {
-            fn fmt(&self, fmt: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                let mut f = fmt.debug_struct(stringify!(#name));
+            fn fmt(&self, #fmt: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                let mut #f = #fmt.debug_struct(stringify!(#name));
                 let __JudgmentStruct(#(#input_names),*) = self;
                 #(
-                    f.field(stringify!(#debug_input_names), #debug_input_names);
+                    #f.field(stringify!(#debug_input_names), #debug_input_names);
                 )*
-                f.finish()
+                #f.finish()
             }
         }
     }
