@@ -285,18 +285,27 @@ fn emit_match(judgment: &Judgment, rule: &Rule, rule_stream: TokenStream) -> Tok
         .rev()
         .fold(
             rule_stream,
-            |acc, (pattern, Argument { name, ty })| match pattern {
-                Pat::Ident(pat_ident) => {
+            |acc, (binding, Argument { name, ty: _ })| match binding {
+                Binding::Pattern {
+                    pattern: Pat::Ident(pat_ident),
+                } => {
                     quote! { { let #pat_ident = #name; #acc}; }
                 }
-                Pat::Lit(_) | Pat::TupleStruct(_) | Pat::Struct(_) | Pat::Path(_) => {
+                Binding::Pattern { pattern } => {
+                    let ty = binding.ty();
                     quote! {
-                        if let Some(#pattern) = &::formality_core::Downcast::downcast(#name) {
+                        if let Some(#pattern) = &::formality_core::Downcast::downcast::<#ty>(#name) {
                             #acc
                         };
                     }
                 }
-                pat => todo!("emit match not implemented for {pat:#?}"),
+                Binding::Identifier { identifier, ty } => {
+                    quote! {
+                        if let Some(#identifier) = &::formality_core::Downcast::downcast::<#ty>(#name) {
+                            #acc
+                        };
+                    }
+                }
             },
         )
 }
@@ -426,9 +435,9 @@ fn if_helper(expression: &Expr) -> (Vec<Ident>, Vec<&Expr>, TokenStream) {
     let mut arge = vec![];
     let mut cond = quote! { #expression };
 
-    let arg0n = Ident::new("arg0", Span::mixed_site());
-    let arg1n = Ident::new("arg1", Span::mixed_site());
-    let arg2n = Ident::new("arg2", Span::mixed_site());
+    let arg0n = internal_ident("arg0");
+    let arg1n = internal_ident("arg1");
+    let arg2n = internal_ident("arg2");
 
     match &expression {
         Expr::Call(expr_call) => {

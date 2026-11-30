@@ -130,38 +130,45 @@ fn parse_axiom() {
                                 },
                             },
                             conclusion: Conclusion {
+                                span: Span,
                                 name: Ident(
                                     foo,
                                 ),
                                 patterns: [
-                                    Pat::Ident {
-                                        attrs: [],
-                                        by_ref: None,
-                                        mutability: None,
-                                        ident: Ident(
-                                            program,
-                                        ),
-                                        subpat: None,
+                                    Pattern {
+                                        pattern: Pat::Ident {
+                                            attrs: [],
+                                            by_ref: None,
+                                            mutability: None,
+                                            ident: Ident(
+                                                program,
+                                            ),
+                                            subpat: None,
+                                        },
                                     },
                                     Comma,
-                                    Pat::Ident {
-                                        attrs: [],
-                                        by_ref: None,
-                                        mutability: None,
-                                        ident: Ident(
-                                            f,
-                                        ),
-                                        subpat: None,
+                                    Pattern {
+                                        pattern: Pat::Ident {
+                                            attrs: [],
+                                            by_ref: None,
+                                            mutability: None,
+                                            ident: Ident(
+                                                f,
+                                            ),
+                                            subpat: None,
+                                        },
                                     },
                                     Comma,
-                                    Pat::Ident {
-                                        attrs: [],
-                                        by_ref: None,
-                                        mutability: None,
-                                        ident: Ident(
-                                            crate_id,
-                                        ),
-                                        subpat: None,
+                                    Pattern {
+                                        pattern: Pat::Ident {
+                                            attrs: [],
+                                            by_ref: None,
+                                            mutability: None,
+                                            ident: Ident(
+                                                crate_id,
+                                            ),
+                                            subpat: None,
+                                        },
                                     },
                                 ],
                                 result: Expr::Tuple {
@@ -1950,4 +1957,29 @@ fn implication_over_for_all_premise() {
     .unwrap();
 
     assert!(matches!(ast.kind, ast::PremiseKind::Implication(_)));
+}
+
+#[test]
+fn conclusion_with_ident_and_type() {
+    let ast: ast::Conclusion = syn::parse2(quote! {
+        (loan_not_required_by_parameter(loan, live_lt: Lt) => ())
+    })
+    .unwrap();
+}
+
+#[test]
+fn conclusion_with_pattern_matching() {
+    let ast: ast::Conclusion = syn::parse2(quote! {
+        (borrow_check_statement(state, Stmt::Let { label, id, ty, init: Some(Init { expr }) }) => ())
+
+    }).unwrap();
+}
+
+#[test]
+fn blub3() {
+    let ast: ast::Premise = syn::parse2(quote! {
+        (prove(decls, env, assumptions, Predicates::all_eq(&a.parameters, &parameters)) => c)
+
+    })
+    .unwrap();
 }

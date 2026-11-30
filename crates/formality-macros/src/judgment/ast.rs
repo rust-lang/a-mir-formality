@@ -216,8 +216,9 @@ pub enum Binding {
 /// Conclusion ::= Identifier "(" { Pattern } ")" "=>" Expression
 #[derive(Debug, Clone)]
 pub struct Conclusion {
+    pub span: Span,
     pub name: Ident,
-    pub patterns: Punctuated<Pat, Token![,]>,
+    pub patterns: Punctuated<Binding, Token![,]>,
     pub result: Expr,
 }
 

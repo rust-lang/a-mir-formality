@@ -536,12 +536,13 @@ impl Parse for Conclusion {
         let content;
         parenthesized!(content in input);
 
+        let span = content.span();
         let name = content.parse()?;
 
         let patterns = {
             let inner;
             parenthesized!(inner in content);
-            inner.parse_terminated(Pat::parse_multi_with_leading_vert, Token![,])?
+            inner.parse_terminated(Binding::parse, Token![,])?
         };
 
         content.parse::<Token![=>]>()?;
@@ -549,6 +550,7 @@ impl Parse for Conclusion {
         let result = content.parse()?;
 
         Ok(Conclusion {
+            span,
             name,
             patterns,
             result,
@@ -558,15 +560,10 @@ impl Parse for Conclusion {
 
 impl Parse for Binding {
     fn parse(input: ParseStream) -> Result<Self> {
-        Ok(if input.peek2(Token![:]) {
+        Ok(if input.peek2(Token![:]) && !input.peek3(Token![:]) {
             let identifier = input.parse()?;
-            let ty = if input.peek(Token![:]) {
-                input.parse::<Token![:]>()?;
-                let ty = input.parse()?;
-                Some(ty)
-            } else {
-                None
-            };
+            input.parse::<Token![:]>()?;
+            let ty = Some(input.parse()?);
             Binding::Identifier { identifier, ty }
         } else {
             Binding::Pattern {
