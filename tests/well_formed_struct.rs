@@ -57,6 +57,7 @@ fn used_type_param_is_accepted() {
         struct S<T> { value: T }
     }])
     .skip_execute()
+    .rustc_ok()
     .ok()
 }
 
@@ -66,6 +67,7 @@ fn used_lifetime_param_is_accepted() {
         struct S<'a> { value: &'a u32 }
     }])
     .skip_execute()
+    .rustc_ok()
     .ok()
 }
 
