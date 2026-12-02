@@ -201,9 +201,8 @@ impl Parse for Rule {
 
         let label = {
             let named;
-            let span = parenthesized!(named in input).span.span();
+            parenthesized!(named in input).span.span();
             Label {
-                span,
                 name: named.parse::<LitStr>()?,
             }
         };
@@ -547,9 +546,7 @@ impl Parse for Conclusion {
         let content;
         parenthesized!(content in input);
 
-        let span = content.span();
         let name = content.parse()?;
-
         let patterns = {
             let inner;
             parenthesized!(inner in content);
@@ -557,11 +554,9 @@ impl Parse for Conclusion {
         };
 
         content.parse::<Token![=>]>()?;
-
         let result = content.parse()?;
 
         Ok(Conclusion {
-            span,
             name,
             patterns,
             result,

@@ -124,13 +124,11 @@ fn parse_axiom() {
                                 premises: [],
                             },
                             label: Label {
-                                span: Span,
                                 name: LitStr {
                                     token: "always true",
                                 },
                             },
                             conclusion: Conclusion {
-                                span: Span,
                                 name: Ident(
                                     foo,
                                 ),

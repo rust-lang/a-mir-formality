@@ -1,4 +1,5 @@
 use crate::judgment::ast::{Ast, Premise, PremiseKind, Rule};
+use syn::spanned::Spanned;
 
 pub fn analyze(ast: Ast) -> syn::Result<Ast> {
     for rule in ast.rules() {
@@ -20,12 +21,12 @@ fn check_rule(ast: &Ast, rule: &Rule) -> syn::Result<()> {
 fn check_patterns_match(ast: &Ast, rule: &Rule) -> syn::Result<()> {
     if rule.conclusion.patterns.len() > ast.signature.arguments.len() {
         Err(syn::Error::new(
-            rule.conclusion.span,
+            rule.conclusion.patterns.span(),
             "more patterns in rule than arguments on fn",
         ))
     } else if rule.conclusion.patterns.len() < ast.signature.arguments.len() {
         Err(syn::Error::new(
-            rule.conclusion.span,
+            rule.conclusion.patterns.span(),
             "fewer patterns in rule than arguments on fn",
         ))
     } else {

@@ -289,9 +289,9 @@ fn emit_match(judgment: &Judgment, rule: &Rule, rule_stream: TokenStream) -> Tok
             rule_stream,
             |acc, (binding, Argument { name, ty: _ })| match binding {
                 Binding::Pattern {
-                    pattern: Pat::Ident(pat_ident),
+                    pattern: Pat::Ident(syn::PatIdent { attrs:_, by_ref: _, mutability:_, ident, subpat: None }),
                 } => {
-                    quote! { { let #pat_ident = #name; #acc}; }
+                    quote! { { let #ident = #name; #acc}; }
                 }
                 Binding::Pattern { pattern } => {
                     let ty = binding.ty();
@@ -459,7 +459,6 @@ fn if_helper(expression: &Expr) -> (Vec<Ident>, Vec<&Expr>, TokenStream) {
 
     let arg0n = internal_ident("arg0");
     let arg1n = internal_ident("arg1");
-    let arg2n = internal_ident("arg2");
 
     match &expression {
         Expr::Call(expr_call) => {

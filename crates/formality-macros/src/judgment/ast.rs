@@ -105,7 +105,6 @@ pub struct Rule {
 /// "(" String ")"
 #[derive(Debug, Clone)]
 pub struct Label {
-    pub span: Span,
     pub name: LitStr,
 }
 
@@ -220,7 +219,6 @@ pub enum Binding {
 /// Conclusion ::= Identifier "(" { Pattern } ")" "=>" Expression
 #[derive(Debug, Clone)]
 pub struct Conclusion {
-    pub span: Span,
     pub name: Ident,
     pub patterns: Punctuated<Binding, Token![,]>,
     pub result: Expr,
@@ -365,5 +363,16 @@ pub fn is_unit_pattern(pat: &syn::Pat) -> bool {
     match pat {
         Pat::Tuple(pat_tuple) => pat_tuple.elems.is_empty(),
         _ => false,
+    }
+}
+
+impl quote::ToTokens for Binding {
+    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
+        match self {
+            Binding::Pattern { pattern } => tokens.extend(quote::quote! { #pattern }),
+            Binding::Identifier { identifier, ty } => {
+                tokens.extend(quote::quote! { #identifier: #ty })
+            }
+        }
     }
 }

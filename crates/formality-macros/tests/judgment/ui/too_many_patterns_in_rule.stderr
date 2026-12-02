@@ -1,5 +1,5 @@
 error: more patterns in rule than arguments on fn
-  --> tests/judgment/ui/too_many_patterns_in_rule.rs:11:14
+  --> tests/judgment/ui/too_many_patterns_in_rule.rs:11:18
    |
 11 |             (foo(input, bar) => ())
-   |              ^^^
+   |                  ^^^^^^^^^^
