@@ -193,12 +193,17 @@ fn codegen_if() {
     let s = render_block(codegen::emit_if(&if_, STATE.clone()));
     expect![[r#"
         fn __dummy() {
+            let arg0 = state;
+            let arg1 = label;
             let if_then = ::formality_core::judgment::IfThen::new(
                 stringify!(state.scope_has_label(label)),
-                vec![],
+                vec![
+                    (stringify!(state), ::formality_core::judgment::DebugString::new(arg0),),
+                    (stringify!(label), ::formality_core::judgment::DebugString::new(arg1),),
+                ],
             );
             #[allow(unused_braces)]
-            if { state.scope_has_label(label) } {
+            if { arg0.scope_has_label(arg1) } {
                 child_proof_trees
                     .push(::formality_core::judgment::ProofTree::leaf(format!("{:?}", if_then)));
             } else {

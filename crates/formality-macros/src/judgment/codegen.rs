@@ -1,6 +1,9 @@
 use proc_macro2::{Span, TokenStream};
-use quote::{quote, quote_spanned};
-use syn::{spanned::Spanned, Attribute, BinOp, Expr, ExprBinary, ExprUnary, Ident, Pat, UnOp};
+use quote::{quote, quote_spanned, ToTokens};
+use syn::{
+    spanned::Spanned, Attribute, BinOp, Expr, ExprBinary, ExprCall, ExprMethodCall, ExprUnary,
+    Ident, Pat, UnOp,
+};
 
 use crate::judgment::{
     ast::{
@@ -449,71 +452,82 @@ pub(crate) fn emit_if(
     }
 }
 
-// TODO: Extend for more cases.
-// Currently mirrors the bahvior of the existing macro_rule macro.
-// This functions is also ugly as hell.
 fn if_helper(expression: &Expr) -> (Vec<Ident>, Vec<&Expr>, TokenStream) {
-    let mut argn = vec![];
-    let mut arge = vec![];
-    let mut cond = quote! { #expression };
-
-    let arg0n = internal_ident("arg0");
-    let arg1n = internal_ident("arg1");
-
     match &expression {
-        Expr::Call(expr_call) => {
-            if expr_call.args.len() == 1 {
-                let arg0e = &expr_call.args[0];
-                arge.push(arg0e);
-                argn.push(arg0n);
-                cond = quote! { arg0(arg1) };
-            } else if expr_call.args.len() == 2 {
-                let arg0e = &expr_call.args[0];
-                arge.push(arg0e);
-                argn.push(arg0n);
-                cond = quote! { arg0(arg1, arg2) };
-            }
-        }
-        Expr::Binary(ExprBinary {
-            attrs: _,
-            left,
-            op,
-            right,
-        }) => match (&op, &left.as_ref(), &right.as_ref()) {
-            (BinOp::Eq(_), Expr::Path(_), Expr::Path(_)) => {
-                let arg0 = left;
-                let arg1 = right;
-                arge.push(arg0);
-                arge.push(arg1);
-                argn.push(arg0n);
-                argn.push(arg1n);
-                cond = quote! { arg0 == arg1 }
-            }
-            (BinOp::Ne(_), Expr::Path(_), Expr::Path(_)) => {
-                let arg0 = left;
-                let arg1 = right;
-                arge.push(arg0);
-                arge.push(arg1);
-                argn.push(arg0n);
-                argn.push(arg1n);
-                cond = quote! { arg0 != arg1 }
-            }
-            _ => {}
-        },
-        Expr::Unary(ExprUnary {
-            attrs: _,
-            op: UnOp::Not(_),
-            expr,
-        }) => {
-            let (argnx, argex, _) = if_helper(expr);
-            argn = argnx;
-            arge = argex;
-            cond = quote! { !#cond };
-        }
-        _ => {}
+        Expr::Call(expr_call) => if_helper_call(expr_call),
+        Expr::MethodCall(expr_method) => if_helper_method_call(expr_method),
+        Expr::Binary(expr_binary) => if_helper_binary(expr_binary),
+        Expr::Unary(expr_unary) => if_helper_unary(expr_unary),
+        _ => (vec![], vec![], quote! { #expression }),
     }
+}
 
-    (argn, arge, cond)
+fn if_helper_call(expr_call: &ExprCall) -> (Vec<Ident>, Vec<&Expr>, TokenStream) {
+    let (identifiers, expressions): (Vec<_>, Vec<_>) = expr_call
+        .args
+        .iter()
+        .enumerate()
+        .map(|(i, arg)| (internal_ident(&format!("arg{i}")), arg))
+        .unzip();
+
+    let ident = &expr_call.func;
+    let condition = quote! { #ident(#(#identifiers,)*) };
+
+    (identifiers, expressions, condition)
+}
+
+fn if_helper_method_call(
+    expr_method_call: &ExprMethodCall,
+) -> (Vec<Ident>, Vec<&Expr>, TokenStream) {
+    if matches!(expr_method_call.receiver.as_ref(), Expr::Path(_)) {
+        let receiver = internal_ident("arg0");
+        let method = &expr_method_call.method;
+        let (mut args, mut expressions): (Vec<_>, Vec<_>) = expr_method_call
+            .args
+            .iter()
+            .zip(1..)
+            .map(|(arg, i)| (internal_ident(&format!("arg{i}")), arg))
+            .unzip();
+
+        let stream = quote! { #receiver.#method(#(#args,)*)};
+        args.insert(0, receiver);
+        expressions.insert(0, &expr_method_call.receiver);
+
+        (args, expressions, stream)
+    } else {
+        (vec![], vec![], quote! { #expr_method_call })
+    }
+}
+
+fn if_helper_binary(expr_binary: &ExprBinary) -> (Vec<Ident>, Vec<&Expr>, TokenStream) {
+    // TODO: Add support for arbiraray expressions on the left and right.
+    if matches!(
+        expr_binary.op,
+        BinOp::Ne(_) | BinOp::Eq(_) | BinOp::Lt(_) | BinOp::Le(_) | BinOp::Gt(_) | BinOp::Ge(_)
+    ) && matches!(
+        (expr_binary.left.as_ref(), expr_binary.right.as_ref()),
+        (Expr::Path(_), Expr::Path(_))
+    ) {
+        let left = internal_ident("arg0");
+        let right = internal_ident("arg1");
+        let expressions = vec![expr_binary.left.as_ref(), expr_binary.right.as_ref()];
+
+        let op = &expr_binary.op;
+        let stream = quote! { #left #op #right };
+
+        (vec![left, right], expressions, stream)
+    } else {
+        (vec![], vec![], expr_binary.to_token_stream())
+    }
+}
+
+fn if_helper_unary(expr_unary: &ExprUnary) -> (Vec<Ident>, Vec<&Expr>, TokenStream) {
+    if matches!(expr_unary.op, UnOp::Not(_)) {
+        let (identifiers, expressions, stream) = if_helper(&expr_unary.expr);
+        (identifiers, expressions, quote! { !#stream })
+    } else {
+        (vec![], vec![], expr_unary.to_token_stream())
+    }
 }
 
 pub(crate) fn emit_for_all(
@@ -916,7 +930,6 @@ pub(crate) fn emit_scope(
 }
 
 fn emit_record_failure(rule_name: &str, span: Span) -> TokenStream {
-    // failed_rules, __matched, cause are in scope
     let file = internal_ident("file");
     let line = internal_ident("line");
     let column = internal_ident("column");
