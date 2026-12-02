@@ -1,0 +1,6 @@
+error: a match commit point `!` cannot be nested in a `scope`
+  --> tests/judgment/ui/commit_point_nested_in_scope.rs:50:13
+   |
+50 | /             (scope(raise(num, 10) => num) with(next)
+51 | |                 (next in successors(num))!)
+   | |___________________________________________^

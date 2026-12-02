@@ -1,0 +1,5 @@
+error: Wrong name in the conclusion: Got foo2, expected foo
+  --> tests/judgment/ui/missmatched_judgment_name.rs:11:14
+   |
+11 |             (foo2(input) => ())
+   |              ^^^^
