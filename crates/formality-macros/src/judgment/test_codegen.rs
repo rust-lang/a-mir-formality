@@ -3,7 +3,6 @@
 use std::cell::LazyCell;
 use std::collections::VecDeque;
 
-use crate::judgment::ast::Premises;
 use crate::judgment::codegen::State;
 use crate::judgment::{ast, codegen};
 
@@ -26,9 +25,7 @@ const STATE: LazyCell<State> = LazyCell::new(|| {
         name: "test",
         span: Span::mixed_site(),
         proof_trees,
-        rest: Premises {
-            premises: VecDeque::new(),
-        },
+        rest: VecDeque::new(),
     }
 });
 
@@ -242,15 +239,13 @@ fn codegen_for_all() {
     let identifier = syn::parse2(quote! {variant}).unwrap();
     let collection = syn::parse2(quote! {variants}).unwrap();
     let state = vec![];
-    let body = Premises {
-        premises: std::collections::VecDeque::from([ast::Premise {
-            kind: ast::PremiseKind::If(ast::If {
-                expression: syn::parse2(quote! { dummy_expression }).unwrap(),
-            }),
-            span: Span::mixed_site(),
-            commit_point: None,
-        }]),
-    };
+    let body = std::collections::VecDeque::from([ast::Premise {
+        kind: ast::PremiseKind::If(ast::If {
+            expression: syn::parse2(quote! { dummy_expression }).unwrap(),
+        }),
+        span: Span::mixed_site(),
+        commit_point: None,
+    }]);
 
     let for_all = ast::ForAll {
         identifier,
@@ -624,26 +619,24 @@ fn codegen_scope() {
         .unwrap();
 
     let state = vec![];
-    let body = Premises {
-        premises: std::collections::VecDeque::from([
-            ast::Premise {
-                kind: ast::PremiseKind::If(ast::If {
-                    expression: syn::parse2(quote! { dummy_expression }).unwrap(),
-                }),
-                span: Span::mixed_site(),
-                commit_point: None,
-            },
-            ast::Premise {
-                kind: ast::PremiseKind::Collect(ast::Collect::Scope {
-                    scope_proofs: crate::judgment::internal_ident("scope_proofs"),
-                    with_var: vec![],
-                    inner_proof_trees: crate::judgment::internal_ident("inner_proof_trees"),
-                }),
-                span: Span::mixed_site(),
-                commit_point: None,
-            },
-        ]),
-    };
+    let body = std::collections::VecDeque::from([
+        ast::Premise {
+            kind: ast::PremiseKind::If(ast::If {
+                expression: syn::parse2(quote! { dummy_expression }).unwrap(),
+            }),
+            span: Span::mixed_site(),
+            commit_point: None,
+        },
+        ast::Premise {
+            kind: ast::PremiseKind::Collect(ast::Collect::Scope {
+                scope_proofs: crate::judgment::internal_ident("scope_proofs"),
+                with_var: vec![],
+                inner_proof_trees: crate::judgment::internal_ident("inner_proof_trees"),
+            }),
+            span: Span::mixed_site(),
+            commit_point: None,
+        },
+    ]);
 
     let scope = ast::Scope {
         expression,

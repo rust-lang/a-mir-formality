@@ -52,7 +52,7 @@ fn check_conclusion_matches(ast: &Ast, rule: &Rule) -> syn::Result<()> {
 
 /// Perform various checks based on [Rule]
 fn check_premise(ast: &Ast, rule: &Rule) -> syn::Result<()> {
-    for premise in &rule.premises.premises {
+    for premise in &rule.premises {
         let _ = check_scoped_commit_point(&ast, premise)?;
     }
 
@@ -62,13 +62,13 @@ fn check_premise(ast: &Ast, rule: &Rule) -> syn::Result<()> {
 fn check_scoped_commit_point(ast: &Ast, premise: &Premise) -> syn::Result<()> {
     match &premise.kind {
         PremiseKind::ForAll(for_all) => {
-            for p in &for_all.body.premises {
+            for p in &for_all.body {
                 check_scoped_commit_point(ast, p)?;
             }
         }
 
         PremiseKind::Scope(scope) => {
-            if scope.body.premises.iter().any(|p| p.has_commit_point()) {
+            if scope.body.iter().any(|p| p.has_commit_point()) {
                 return Err(syn::Error::new(
                     premise.span,
                     "a match commit point `!` cannot be nested in a `scope`",

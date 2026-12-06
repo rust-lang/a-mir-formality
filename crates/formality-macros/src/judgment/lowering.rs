@@ -13,20 +13,18 @@ static COUNTER: AtomicUsize = AtomicUsize::new(0);
 
 pub fn lower(mut judgment: Ast) -> syn::Result<Ast> {
     let judgment_name = judgment.name().clone();
-    judgment.body.rules.rules = judgment
+    judgment.body.rules = judgment
         .body
-        .rules
         .rules
         .into_iter()
         .map(|mut rule| {
-            rule.premises.premises = rule
-                .premises
+            rule.premises = rule
                 .premises
                 .into_iter()
                 .fold(Vec::new(), lower_premise)
                 .into();
 
-            rule.premises.premises.push_back(Premise {
+            rule.premises.push_back(Premise {
                 kind: PremiseKind::Collect(Collect::Judgment {
                     judgment_name: judgment_name.clone(),
                     result_value: rule.conclusion.result.clone(),
@@ -139,7 +137,7 @@ fn comprehension_into_for_all(
     collect: Premise,
 ) -> ForAll {
     let collected = internal_ident(&format!("collected_{counter}"));
-    comprehension.body.premises.premises.push_back(collect);
+    comprehension.body.premises.push_back(collect);
 
     ForAll {
         identifier: comprehension.loop_var,
@@ -154,7 +152,7 @@ fn lower_for_all(mut for_all: ForAll, span: Span, commit_point: Option<Token![!]
     let item_proof_trees = internal_ident("item_proof_trees");
     let with_var = for_all.state.clone();
 
-    for_all.body.premises.push_back(Premise {
+    for_all.body.push_back(Premise {
         kind: PremiseKind::Collect(Collect::Loop {
             next,
             with_var,
@@ -163,9 +161,8 @@ fn lower_for_all(mut for_all: ForAll, span: Span, commit_point: Option<Token![!]
         span,
         commit_point: None,
     });
-    for_all.body.premises = for_all
+    for_all.body = for_all
         .body
-        .premises
         .into_iter()
         .fold(Vec::new(), lower_premise)
         .into();
@@ -184,7 +181,7 @@ fn lower_scope(mut scope: Scope, span: Span, commit_point: Option<Token![!]>) ->
     let scope_proofs = internal_ident(&format!("scope_proofs_{counter}"));
     let inner_proof_trees = internal_ident(&format!("inner_proof_trees_{counter}"));
 
-    scope.body.premises.push_back(Premise {
+    scope.body.push_back(Premise {
         kind: PremiseKind::Collect(Collect::Scope {
             scope_proofs,
             with_var,
@@ -193,9 +190,8 @@ fn lower_scope(mut scope: Scope, span: Span, commit_point: Option<Token![!]>) ->
         span,
         commit_point: None,
     });
-    scope.body.premises = scope
+    scope.body = scope
         .body
-        .premises
         .into_iter()
         .fold(Vec::new(), lower_premise)
         .into();

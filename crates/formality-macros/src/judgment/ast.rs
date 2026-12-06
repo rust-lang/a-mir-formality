@@ -5,6 +5,7 @@ use syn::{Attribute, Expr, Ident, LitStr, Pat, Token, Type, TypeInfer, Visibilit
 use std::collections::VecDeque;
 
 pub type Ast = Judgment;
+pub type Premises = VecDeque<Premise>;
 
 #[derive(Debug, Eq, PartialEq)]
 pub enum JudgmentError {
@@ -51,9 +52,9 @@ pub struct Argument {
 #[derive(Debug, Clone)]
 pub struct JudgmentBody {
     pub debug: Debug,
-    pub asserts: Asserts,
-    pub trivials: Trivials,
-    pub rules: Rules,
+    pub asserts: Vec<Assert>,
+    pub trivials: Vec<Trivial>,
+    pub rules: Vec<Rule>,
 }
 
 /// Debug ::= "debug" "(" Identifier "," ")"
@@ -62,22 +63,10 @@ pub struct Debug {
     pub idents: Vec<Ident>,
 }
 
-/// Asserts ::= {Assert}
-#[derive(Debug, Clone)]
-pub struct Asserts {
-    pub assertions: Vec<Assert>,
-}
-
 /// Assert ::= "assert" "(" Expression ")"
 #[derive(Debug, Clone)]
 pub struct Assert {
     pub assertion: Expr,
-}
-
-/// Trivials ::= {Trivial}
-#[derive(Debug, Clone)]
-pub struct Trivials {
-    pub trivials: Vec<Trivial>,
 }
 
 /// Trivial ::= "trivial" "(" Expression "=>" Expression ")"
@@ -88,13 +77,7 @@ pub struct Trivial {
     pub conclusion: Expr,
 }
 
-/// Rules ::= {"(" Rule ")"}
-#[derive(Debug, Clone)]
-pub struct Rules {
-    pub rules: Vec<Rule>,
-}
-
-/// Rule ::= Premises "---" {-} Label Conclusion
+/// Rule ::= "(" Premises "---" {-} Label Conclusion ")"
 #[derive(Debug, Clone)]
 pub struct Rule {
     pub premises: Premises,
@@ -108,13 +91,7 @@ pub struct Label {
     pub name: LitStr,
 }
 
-/// Premises ::= {Premise}
-#[derive(Debug, Clone)]
-pub struct Premises {
-    pub premises: VecDeque<Premise>,
-}
-
-/// Premise ::= (xxxx)!
+/// Premise ::= (xxxx)[!]
 #[derive(Debug, Clone)]
 pub struct Premise {
     pub kind: PremiseKind,
@@ -159,7 +136,7 @@ pub struct ForAll {
     pub identifier: Ident,
     pub collection: Expr,
     pub state: Vec<Ident>,
-    pub body: Premises,
+    pub body: VecDeque<Premise>,
 }
 
 #[derive(Debug, Clone)]
@@ -192,7 +169,7 @@ pub struct Comprehesion {
 /// ComprehensionBody ::= Premises Expr | Premises (Expr => Expr)
 #[derive(Debug, Clone)]
 pub struct ComprehensionBody {
-    pub premises: Premises,
+    pub premises: VecDeque<Premise>,
     pub result: Expr,
 }
 
@@ -207,7 +184,7 @@ pub struct Scope {
     pub expression: Expr,
     pub inside: Pat,
     pub state: Vec<Ident>,
-    pub body: Premises,
+    pub body: VecDeque<Premise>,
 }
 
 #[derive(Debug, Clone)]
@@ -275,14 +252,13 @@ impl Judgment {
     pub fn assertions(&self) -> Vec<&Expr> {
         self.body
             .asserts
-            .assertions
             .iter()
             .map(|Assert { assertion }| assertion)
             .collect()
     }
 
     pub fn rules(&self) -> Vec<&Rule> {
-        self.body.rules.rules.iter().collect()
+        self.body.rules.iter().collect()
     }
 }
 
@@ -315,7 +291,7 @@ impl Binding {
 
 impl Rule {
     pub fn has_commit_point(&self) -> bool {
-        self.premises.premises.iter().any(|p| p.has_commit_point())
+        self.premises.iter().any(|p| p.has_commit_point())
     }
 }
 
@@ -327,7 +303,7 @@ impl Premise {
 
 impl Scope {
     pub fn scope_proofs(&self) -> Option<Ident> {
-        match self.body.premises.back() {
+        match self.body.back() {
             Some(Premise {
                 kind:
                     PremiseKind::Collect(Collect::Scope {
@@ -343,7 +319,7 @@ impl Scope {
     }
 
     pub fn inner_proof_trees(&self) -> Option<Ident> {
-        match self.body.premises.back() {
+        match self.body.back() {
             Some(Premise {
                 kind:
                     PremiseKind::Collect(Collect::Scope {

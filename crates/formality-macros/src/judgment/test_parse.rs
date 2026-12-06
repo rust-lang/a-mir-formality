@@ -111,73 +111,65 @@ fn parse_axiom() {
                         ),
                     ],
                 },
-                asserts: Asserts {
-                    assertions: [],
-                },
-                trivials: Trivials {
-                    trivials: [],
-                },
-                rules: Rules {
-                    rules: [
-                        Rule {
-                            premises: Premises {
-                                premises: [],
-                            },
-                            label: Label {
-                                name: LitStr {
-                                    token: "always true",
-                                },
-                            },
-                            conclusion: Conclusion {
-                                name: Ident(
-                                    foo,
-                                ),
-                                patterns: [
-                                    Pattern {
-                                        pattern: Pat::Ident {
-                                            attrs: [],
-                                            by_ref: None,
-                                            mutability: None,
-                                            ident: Ident(
-                                                program,
-                                            ),
-                                            subpat: None,
-                                        },
-                                    },
-                                    Comma,
-                                    Pattern {
-                                        pattern: Pat::Ident {
-                                            attrs: [],
-                                            by_ref: None,
-                                            mutability: None,
-                                            ident: Ident(
-                                                f,
-                                            ),
-                                            subpat: None,
-                                        },
-                                    },
-                                    Comma,
-                                    Pattern {
-                                        pattern: Pat::Ident {
-                                            attrs: [],
-                                            by_ref: None,
-                                            mutability: None,
-                                            ident: Ident(
-                                                crate_id,
-                                            ),
-                                            subpat: None,
-                                        },
-                                    },
-                                ],
-                                result: Expr::Tuple {
-                                    attrs: [],
-                                    paren_token: Paren,
-                                    elems: [],
-                                },
+                asserts: [],
+                trivials: [],
+                rules: [
+                    Rule {
+                        premises: [],
+                        label: Label {
+                            name: LitStr {
+                                token: "always true",
                             },
                         },
-                    ],
-                },
+                        conclusion: Conclusion {
+                            name: Ident(
+                                foo,
+                            ),
+                            patterns: [
+                                Pattern {
+                                    pattern: Pat::Ident {
+                                        attrs: [],
+                                        by_ref: None,
+                                        mutability: None,
+                                        ident: Ident(
+                                            program,
+                                        ),
+                                        subpat: None,
+                                    },
+                                },
+                                Comma,
+                                Pattern {
+                                    pattern: Pat::Ident {
+                                        attrs: [],
+                                        by_ref: None,
+                                        mutability: None,
+                                        ident: Ident(
+                                            f,
+                                        ),
+                                        subpat: None,
+                                    },
+                                },
+                                Comma,
+                                Pattern {
+                                    pattern: Pat::Ident {
+                                        attrs: [],
+                                        by_ref: None,
+                                        mutability: None,
+                                        ident: Ident(
+                                            crate_id,
+                                        ),
+                                        subpat: None,
+                                    },
+                                },
+                            ],
+                            result: Expr::Tuple {
+                                attrs: [],
+                                paren_token: Paren,
+                                elems: [],
+                            },
+                        },
+                    },
+                ],
             },
         }
     "#]]
@@ -186,53 +178,49 @@ fn parse_axiom() {
 
 #[test]
 fn parse_assertion() {
-    let ast: ast::Asserts = syn::parse2(quote! {
+    let ast: ast::Assert = syn::parse2(quote! {
         assert(f == f)
     })
     .unwrap();
 
     expect![[r#"
-        Asserts {
-            assertions: [
-                Assert {
-                    assertion: Expr::Binary {
-                        attrs: [],
-                        left: Expr::Path {
-                            attrs: [],
-                            qself: None,
-                            path: Path {
-                                leading_colon: None,
-                                segments: [
-                                    PathSegment {
-                                        ident: Ident(
-                                            f,
-                                        ),
-                                        arguments: PathArguments::None,
-                                    },
-                                ],
+        Assert {
+            assertion: Expr::Binary {
+                attrs: [],
+                left: Expr::Path {
+                    attrs: [],
+                    qself: None,
+                    path: Path {
+                        leading_colon: None,
+                        segments: [
+                            PathSegment {
+                                ident: Ident(
+                                    f,
+                                ),
+                                arguments: PathArguments::None,
                             },
-                        },
-                        op: BinOp::Eq(
-                            EqEq,
-                        ),
-                        right: Expr::Path {
-                            attrs: [],
-                            qself: None,
-                            path: Path {
-                                leading_colon: None,
-                                segments: [
-                                    PathSegment {
-                                        ident: Ident(
-                                            f,
-                                        ),
-                                        arguments: PathArguments::None,
-                                    },
-                                ],
-                            },
-                        },
+                        ],
                     },
                 },
-            ],
+                op: BinOp::Eq(
+                    EqEq,
+                ),
+                right: Expr::Path {
+                    attrs: [],
+                    qself: None,
+                    path: Path {
+                        leading_colon: None,
+                        segments: [
+                            PathSegment {
+                                ident: Ident(
+                                    f,
+                                ),
+                                arguments: PathArguments::None,
+                            },
+                        ],
+                    },
+                },
+            },
         }
     "#]]
     .assert_debug_eq(&ast);
@@ -240,37 +228,33 @@ fn parse_assertion() {
 
 #[test]
 fn parse_trivials() {
-    let ast: ast::Trivials = syn::parse2(quote! {
+    let ast: ast::Trivial = syn::parse2(quote! {
             trivial(f => ())
     })
     .unwrap();
     expect![[r#"
-        Trivials {
-            trivials: [
-                Trivial {
-                    span: Span,
-                    hypothesis: Expr::Path {
-                        attrs: [],
-                        qself: None,
-                        path: Path {
-                            leading_colon: None,
-                            segments: [
-                                PathSegment {
-                                    ident: Ident(
-                                        f,
-                                    ),
-                                    arguments: PathArguments::None,
-                                },
-                            ],
+        Trivial {
+            span: Span,
+            hypothesis: Expr::Path {
+                attrs: [],
+                qself: None,
+                path: Path {
+                    leading_colon: None,
+                    segments: [
+                        PathSegment {
+                            ident: Ident(
+                                f,
+                            ),
+                            arguments: PathArguments::None,
                         },
-                    },
-                    conclusion: Expr::Tuple {
-                        attrs: [],
-                        paren_token: Paren,
-                        elems: [],
-                    },
+                    ],
                 },
-            ],
+            },
+            conclusion: Expr::Tuple {
+                attrs: [],
+                paren_token: Paren,
+                elems: [],
+            },
         }
     "#]]
     .assert_debug_eq(&ast);
@@ -835,57 +819,12 @@ fn parse_for_all() {
                         },
                     },
                     state: [],
-                    body: Premises {
-                        premises: [
-                            Premise {
-                                kind: Let(
-                                    Let {
-                                        binding: Pattern {
-                                            pattern: Pat::Struct {
-                                                attrs: [],
-                                                qself: None,
-                                                path: Path {
-                                                    leading_colon: None,
-                                                    segments: [
-                                                        PathSegment {
-                                                            ident: Ident(
-                                                                Field,
-                                                            ),
-                                                            arguments: PathArguments::None,
-                                                        },
-                                                    ],
-                                                },
-                                                brace_token: Brace,
-                                                fields: [
-                                                    FieldPat {
-                                                        attrs: [],
-                                                        member: Member::Named(
-                                                            Ident(
-                                                                ty,
-                                                            ),
-                                                        ),
-                                                        colon_token: None,
-                                                        pat: Pat::Ident {
-                                                            attrs: [],
-                                                            by_ref: None,
-                                                            mutability: None,
-                                                            ident: Ident(
-                                                                ty,
-                                                            ),
-                                                            subpat: None,
-                                                        },
-                                                    },
-                                                    Comma,
-                                                ],
-                                                rest: Some(
-                                                    PatRest {
-                                                        attrs: [],
-                                                        dot2_token: DotDot,
-                                                    },
-                                                ),
-                                            },
-                                        },
-                                        expression: Expr::Path {
+                    body: [
+                        Premise {
+                            kind: Let(
+                                Let {
+                                    binding: Pattern {
+                                        pattern: Pat::Struct {
                                             attrs: [],
                                             qself: None,
                                             path: Path {
@@ -893,20 +832,63 @@ fn parse_for_all() {
                                                 segments: [
                                                     PathSegment {
                                                         ident: Ident(
-                                                            field,
+                                                            Field,
                                                         ),
                                                         arguments: PathArguments::None,
                                                     },
                                                 ],
                                             },
+                                            brace_token: Brace,
+                                            fields: [
+                                                FieldPat {
+                                                    attrs: [],
+                                                    member: Member::Named(
+                                                        Ident(
+                                                            ty,
+                                                        ),
+                                                    ),
+                                                    colon_token: None,
+                                                    pat: Pat::Ident {
+                                                        attrs: [],
+                                                        by_ref: None,
+                                                        mutability: None,
+                                                        ident: Ident(
+                                                            ty,
+                                                        ),
+                                                        subpat: None,
+                                                    },
+                                                },
+                                                Comma,
+                                            ],
+                                            rest: Some(
+                                                PatRest {
+                                                    attrs: [],
+                                                    dot2_token: DotDot,
+                                                },
+                                            ),
                                         },
                                     },
-                                ),
-                                span: Span,
-                                commit_point: None,
-                            },
-                        ],
-                    },
+                                    expression: Expr::Path {
+                                        attrs: [],
+                                        qself: None,
+                                        path: Path {
+                                            leading_colon: None,
+                                            segments: [
+                                                PathSegment {
+                                                    ident: Ident(
+                                                        field,
+                                                    ),
+                                                    arguments: PathArguments::None,
+                                                },
+                                            ],
+                                        },
+                                    },
+                                },
+                            ),
+                            span: Span,
+                            commit_point: None,
+                        },
+                    ],
                 },
             ),
             span: Span,
@@ -950,57 +932,12 @@ fn parse_for_all_with_state() {
                             state,
                         ),
                     ],
-                    body: Premises {
-                        premises: [
-                            Premise {
-                                kind: Let(
-                                    Let {
-                                        binding: Pattern {
-                                            pattern: Pat::Struct {
-                                                attrs: [],
-                                                qself: None,
-                                                path: Path {
-                                                    leading_colon: None,
-                                                    segments: [
-                                                        PathSegment {
-                                                            ident: Ident(
-                                                                Field,
-                                                            ),
-                                                            arguments: PathArguments::None,
-                                                        },
-                                                    ],
-                                                },
-                                                brace_token: Brace,
-                                                fields: [
-                                                    FieldPat {
-                                                        attrs: [],
-                                                        member: Member::Named(
-                                                            Ident(
-                                                                ty,
-                                                            ),
-                                                        ),
-                                                        colon_token: None,
-                                                        pat: Pat::Ident {
-                                                            attrs: [],
-                                                            by_ref: None,
-                                                            mutability: None,
-                                                            ident: Ident(
-                                                                ty,
-                                                            ),
-                                                            subpat: None,
-                                                        },
-                                                    },
-                                                    Comma,
-                                                ],
-                                                rest: Some(
-                                                    PatRest {
-                                                        attrs: [],
-                                                        dot2_token: DotDot,
-                                                    },
-                                                ),
-                                            },
-                                        },
-                                        expression: Expr::Path {
+                    body: [
+                        Premise {
+                            kind: Let(
+                                Let {
+                                    binding: Pattern {
+                                        pattern: Pat::Struct {
                                             attrs: [],
                                             qself: None,
                                             path: Path {
@@ -1008,20 +945,63 @@ fn parse_for_all_with_state() {
                                                 segments: [
                                                     PathSegment {
                                                         ident: Ident(
-                                                            field,
+                                                            Field,
                                                         ),
                                                         arguments: PathArguments::None,
                                                     },
                                                 ],
                                             },
+                                            brace_token: Brace,
+                                            fields: [
+                                                FieldPat {
+                                                    attrs: [],
+                                                    member: Member::Named(
+                                                        Ident(
+                                                            ty,
+                                                        ),
+                                                    ),
+                                                    colon_token: None,
+                                                    pat: Pat::Ident {
+                                                        attrs: [],
+                                                        by_ref: None,
+                                                        mutability: None,
+                                                        ident: Ident(
+                                                            ty,
+                                                        ),
+                                                        subpat: None,
+                                                    },
+                                                },
+                                                Comma,
+                                            ],
+                                            rest: Some(
+                                                PatRest {
+                                                    attrs: [],
+                                                    dot2_token: DotDot,
+                                                },
+                                            ),
                                         },
                                     },
-                                ),
-                                span: Span,
-                                commit_point: None,
-                            },
-                        ],
-                    },
+                                    expression: Expr::Path {
+                                        attrs: [],
+                                        qself: None,
+                                        path: Path {
+                                            leading_colon: None,
+                                            segments: [
+                                                PathSegment {
+                                                    ident: Ident(
+                                                        field,
+                                                    ),
+                                                    arguments: PathArguments::None,
+                                                },
+                                            ],
+                                        },
+                                    },
+                                },
+                            ),
+                            span: Span,
+                            commit_point: None,
+                        },
+                    ],
                 },
             ),
             span: Span,
@@ -1171,9 +1151,7 @@ fn parse_comprehension_expression() {
                         },
                     },
                     body: ComprehensionBody {
-                        premises: Premises {
-                            premises: [],
-                        },
+                        premises: [],
                         result: Expr::Field {
                             attrs: [],
                             base: Expr::Path {
@@ -1282,14 +1260,30 @@ fn parse_comprehension_with_premises() {
                         },
                     },
                     body: ComprehensionBody {
-                        premises: Premises {
-                            premises: [
-                                Premise {
-                                    kind: Implication(
-                                        Implication {
-                                            hypothesis: Expr::Call {
+                        premises: [
+                            Premise {
+                                kind: Implication(
+                                    Implication {
+                                        hypothesis: Expr::Call {
+                                            attrs: [],
+                                            func: Expr::Path {
                                                 attrs: [],
-                                                func: Expr::Path {
+                                                qself: None,
+                                                path: Path {
+                                                    leading_colon: None,
+                                                    segments: [
+                                                        PathSegment {
+                                                            ident: Ident(
+                                                                expected_field_name,
+                                                            ),
+                                                            arguments: PathArguments::None,
+                                                        },
+                                                    ],
+                                                },
+                                            },
+                                            paren_token: Paren,
+                                            args: [
+                                                Expr::Path {
                                                     attrs: [],
                                                     qself: None,
                                                     path: Path {
@@ -1297,59 +1291,41 @@ fn parse_comprehension_with_premises() {
                                                         segments: [
                                                             PathSegment {
                                                                 ident: Ident(
-                                                                    expected_field_name,
+                                                                    field,
                                                                 ),
                                                                 arguments: PathArguments::None,
                                                             },
                                                         ],
                                                     },
                                                 },
-                                                paren_token: Paren,
-                                                args: [
-                                                    Expr::Path {
-                                                        attrs: [],
-                                                        qself: None,
-                                                        path: Path {
-                                                            leading_colon: None,
-                                                            segments: [
-                                                                PathSegment {
-                                                                    ident: Ident(
-                                                                        field,
-                                                                    ),
-                                                                    arguments: PathArguments::None,
-                                                                },
-                                                            ],
-                                                        },
-                                                    },
-                                                ],
-                                            },
-                                            conclusion: Pat::Tuple {
-                                                attrs: [],
-                                                paren_token: Paren,
-                                                elems: [
-                                                    Pat::Ident {
-                                                        attrs: [],
-                                                        by_ref: None,
-                                                        mutability: None,
-                                                        ident: Ident(
-                                                            a,
-                                                        ),
-                                                        subpat: None,
-                                                    },
-                                                    Comma,
-                                                    Pat::Wild {
-                                                        attrs: [],
-                                                        underscore_token: Underscore,
-                                                    },
-                                                ],
-                                            },
+                                            ],
                                         },
-                                    ),
-                                    span: Span,
-                                    commit_point: None,
-                                },
-                            ],
-                        },
+                                        conclusion: Pat::Tuple {
+                                            attrs: [],
+                                            paren_token: Paren,
+                                            elems: [
+                                                Pat::Ident {
+                                                    attrs: [],
+                                                    by_ref: None,
+                                                    mutability: None,
+                                                    ident: Ident(
+                                                        a,
+                                                    ),
+                                                    subpat: None,
+                                                },
+                                                Comma,
+                                                Pat::Wild {
+                                                    attrs: [],
+                                                    underscore_token: Underscore,
+                                                },
+                                            ],
+                                        },
+                                    },
+                                ),
+                                span: Span,
+                                commit_point: None,
+                            },
+                        ],
                         result: Expr::Path {
                             attrs: [],
                             qself: None,
@@ -1450,78 +1426,30 @@ fn parse_comprehension_with_premises2() {
                         },
                     },
                     body: ComprehensionBody {
-                        premises: Premises {
-                            premises: [
-                                Premise {
-                                    kind: Implication(
-                                        Implication {
-                                            hypothesis: Expr::Call {
+                        premises: [
+                            Premise {
+                                kind: Implication(
+                                    Implication {
+                                        hypothesis: Expr::Call {
+                                            attrs: [],
+                                            func: Expr::Path {
                                                 attrs: [],
-                                                func: Expr::Path {
-                                                    attrs: [],
-                                                    qself: None,
-                                                    path: Path {
-                                                        leading_colon: None,
-                                                        segments: [
-                                                            PathSegment {
-                                                                ident: Ident(
-                                                                    expected_field_name,
-                                                                ),
-                                                                arguments: PathArguments::None,
-                                                            },
-                                                        ],
-                                                    },
-                                                },
-                                                paren_token: Paren,
-                                                args: [
-                                                    Expr::Path {
-                                                        attrs: [],
-                                                        qself: None,
-                                                        path: Path {
-                                                            leading_colon: None,
-                                                            segments: [
-                                                                PathSegment {
-                                                                    ident: Ident(
-                                                                        field,
-                                                                    ),
-                                                                    arguments: PathArguments::None,
-                                                                },
-                                                            ],
+                                                qself: None,
+                                                path: Path {
+                                                    leading_colon: None,
+                                                    segments: [
+                                                        PathSegment {
+                                                            ident: Ident(
+                                                                expected_field_name,
+                                                            ),
+                                                            arguments: PathArguments::None,
                                                         },
-                                                    },
-                                                ],
+                                                    ],
+                                                },
                                             },
-                                            conclusion: Pat::Tuple {
-                                                attrs: [],
-                                                paren_token: Paren,
-                                                elems: [
-                                                    Pat::Ident {
-                                                        attrs: [],
-                                                        by_ref: None,
-                                                        mutability: None,
-                                                        ident: Ident(
-                                                            a,
-                                                        ),
-                                                        subpat: None,
-                                                    },
-                                                    Comma,
-                                                    Pat::Wild {
-                                                        attrs: [],
-                                                        underscore_token: Underscore,
-                                                    },
-                                                ],
-                                            },
-                                        },
-                                    ),
-                                    span: Span,
-                                    commit_point: None,
-                                },
-                                Premise {
-                                    kind: If(
-                                        If {
-                                            expression: Expr::Binary {
-                                                attrs: [],
-                                                left: Expr::Path {
+                                            paren_token: Paren,
+                                            args: [
+                                                Expr::Path {
                                                     attrs: [],
                                                     qself: None,
                                                     path: Path {
@@ -1529,30 +1457,76 @@ fn parse_comprehension_with_premises2() {
                                                         segments: [
                                                             PathSegment {
                                                                 ident: Ident(
-                                                                    a,
+                                                                    field,
                                                                 ),
                                                                 arguments: PathArguments::None,
                                                             },
                                                         ],
                                                     },
                                                 },
-                                                op: BinOp::Eq(
-                                                    EqEq,
-                                                ),
-                                                right: Expr::Lit {
+                                            ],
+                                        },
+                                        conclusion: Pat::Tuple {
+                                            attrs: [],
+                                            paren_token: Paren,
+                                            elems: [
+                                                Pat::Ident {
                                                     attrs: [],
-                                                    lit: Lit::Str {
-                                                        token: "blub",
-                                                    },
+                                                    by_ref: None,
+                                                    mutability: None,
+                                                    ident: Ident(
+                                                        a,
+                                                    ),
+                                                    subpat: None,
+                                                },
+                                                Comma,
+                                                Pat::Wild {
+                                                    attrs: [],
+                                                    underscore_token: Underscore,
+                                                },
+                                            ],
+                                        },
+                                    },
+                                ),
+                                span: Span,
+                                commit_point: None,
+                            },
+                            Premise {
+                                kind: If(
+                                    If {
+                                        expression: Expr::Binary {
+                                            attrs: [],
+                                            left: Expr::Path {
+                                                attrs: [],
+                                                qself: None,
+                                                path: Path {
+                                                    leading_colon: None,
+                                                    segments: [
+                                                        PathSegment {
+                                                            ident: Ident(
+                                                                a,
+                                                            ),
+                                                            arguments: PathArguments::None,
+                                                        },
+                                                    ],
+                                                },
+                                            },
+                                            op: BinOp::Eq(
+                                                EqEq,
+                                            ),
+                                            right: Expr::Lit {
+                                                attrs: [],
+                                                lit: Lit::Str {
+                                                    token: "blub",
                                                 },
                                             },
                                         },
-                                    ),
-                                    span: Span,
-                                    commit_point: None,
-                                },
-                            ],
-                        },
+                                    },
+                                ),
+                                span: Span,
+                                commit_point: None,
+                            },
+                        ],
                         result: Expr::Path {
                             attrs: [],
                             qself: None,
@@ -1771,9 +1745,7 @@ fn parse_scope_with_empty_state() {
                         ],
                     },
                     state: [],
-                    body: Premises {
-                        premises: [],
-                    },
+                    body: [],
                 },
             ),
             span: Span,
@@ -1935,9 +1907,7 @@ fn parse_scope_with_state() {
                             a_vec,
                         ),
                     ],
-                    body: Premises {
-                        premises: [],
-                    },
+                    body: [],
                 },
             ),
             span: Span,

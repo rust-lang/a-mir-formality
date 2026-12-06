@@ -193,7 +193,6 @@ fn emit_trivials(judgment: &Judgment) -> TokenStream {
     judgment
         .body
         .trivials
-        .trivials
         .iter()
         .fold(TokenStream::new(), |mut stream, trivial| {
             let span = trivial.span;
@@ -224,7 +223,6 @@ fn emit_trivials(judgment: &Judgment) -> TokenStream {
 fn emit_rules(judgment: &Judgment) -> TokenStream {
     let rules: Vec<_> = judgment
         .body
-        .rules
         .rules
         .iter()
         .map(|rule| emit_rule(judgment, rule))
@@ -309,7 +307,7 @@ fn emit_match(judgment: &Judgment, rule: &Rule, rule_stream: TokenStream) -> Tok
 }
 
 fn emit_premises(mut premises: Premises, name: &str, proof_trees: &Ident) -> TokenStream {
-    let Some(premise) = premises.premises.pop_front() else {
+    let Some(premise) = premises.pop_front() else {
         return TokenStream::new();
     };
 
@@ -329,7 +327,7 @@ fn emit_premises(mut premises: Premises, name: &str, proof_trees: &Ident) -> Tok
         PremiseKind::Fail(fail) => emit_fail(fail, state),
         PremiseKind::Implication(implication) => emit_implication(implication, state),
         PremiseKind::Let(let_) => emit_let(let_, state),
-        PremiseKind::Comprehension(_comprehension) => {
+        PremiseKind::Comprehension(_) => {
             unreachable!("Comprehension is consumed during the lowering phase")
         }
         PremiseKind::In(in_) => emit_in(in_, state),
@@ -555,9 +553,9 @@ pub(crate) fn emit_for_all(
     let collection_span = collection.span();
     let debug_information = quote_spanned!(collection_span=> (file!(), line!(), column!()));
 
-    // TODO: Move to lowering
+    // TODO: Move to lowering.
     let mut for_all_body = for_all.body.clone();
-    for_all_body.premises.push_back(Premise {
+    for_all_body.push_back(Premise {
         kind: PremiseKind::Collect(Collect::Loop {
             next: next_carried_and_proof.clone(),
             with_var: with_var.clone(),
