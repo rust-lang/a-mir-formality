@@ -243,18 +243,11 @@ fn emit_rule(judgment: &Judgment, rule: &Rule) -> TokenStream {
 
     let child_proof_trees = internal_ident("child_proof_trees");
 
-    let mut premises = rule.premises.clone();
-    premises.premises.push_back(Premise {
-        kind: PremiseKind::Collect(Collect::Judgment {
-            judgment_name: judgment.name().clone(),
-            result_value: rule.conclusion.result.clone(),
-            label: rule.label.clone(),
-        }),
-        span: Span::mixed_site(),
-        commit_point: None,
-    });
-
-    let premises = emit_premises(premises, &rule.label.name.value(), &child_proof_trees);
+    let premises = emit_premises(
+        rule.premises.clone(),
+        &rule.label.name.value(),
+        &child_proof_trees,
+    );
 
     // TODO: Maybe move to its own function
     let rule_stream = quote! {
@@ -978,7 +971,7 @@ fn emit_collect(collect: &Collect, state: State) -> TokenStream {
             judgment_name,
             result_value,
             label,
-        } => emit_collect2(judgment_name, result_value, label),
+        } => emit_collect_judgment(judgment_name, result_value, label),
         Collect::Scope {
             scope_proofs,
             with_var,
@@ -998,7 +991,7 @@ fn emit_collect(collect: &Collect, state: State) -> TokenStream {
     }
 }
 
-fn emit_collect2(judgment_name: &Ident, result_value: &Expr, label: &Label) -> TokenStream {
+fn emit_collect_judgment(judgment_name: &Ident, result_value: &Expr, label: &Label) -> TokenStream {
     let rule_name = &label.name;
     let span = label.name.span();
 

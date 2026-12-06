@@ -12,6 +12,7 @@ use crate::judgment::{
 static COUNTER: AtomicUsize = AtomicUsize::new(0);
 
 pub fn lower(mut judgment: Ast) -> syn::Result<Ast> {
+    let judgment_name = judgment.name().clone();
     judgment.body.rules.rules = judgment
         .body
         .rules
@@ -24,6 +25,16 @@ pub fn lower(mut judgment: Ast) -> syn::Result<Ast> {
                 .into_iter()
                 .fold(Vec::new(), lower_premise)
                 .into();
+
+            rule.premises.premises.push_back(Premise {
+                kind: PremiseKind::Collect(Collect::Judgment {
+                    judgment_name: judgment_name.clone(),
+                    result_value: rule.conclusion.result.clone(),
+                    label: rule.label.clone(),
+                }),
+                span: Span::mixed_site(),
+                commit_point: None,
+            });
             rule
         })
         .collect();

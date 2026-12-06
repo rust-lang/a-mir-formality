@@ -7,6 +7,7 @@ use crate::judgment::ast::Premises;
 use crate::judgment::codegen::State;
 use crate::judgment::{ast, codegen};
 
+use crate::judgment::lowering::lower;
 use crate::judgment::parse::parse;
 
 use expect_test::expect;
@@ -788,9 +789,10 @@ fn codegen_scope() {
 
 #[test]
 fn codegen_commit_point() {
-    let ast = parse(quote! {
-        fn check_place_move(place: Place) => () {
-            debug(place)
+    let ast = lower(
+        parse(quote! {
+            fn check_place_move(place: Place) => () {
+                debug(place)
 
                 (
                     (if let Place::Local(_) = place)!
@@ -804,8 +806,10 @@ fn codegen_commit_point() {
                     --------------------------------------- ("deref-fail")
                     (check_place_move(place) => ())
                 )
-        }
-    })
+            }
+        })
+        .unwrap(),
+    )
     .unwrap();
 
     let s = render_function(codegen::emit(ast));
