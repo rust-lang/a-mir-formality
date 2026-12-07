@@ -30,6 +30,21 @@ fn main() -> () {
 
 An ambiguous proof or a possible remote impl blocks a negative decision.
 
+## Branch specialization
+
+`if impls` requires the same decision as a `may_spec` where-clause. Both
+branches are type-checked. The then-branch can use the trait bound.
+
+```rust,ignore
+fn choose<T>() -> () where may_spec(T: Bar) {
+    if impls T: Bar { println!(1_u32); } else { println!(2_u32); }
+}
+```
+
+Codegen evaluates the bound for each monomorphization and emits the selected
+branch. Free lifetimes are erased. A lifetime introduced by a higher-ranked
+condition, such as `if impls for<'a> T: Tr<'a>`, remains universally bound.
+
 ## Higher-ranked bounds
 
 A higher-ranked assumption supplies the decision at each instance.

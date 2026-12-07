@@ -98,7 +98,8 @@ pub fn prove_alias_wf(
     _name: &AliasName,
     parameters: &Parameters,
 ) -> ProvenSet<Constraints> {
-    // FIXME(#217): verify self type implements trait
+    // FIXME(#217): Verify that the trait declares the associated item and that
+    // the self type implements the trait.
     for_all(decls, env, assumptions, parameters, &prove_wf_recursive)
 }
 

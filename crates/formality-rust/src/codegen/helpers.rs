@@ -6,16 +6,17 @@ use crate::check::borrow_check::typed_place_expression::{
 };
 use crate::grammar;
 use crate::grammar::{
-    expr::{Block, Expr},
-    Fallible, Lt, Parameter, ParameterKind, Ty,
+    expr::{Block, Expr, IfImplsBound},
+    Fallible, Lt, Parameter, ParameterKind, PredicateTy, Ty, Variable,
 };
-use crate::prove::Env;
+use crate::prove::{Env, ToPredicates};
 use formality_core::Upcast;
 use libspecr::hidden::GcCow;
 use libspecr::list;
 use libspecr::prelude::{Int, List, Map};
 use minirust_rs::lang;
 use minirust_rs::mem::PtrType;
+use std::sync::Arc;
 
 use super::code_block::CodeBlock;
 use super::minirust::*;
@@ -175,6 +176,66 @@ pub(super) fn resolve_fn_body(
         _ => anyhow::bail!("function {:?} must have expression body", key.id),
     };
     Ok((fn_data, body))
+}
+
+fn erase_parameter_lifetimes(p: &Parameter) -> Parameter {
+    match p {
+        Parameter::Lt(lt) if !matches!(**lt, Lt::Variable(Variable::BoundVar(_))) => {
+            Lt::Erased.upcast()
+        }
+        Parameter::Ty(t) => erase_type_lifetimes(t).upcast(),
+        _ => p.clone(),
+    }
+}
+
+fn erase_type_lifetimes(t: &Ty) -> Ty {
+    let mut t = t.clone();
+    match &mut t {
+        Ty::RigidTy(r) => {
+            r.parameters = r.parameters.iter().map(erase_parameter_lifetimes).collect()
+        }
+        Ty::AliasTy(a) => {
+            a.parameters = a.parameters.iter().map(erase_parameter_lifetimes).collect()
+        }
+        Ty::PredicateTy(PredicateTy::ForAll(b)) => {
+            *b = b.map(|t| Arc::new(erase_type_lifetimes(&t)))
+        }
+        Ty::Variable(_) => {}
+    }
+    t
+}
+
+/// Erase free lifetimes in the branch condition, preserving its higher-ranked binders.
+fn erase_bound_lifetimes(bound: &IfImplsBound) -> IfImplsBound {
+    match bound {
+        IfImplsBound::Trait(t, id, args) => IfImplsBound::Trait(
+            erase_type_lifetimes(t),
+            id.clone(),
+            args.iter().map(erase_parameter_lifetimes).collect(),
+        ),
+        IfImplsBound::ForAll(binder) => {
+            IfImplsBound::ForAll(Arc::new(binder.map(|b| erase_bound_lifetimes(&b))))
+        }
+    }
+}
+
+/// Type checking required a decision. Evaluate its positive bound on the
+/// monomorphized types, keeping higher-ranked lifetimes bound.
+pub(super) fn impls_for_instance(cfn: &CodegenFn, bound: &IfImplsBound) -> Fallible<bool> {
+    let proofs = crate::prove::prove(
+        &cfn.typeck_env.program,
+        Env::default(),
+        &cfn.assumptions,
+        erase_bound_lifetimes(bound).where_clause().to_predicates(),
+    );
+    if !proofs.is_proven() {
+        return Ok(false);
+    }
+    anyhow::ensure!(
+        proofs.iter().any(|(c, _)| c.unconditionally_true()),
+        "undecided `if impls` condition at codegen: {bound:?}"
+    );
+    Ok(true)
 }
 
 /// Extract the single result from a ProvenSet, or error.
@@ -422,4 +483,21 @@ pub(super) fn build_start_function(
         start: call_bb,
     };
     (start_fn_name, start_fn)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::grammar::Binder;
+    use crate::rust::term;
+
+    #[test]
+    fn condition_erases_free_lifetimes_in_the_receiver_and_trait_arguments() {
+        let condition = term("for<'a> <&'static u32 as Source>::Item: Tr<'a, &'static u32>");
+        let expected =
+            term::<Binder<IfImplsBound>>("<'e> for<'a> <&'e u32 as Source>::Item: Tr<'a, &'e u32>")
+                .instantiate_with(vec![Lt::Erased])
+                .unwrap();
+        assert_eq!(erase_bound_lifetimes(&condition), expected);
+    }
 }

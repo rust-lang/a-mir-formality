@@ -12,7 +12,7 @@ use crate::grammar::{
     TraitRef, Ty, ValueId, Variable, VariantId, WhereClause,
 };
 use crate::grammar::{FnBoundData, PredicateTy};
-use crate::prove::{with_variables, Safety};
+use crate::prove::{with_variables, Safety, ToPredicates};
 use formality_core::judgment::ProofTree;
 use formality_core::{judgment_fn, term, ProvenSet, Set, Union, Upcast};
 
@@ -227,6 +227,21 @@ judgment_fn! {
             (let state: FlowState = Union((then_state, else_state)).upcast())
             ------------------------------------------------------------ ("if")
             (borrow_check_statement(env, assumptions, state, Stmt::If { condition, then_block, else_block }, places_live_on_exit) => (env, state))
+        )
+
+        (
+            // FIXME: move these feature gates to a better spot
+            (if env.program.feature_gate_enabled(&FeatureGateName::BranchSpecialization))!
+            (let bound = condition.where_clause())
+            (if !bound.has_non_lifetime_binder() || env.program.feature_gate_enabled(&FeatureGateName::NonLifetimeBinders))
+            (let obligation = WhereClause::may_spec(&bound))
+            (env.prove_goal(assumptions, &state, obligation.well_formed()) => state)
+            (env.prove_goal(assumptions, &state, obligation) => state)
+            (borrow_check_block(env, (assumptions, bound.to_predicates()), state, then_block, places_live_on_exit) => then_state)
+            (borrow_check_block(env, assumptions, state, &else_block.block, places_live_on_exit) => else_state)
+            (let state: FlowState = Union((then_state, else_state)).upcast())
+            ----------------------------- ("if impls")
+            (borrow_check_statement(env, assumptions, state, Stmt::IfImpls { condition, then_block, else_block }, places_live_on_exit) => (env, state))
         )
 
         (

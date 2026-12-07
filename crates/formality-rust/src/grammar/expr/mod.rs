@@ -3,7 +3,7 @@ use std::sync::Arc;
 use formality_core::{id, term};
 
 use crate::grammar::{
-    AdtId, Binder, FieldName, Lt, Parameter, RefKind, ScalarId, TraitId, Ty, ValueId,
+    AdtId, Binder, FieldName, Lt, Parameter, RefKind, ScalarId, TraitId, Ty, ValueId, WhereClause,
 };
 
 mod parse_expr;
@@ -70,6 +70,26 @@ impl Default for ElseBlock {
     }
 }
 
+/// The trait bound tested by a branch specialization.
+#[term]
+pub enum IfImplsBound {
+    #[grammar($v0 : $v1 $<?v2>)]
+    Trait(Ty, TraitId, Vec<Parameter>),
+    #[grammar(for $v0)]
+    ForAll(Arc<Binder<IfImplsBound>>),
+}
+
+impl IfImplsBound {
+    pub fn where_clause(&self) -> WhereClause {
+        match self {
+            Self::Trait(ty, id, args) => {
+                WhereClause::IsImplemented(ty.clone(), id.clone(), args.clone())
+            }
+            Self::ForAll(binder) => WhereClause::ForAll(Arc::new(binder.map(|b| b.where_clause()))),
+        }
+    }
+}
+
 /// A statement within a block.
 #[term]
 pub enum Stmt {
@@ -87,6 +107,13 @@ pub enum Stmt {
         id: ValueId,
         ty: Ty,
         init: Option<Init>,
+    },
+
+    #[grammar(if impls $condition $then_block $?else_block)]
+    IfImpls {
+        condition: IfImplsBound,
+        then_block: Block,
+        else_block: ElseBlock,
     },
 
     /// `if condition { then }` or `if condition { then } else { else }`

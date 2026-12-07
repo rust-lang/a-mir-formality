@@ -168,6 +168,14 @@ judgment_fn! {
         )
 
         (
+            (let holds = impls_for_instance(&cfn, &condition)?)
+            (let block = if *holds { then_block } else { &else_block.block })
+            (codegen_block(global, cfn, scope, block) => (code, global, cfn))
+            ---- ("if impls")
+            (codegen_stmt(global, cfn, scope, Stmt::IfImpls { condition, then_block, else_block }) => (code, scope, global, cfn))
+        )
+
+        (
             (type_expr(cfn, scope, expr) => expr_ty)
             (let (temp, cfn) = cfn.alloc_temp(&expr_ty)?)
             (codegen_expr_into(global, cfn, scope, temp, expr) => (code, global, cfn))

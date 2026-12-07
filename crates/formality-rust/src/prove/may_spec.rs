@@ -91,8 +91,8 @@ judgment_fn! {
     /// `goal` is decided by an assumption or by trait solving.
     ///
     /// N.B.: The result records only that `goal` was decided, not whether it
-    /// was proven or refuted. A future dispatch consumer must preserve or
-    /// recover the same polarity after regions are erased.
+    /// was proven or refuted. For `if impls`, codegen recovers the polarity
+    /// by proving the bound on the monomorphized types after region erasure.
     pub fn decide(
         decls: Program,
         env: Env,
