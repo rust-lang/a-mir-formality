@@ -4,6 +4,19 @@ use a_mir_formality::{crates, FormalityTest};
 use formality_macros::test;
 
 #[test]
+fn branch_specialization_with_adt_const_params_is_unimplemented() {
+    FormalityTest::new(crates![crate foo {
+        #![feature(adt_const_params)]
+    }])
+    .spec_modes(expect_test::expect![[r#"
+        strict: err:
+            the rule "check crate" at (mod.rs) failed because
+              using `adt_const_params` with `branch_specialization` is not implemented
+        commit-and-verify: as strict
+    "#]]);
+}
+
+#[test]
 fn if_impls_matches_an_explicit_static_inside_a_const_block() {
     // FIXME(adt_const_params): The unit-typed const parameter should require the
     // feature gate. Today this reaches dispatch, where both blocks contain 'static.
@@ -19,6 +32,17 @@ fn if_impls_matches_an_explicit_static_inside_a_const_block() {
         strict: ok, prints "1\n"
         commit-and-verify: as strict
     "#]]);
+}
+
+#[test]
+fn incompatible_features_in_separate_crates() {
+    FormalityTest::new(crates![
+        crate upstream { #![feature(adt_const_params)] },
+        crate downstream { #![feature(branch_specialization)] }
+    ])
+    .err(expect_test::expect![[r#"
+        the rule "check crate" at (mod.rs) failed because
+          using `adt_const_params` with `branch_specialization` is not implemented"#]]);
 }
 
 #[test]

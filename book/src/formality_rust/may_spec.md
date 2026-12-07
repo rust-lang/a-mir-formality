@@ -45,6 +45,10 @@ Codegen evaluates the bound for each monomorphization and emits the selected
 branch. Free lifetimes are erased. A lifetime introduced by a higher-ranked
 condition, such as `if impls for<'a> T: Tr<'a>`, remains universally bound.
 
+The model rejects programs that enable both `branch_specialization` and
+`adt_const_params`. Const blocks are compared structurally, so erasing a
+lifetime in a block's type annotation can change which impl matches.
+
 ## Higher-ranked bounds
 
 A higher-ranked assumption supplies the decision at each instance.

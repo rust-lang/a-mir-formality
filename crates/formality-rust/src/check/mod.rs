@@ -69,6 +69,7 @@ judgment_fn! {
 
         (
             (check_for_duplicate_items(program) => ())
+            (check_feature_compatibility(program) => ())
             (check_for_non_lifetime_binders(c) => ())
             // FIXME #534: Enforce tuple const gates with crate-local semantic checks.
             (for_all(item in &c.items)
@@ -129,6 +130,15 @@ fn check_for_duplicate_items(program: &Program) -> Fallible<ProofTree> {
     Ok(ProofTree::leaf(
         "check_for_duplicate_items: no duplicates found",
     ))
+}
+
+fn check_feature_compatibility(program: &Program) -> Fallible<ProofTree> {
+    if program.feature_gate_enabled(&FeatureGateName::AdtConstParams)
+        && program.feature_gate_enabled(&FeatureGateName::BranchSpecialization)
+    {
+        bail!("using `adt_const_params` with `branch_specialization` is not implemented");
+    }
+    Ok(ProofTree::leaf("compatible features"))
 }
 
 fn check_for_non_lifetime_binders(c: &Crate) -> Fallible<ProofTree> {
