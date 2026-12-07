@@ -25,6 +25,7 @@ const STATE: LazyCell<State> = LazyCell::new(|| {
         name: "test",
         span: Span::mixed_site(),
         proof_trees,
+        commit_point: TokenStream::new(),
         rest: VecDeque::new(),
     }
 });
@@ -874,6 +875,7 @@ fn codegen_commit_point() {
                                         match ::formality_core::judgment::try_catch(|| Ok(place)) {
                                             Ok(value) => {
                                                 if let Place::Local(_) = &value {
+                                                    __matched = true;
                                                     {
                                                         let result = ::formality_core::Upcast::upcast(());
                                                         let mut attributes = __attributes.clone();
@@ -984,6 +986,7 @@ fn codegen_commit_point() {
                                         match ::formality_core::judgment::try_catch(|| Ok(place)) {
                                             Ok(value) => {
                                                 if let Place::Deref(_) = &value {
+                                                    __matched = true;
                                                     {
                                                         #[allow(unused_variables)]
                                                         let _ = &child_proof_trees;

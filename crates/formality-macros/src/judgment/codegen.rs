@@ -20,6 +20,7 @@ pub(crate) struct State<'a> {
     pub span: Span,
     pub name: &'a str,
     pub proof_trees: &'a Ident,
+    pub commit_point: TokenStream,
     pub rest: Premises,
 }
 
@@ -316,6 +317,7 @@ fn emit_premises(mut premises: Premises, name: &str, proof_trees: &Ident) -> Tok
         span,
         name,
         proof_trees,
+        commit_point: emit_commit_point(premise.has_commit_point()),
         rest: premises,
     };
 
@@ -342,6 +344,7 @@ pub(crate) fn emit_assert(
         span: _,
         name,
         proof_trees,
+        commit_point,
         rest,
     }: State,
 ) -> TokenStream {
@@ -350,8 +353,9 @@ pub(crate) fn emit_assert(
     let body = emit_premises(rest, name, proof_trees);
 
     quote_spanned! {span=>
-                   assert!(#expression);
-                   #body
+                    assert!(#expression);
+                    #commit_point
+                    #body
     }
 }
 
@@ -361,6 +365,7 @@ pub(crate) fn emit_if_let(
         span,
         name,
         proof_trees,
+        commit_point,
         rest,
     }: State,
 ) -> TokenStream {
@@ -378,6 +383,7 @@ pub(crate) fn emit_if_let(
         match ::formality_core::judgment::try_catch(|| Ok(#expr)) {
             Ok(#value) => {
                 if let #p = &#value {
+                    #commit_point
                     #body
                 } else {
                     let #cause = ::formality_core::judgment::RuleFailureCause::IfLetDidNotMatch {
@@ -387,7 +393,6 @@ pub(crate) fn emit_if_let(
                     #record_failure
                 }
             }
-
             Err(#err) => {
                 let #cause = #err;
                 #record_failure
@@ -402,6 +407,7 @@ pub(crate) fn emit_if(
         span,
         name,
         proof_trees,
+        commit_point,
         rest,
     }: State,
 ) -> TokenStream {
@@ -435,6 +441,7 @@ pub(crate) fn emit_if(
             #cond
         } {
             #proof_trees.push(::formality_core::judgment::ProofTree::leaf(format!("{:?}", #if_then)));
+            #commit_point
             #body
         } else {
             let #cause = ::formality_core::judgment::RuleFailureCause::IfFalse(#if_then);
@@ -527,6 +534,7 @@ pub(crate) fn emit_for_all(
         span,
         name,
         proof_trees,
+        commit_point,
         rest,
     }: State,
 ) -> TokenStream {
@@ -620,6 +628,7 @@ pub(crate) fn emit_for_all(
 
                 let #len = #proof_trees.len();
                 #proof_trees.push(#for_all_proof_trees);
+                #commit_point
                 #body
                 #proof_trees.truncate(#len);
             }
@@ -633,6 +642,7 @@ pub(crate) fn emit_fail(
         span,
         name,
         proof_trees,
+        commit_point: _,
         rest: _,
     }: State,
 ) -> TokenStream {
@@ -662,6 +672,7 @@ pub(crate) fn emit_let(
         span,
         name,
         proof_trees,
+        commit_point,
         rest,
     }: State,
 ) -> TokenStream {
@@ -685,6 +696,7 @@ pub(crate) fn emit_let(
                 let #proof_tree = ::formality_core::judgment::ProofTree::leaf(format!("{} = {:?}", stringify!(#p), #p_var));
                 let #p = &#p_var;
                 #proof_trees.push(#proof_tree);
+                #commit_point
                 #body
             }
 
@@ -702,6 +714,7 @@ pub(crate) fn emit_in(
         span,
         name,
         proof_trees,
+        commit_point,
         rest,
     }: State,
 ) -> TokenStream {
@@ -729,6 +742,7 @@ pub(crate) fn emit_in(
                 // Push this child proof tree
                 #proof_trees.push(#proof_tree);
 
+                #commit_point
                 #body
 
                 // Restore the original child proof tree stack; note that there may be multiple entries
@@ -757,6 +771,7 @@ fn emit_implication_unit(
         span,
         name,
         proof_trees,
+        commit_point,
         rest,
     }: State,
 ) -> TokenStream {
@@ -774,6 +789,7 @@ fn emit_implication_unit(
         ) {
             Ok(#proof_tree) => {
                 #proof_trees.push(#proof_tree);
+                #commit_point
                 #body
             }
             Err(#e) => {
@@ -790,6 +806,7 @@ fn emit_implication_general(
         span,
         name,
         proof_trees,
+        commit_point,
         rest,
     }: State,
 ) -> TokenStream {
@@ -815,6 +832,7 @@ fn emit_implication_general(
                     // Push this child proof tree
                     #proof_trees.push(#proof_tree);
 
+                    #commit_point
                     #body
 
                     // Restore the original child proof tree stack; note that there may be multiple entries
@@ -843,6 +861,7 @@ pub(crate) fn emit_scope(
         span,
         name,
         proof_trees,
+        commit_point,
         rest,
     }: State,
 ) -> TokenStream {
@@ -905,6 +924,7 @@ pub(crate) fn emit_scope(
                                 #scope_proof_trees,
                             ));
 
+                            #commit_point
                             #body
 
                             assert!(#proof_trees.len() > #len);
@@ -1023,5 +1043,13 @@ fn emit_collect_judgment(judgment_name: &Ident, result_value: &Expr, label: &Lab
             tracing::debug!("produced {:?} from rule {:?} in judgment {:?}", #result, #rule_name, stringify!(#judgment_name));
             ::formality_core::judgment::insert_smallest_proof(&mut #output, #result, #proof_tree);
         };
+    }
+}
+
+fn emit_commit_point(emit: bool) -> TokenStream {
+    if emit {
+        quote! { __matched = true; }
+    } else {
+        TokenStream::new()
     }
 }
