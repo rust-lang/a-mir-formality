@@ -52,12 +52,6 @@ judgment_fn! {
             (prove_outlives(_decls, _env, _assumptions, Lt::Static, _b) => Constraints::none(env))
         )
 
-        // Everything outlives 'erased
-        (
-            ----------------------------- ("anything outlives erased")
-            (prove_outlives(_decls, _env, _assumptions, _a, Lt::Erased) => Constraints::none(env))
-        )
-
         // 'erased outlives 'static
         (
             ----------------------------- ("erased outlives static")

@@ -1,5 +1,11 @@
 use a_mir_formality::{crates, FormalityTest};
 use formality_core::test;
+use formality_rust::{
+    grammar::Predicate,
+    prove::{prove, Program},
+    rust::term,
+};
+use std::sync::Arc;
 
 #[test]
 fn hr_trait_bound_on_fn_with_body() {
@@ -207,4 +213,24 @@ fn static_bound_gives_any_lifetime() {
     .skip_execute()
     .rustc_ok()
     .ok();
+}
+
+#[test]
+fn erased_lifetime_does_not_enable_higher_ranked_impl() {
+    let program = Program {
+        crates: Arc::new(Program::program_from_items(vec![
+            term("struct Tag<'a> where {}"),
+            term("trait Rel<'b> where {}"),
+            term("impl<'a, 'b> Rel<'b> for Tag<'a> where 'b: 'a {}"),
+            term("trait Outer where {}"),
+            term("impl<'a> Outer for Tag<'a> where for<'b> Tag<'a>: Rel<'b> {}"),
+        ])),
+        ..Program::empty()
+    };
+
+    let source_goal: Predicate = term("Outer(Tag<'static>)");
+    assert!(!prove(program.clone(), (), (), source_goal).is_proven());
+
+    let erased_goal: Predicate = term("Outer(Tag<'erased>)");
+    assert!(!prove(program, (), (), erased_goal).is_proven());
 }
