@@ -5,10 +5,7 @@ use crate::check::borrow_check::typed_place_expression::{
     TypedPlaceExpr, TypedPlaceExpressionData,
 };
 use crate::grammar;
-use crate::grammar::{
-    expr::{Block, Expr},
-    Fallible, Lt, Parameter, ParameterKind, Ty,
-};
+use crate::grammar::{expr::Block, Fallible, Lt, Parameter, ParameterKind, Ty};
 use crate::prove::Env;
 use formality_core::Upcast;
 use libspecr::hidden::GcCow;
@@ -264,30 +261,14 @@ pub(super) fn typed_place_to_minirust(
 // Data construction helpers
 // ===========================================================================
 
-pub(super) fn alloc_temps_for_args(
+pub(super) fn alloc_temps<'a>(
     cfn: &CodegenFn,
-    scope: &CodegenScope,
-    args: &[Expr],
+    types: impl IntoIterator<Item = &'a Ty>,
 ) -> Fallible<(Vec<MiniRustLocal>, CodegenFn)> {
     let mut f = cfn.clone();
     let mut temps = Vec::new();
-    for arg in args {
-        let arg_ty = unwrap_proven(super::type_expr(f.clone(), scope.clone(), arg.clone()))?;
-        let (temp, f2) = f.alloc_temp(&arg_ty)?;
-        f = f2;
-        temps.push(temp);
-    }
-    Ok((temps, f))
-}
-
-pub(super) fn alloc_temps_for_fields(
-    cfn: &CodegenFn,
-    fields: &[grammar::Field],
-) -> Fallible<(Vec<MiniRustLocal>, CodegenFn)> {
-    let mut f = cfn.clone();
-    let mut temps = Vec::new();
-    for field in fields {
-        let (temp, f2) = f.alloc_temp(&field.ty)?;
+    for ty in types {
+        let (temp, f2) = f.alloc_temp(ty)?;
         f = f2;
         temps.push(temp);
     }

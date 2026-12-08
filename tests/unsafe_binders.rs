@@ -103,7 +103,7 @@ fn wrap_uses_the_destination_type() {
             println!(read(wrap_binder!(20_u32)));
         }
     }])
-    .skip_execute()
+    .expect_output("10\n20\n")
     .ok();
 }
 
@@ -157,7 +157,7 @@ fn wrap_read_and_write_through_unwrap() {
             println!(unwrap_binder!(b));
         }
     }])
-    .skip_execute()
+    .expect_output("42\n42\n")
     .ok();
 }
 
@@ -383,6 +383,26 @@ fn sized_bound_follows_the_body() {
         "forall<T> {} => { Sized(unsafe<> core::mem::ManuallyDrop<T>) }",
     )
     .is_proven());
+}
+
+#[test]
+fn reference_round_trip_executes() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn hide<'x>(p: &'x u32) -> unsafe<'a> &'a u32 {
+            return wrap_binder!(p);
+        }
+        fn main() {
+            let value: u32 = 42_u32;
+            exists<'x> {
+                let p: &'x u32 = &'x value;
+                let b: unsafe<'a> &'a u32 = hide::<'x>(p);
+                println!(*unwrap_binder!(b));
+            }
+        }
+    }])
+    .expect_output("42\n")
+    .ok();
 }
 
 #[test]

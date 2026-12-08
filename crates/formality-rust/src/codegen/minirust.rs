@@ -200,7 +200,11 @@ pub(super) fn minirust_ty(cfn: &CodegenFn, ty: &Ty) -> Fallible<lang::Type> {
             }
         },
         Ty::AliasTy(alias_ty) => normalize_alias_ty(cfn, alias_ty),
-        Ty::PredicateTy(_) => unimplemented!(),
+        Ty::PredicateTy(crate::grammar::PredicateTy::ForAll(_)) => unimplemented!(),
+        Ty::PredicateTy(crate::grammar::PredicateTy::UnsafeBinder(binder)) => {
+            let inner = binder.instantiate_with(vec![crate::grammar::Lt::Erased; binder.len()])?;
+            minirust_ty(cfn, &inner)
+        }
         Ty::Variable(v) => anyhow::bail!("unmonomorphized {v:?}"),
     }
 }
