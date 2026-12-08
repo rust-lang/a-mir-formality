@@ -1,10 +1,12 @@
 use crate::grammar::{
-    AdtItem, AtomicPredicate, Predicates, RigidName, RigidTy, Struct, StructBoundData, Ty,
+    AdtItem, AtomicPredicate, PredicateTy, Predicates, RigidName, RigidTy, Struct, StructBoundData,
+    Ty,
 };
 use formality_core::judgment_fn;
 
 use crate::prove::{
-    decls::Program, prove, prove_after::prove_after, prove_normalize::prove_normalize, Constrained,
+    decls::Program, enter_universally_with_constraints, prove, prove_after::prove_after,
+    prove_normalize::prove_normalize, Constrained,
 };
 
 use super::{constraints::Constraints, env::Env};
@@ -65,12 +67,18 @@ judgment_fn! {
             (prove_sized(decls, env, assumptions, RigidTy { name: RigidName::ManuallyDrop, parameters }) => c)
         )
 
-
         (
             (prove_normalize(decls, env, assumptions, ty) => Constrained(normalized, c))
             (prove_after(decls, c, assumptions, AtomicPredicate::sized(normalized)) => c)
             --- ("alias")
             (prove_sized(decls, env, assumptions, Ty::AliasTy(_)) => c)
+        )
+
+        (
+            (scope(enter_universally_with_constraints(decls, env, assumptions, binder) => (env, inner)) with(c)
+                (prove(decls, env, assumptions, AtomicPredicate::sized(inner)) => c))
+            --- ("unsafe binder")
+            (prove_sized(decls, env, assumptions, PredicateTy::UnsafeBinder(binder)) => c)
         )
     }
 }

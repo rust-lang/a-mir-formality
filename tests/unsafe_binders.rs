@@ -368,6 +368,24 @@ fn projection_with_a_bound_argument_contributes_its_free_outlives_components() {
 }
 
 #[test]
+fn sized_bound_follows_the_body() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        trait Needs<T> where T: Sized {}
+        impl<T> Needs<unsafe<> core::mem::ManuallyDrop<T>> for u32 where T: Sized {}
+    }])
+    .skip_execute()
+    .ok();
+    // A free type parameter in a solver goal has no implicit Sized bound.
+    // The equivalent surface Rust comparison uses T: ?Sized.
+    assert!(!a_mir_formality::test_where_clause(
+        crates![crate Foo { #![feature(unsafe_binders)] }],
+        "forall<T> {} => { Sized(unsafe<> core::mem::ManuallyDrop<T>) }",
+    )
+    .is_proven());
+}
+
+#[test]
 fn binder_equality_preserves_lifetime_relationships() {
     let program = crates![crate Foo { #![feature(unsafe_binders)] }];
     for (goal, expected) in [
