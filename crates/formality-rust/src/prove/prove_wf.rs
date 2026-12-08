@@ -61,7 +61,7 @@ judgment_fn! {
         (
             (for_all(decls, env, assumptions, parameters, &prove_wf_recursive) => c)
             (let t = decls.program().adt_item_named(adt_id)?.to_adt())
-            (let t = t.binder.instantiate_with(parameters).unwrap())
+            (let t = t.binder.instantiate_with(parameters)?)
             (prove_after(decls, c, assumptions, &t.where_clauses) => c)
             --- ("ADT")
             (prove_wf(decls, env, assumptions, RigidTy { name: RigidName::AdtId(adt_id), parameters }) => c)

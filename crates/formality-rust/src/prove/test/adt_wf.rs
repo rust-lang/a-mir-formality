@@ -51,3 +51,20 @@ fn not_well_formed_adt() {
         the rule "trait implied bound" at (prove_predicate.rs) failed because
           expression evaluated to an empty collection: `decls.trait_invariants()`"#]]);
 }
+
+#[test]
+fn malformed_adt_arguments_fail_well_formedness() {
+    for ty in ["X", "X<'static>", "X<u32, u32>"] {
+        let goal: Parameter = term(ty);
+        assert!(
+            !prove(
+                decls(),
+                Env::default(),
+                (),
+                AtomicPredicate::WellFormed(goal)
+            )
+            .is_proven(),
+            "{ty} was well-formed"
+        );
+    }
+}
