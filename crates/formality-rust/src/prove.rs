@@ -28,6 +28,7 @@ mod db;
 mod decls;
 mod env;
 mod is_local;
+mod may_spec;
 mod minimize;
 mod negation;
 mod prove_after;
@@ -54,6 +55,7 @@ pub use binder_scope::{
 pub use constraints::{Constrained, Constraints};
 pub use decls::*;
 pub use env::{Bias, Env, MaxUniverse, Universe};
+pub use may_spec::decide;
 pub use negation::{is_definitely_not_proveable, may_not_be_provable, negation_via_failure};
 pub use prove_normalize::prove_normalize;
 
@@ -224,6 +226,11 @@ impl ToPredicates for WhereClause {
             WhereClause::IsImplemented(self_ty, trait_id, parameters) => {
                 trait_id.with(self_ty, parameters).upcast()
             }
+            WhereClause::MaySpec(goal) => goal
+                .to_predicates()
+                .into_iter()
+                .map(Predicate::may_spec)
+                .collect(),
             WhereClause::AliasEq(alias_ty, ty) => {
                 AtomicPredicate::AliasEq(alias_ty.clone(), ty.clone()).upcast()
             }

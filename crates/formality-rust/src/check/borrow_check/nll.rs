@@ -4,7 +4,6 @@ use crate::check::borrow_check::outlives::{transitively_outlived_by, verify_univ
 use crate::check::borrow_check::typed_place_expression::{
     TypedPlaceExpr, TypedPlaceExpressionData,
 };
-use crate::check::feature_gate_enabled_in_program;
 
 use crate::grammar::expr::{BinOpKind, Block, Expr, Init, Literal, PlaceExpr, Stmt};
 use crate::grammar::{
@@ -13,7 +12,7 @@ use crate::grammar::{
     TraitRef, Ty, ValueId, Variable, VariantId, WhereClause,
 };
 use crate::grammar::{FnBoundData, PredicateTy};
-use crate::prove::{with_variables, Safety};
+use crate::prove::{with_variables, Safety, ToPredicates};
 use formality_core::judgment::ProofTree;
 use formality_core::{judgment_fn, term, ProvenSet, Set, Union, Upcast};
 
@@ -231,6 +230,21 @@ judgment_fn! {
         )
 
         (
+            // FIXME: move these feature gates to a better spot
+            (if env.program.feature_gate_enabled(&FeatureGateName::BranchSpecialization))!
+            (let bound = condition.where_clause())
+            (if !bound.has_non_lifetime_binder() || env.program.feature_gate_enabled(&FeatureGateName::NonLifetimeBinders))
+            (let obligation = WhereClause::may_spec(&bound))
+            (env.prove_goal(assumptions, &state, obligation.well_formed()) => state)
+            (env.prove_goal(assumptions, &state, obligation) => state)
+            (borrow_check_block(env, (assumptions, bound.to_predicates()), state, then_block, places_live_on_exit) => then_state)
+            (borrow_check_block(env, assumptions, state, &else_block.block, places_live_on_exit) => else_state)
+            (let state: FlowState = Union((then_state, else_state)).upcast())
+            ----------------------------- ("if impls")
+            (borrow_check_statement(env, assumptions, state, Stmt::IfImpls { condition, then_block, else_block }, places_live_on_exit) => (env, state))
+        )
+
+        (
             (borrow_check_expr(
                 env,
                 assumptions,
@@ -301,7 +315,7 @@ judgment_fn! {
         )
 
         (
-            (if feature_gate_enabled_in_program(&env.program, &FeatureGateName::PoloniusUnlocked))!
+            (if env.program.feature_gate_enabled(&FeatureGateName::PoloniusUnlocked))!
             // Existential variables: enter the binder and check the inner block
             (scope(env.enter_existentially(&with_variables(binder)) => (env, (vars, block))) with(state)
                 (let assumptions_body = (assumptions, wf_assumptions_for_existential_vars(vars)))
@@ -311,7 +325,7 @@ judgment_fn! {
         )
 
         (
-            (if feature_gate_enabled_in_program(&env.program, &FeatureGateName::PoloniusAlpha))!
+            (if env.program.feature_gate_enabled(&FeatureGateName::PoloniusAlpha))!
             // Existential variables: enter the binder and check the inner block
             (scope(env.enter_existentially(&with_variables(binder)) => (env, (vars, block))) with(state)
                 (let assumptions_body = (assumptions, wf_assumptions_for_existential_vars(vars)))
@@ -325,7 +339,7 @@ judgment_fn! {
         )
 
         (
-            (if !feature_gate_enabled_in_program(&env.program, &FeatureGateName::PoloniusUnlocked) && !feature_gate_enabled_in_program(&env.program, &FeatureGateName::PoloniusAlpha))!
+            (if !env.program.feature_gate_enabled(&FeatureGateName::PoloniusUnlocked) && !env.program.feature_gate_enabled(&FeatureGateName::PoloniusAlpha))!
             // Existential variables: enter the binder and check the inner block
             (scope(env.enter_existentially(&with_variables(binder)) => (env, (vars, block))) with(state)
                 (let assumptions_body = (assumptions, wf_assumptions_for_existential_vars(vars)))
@@ -1028,7 +1042,10 @@ fn places_live_for_loan(
 ) -> LivePlaces {
     // `-Z polonius=legacy` accepts some programs because its datalog error derivation keeps subsets per-point
     // This allows formality to match legacy polonius' *outcome*.
-    if feature_gate_enabled_in_program(&env.program, &FeatureGateName::PoloniusUnlocked) {
+    if env
+        .program
+        .feature_gate_enabled(&FeatureGateName::PoloniusUnlocked)
+    {
         places_live_after_access.clone()
     } else {
         let mut p = places_live_after_access.clone();

@@ -52,16 +52,10 @@ judgment_fn! {
             (prove_outlives(_decls, _env, _assumptions, Lt::Static, _b) => Constraints::none(env))
         )
 
-        // Everything outlives 'erased
+        // An erased input can stand for 'static, including under a binder.
         (
-            ----------------------------- ("anything outlives erased")
-            (prove_outlives(_decls, _env, _assumptions, _a, Lt::Erased) => Constraints::none(env))
-        )
-
-        // 'erased outlives 'static
-        (
-            ----------------------------- ("erased outlives static")
-            (prove_outlives(_decls, _env, _assumptions, Lt::Erased, Lt::Static) => Constraints::none(env))
+            ----------------------------- ("erased outlives everything")
+            (prove_outlives(_decls, _env, _assumptions, Lt::Erased, _b) => Constraints::none(env))
         )
 
         // A rigid type `r` outlives `b` if all of `r`'s parameters outlive `b`

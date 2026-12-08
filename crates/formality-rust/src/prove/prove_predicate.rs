@@ -7,6 +7,7 @@ use crate::prove::{
     decls::Program,
     env::{Bias, Env},
     is_local::{is_local_trait_ref, may_be_remote},
+    may_spec::decide,
     prove,
     prove_after::prove_after,
     prove_const_has_type::prove_const_has_type,
@@ -15,7 +16,7 @@ use crate::prove::{
     prove_sized::prove_sized,
     prove_sub::prove_sub,
     prove_via::prove_via,
-    prove_wf::prove_wf,
+    prove_wf::{prove_wf, prove_wf_recursive},
 };
 
 use super::constraints::Constraints;
@@ -42,6 +43,12 @@ judgment_fn! {
             (prove_predicate(decls, env, (assumptions, p1), p2) => c)
             --- ("implies")
             (prove_predicate(decls, env, assumptions, Predicate::Implies(p1, p2)) => c)
+        )
+
+        (
+            (decide(decls, env, assumptions, goal) => c)
+            ----------------------------- ("may_spec")
+            (prove_predicate(decls, env, assumptions, Predicate::MaySpec(goal)) => c)
         )
 
         (
@@ -133,7 +140,7 @@ judgment_fn! {
         )
 
         (
-            (for_all(decls, env, assumptions, &trait_ref.parameters, &prove_wf) => c)
+            (for_all(decls, env, assumptions, &trait_ref.parameters, &prove_wf_recursive) => c)
             (let t = decls.trait_decl(&trait_ref.trait_id))
             (let t = t.binder.instantiate_with(&trait_ref.parameters).unwrap())
             (prove_after(decls, c, assumptions, &t.where_clause) => c)

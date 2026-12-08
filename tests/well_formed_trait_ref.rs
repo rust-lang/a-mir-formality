@@ -37,6 +37,8 @@ fn missing_dependent_where_clause() {
     .err(expect_test::expect![[r#"
         crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ WellFormedTraitRef(Trait2(S1<!ty_0>)), via: Trait2(S1<!ty_0>), assumptions: {Trait2(S1<!ty_0>)}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: false } }
 
+        crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: @ wf(S1<!ty_0>), via: Trait2(S1<!ty_0>), assumptions: {Trait2(S1<!ty_0>)}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: false } }
+
         crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: Trait1(!ty_0), via: Trait2(S1<!ty_0>), assumptions: {Trait2(S1<!ty_0>)}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: false } }
 
         the rule "trait implied bound" at (prove_predicate.rs) failed because
@@ -54,6 +56,15 @@ fn lifetime_param() {
     }])
     .skip_execute()
     .ok()
+}
+
+#[test]
+fn trait_argument_can_be_well_formed_by_assumption() {
+    assert!(a_mir_formality::test_where_clause(
+        "[crate Foo { trait Trait<'a> {} }]",
+        "exists<'x> { @wf('x) } => { @WellFormedTraitRef(Trait(u32, 'x)) }",
+    )
+    .is_proven());
 }
 
 #[test]

@@ -69,6 +69,7 @@ judgment_fn! {
 
         (
             (check_for_duplicate_items(program) => ())
+            (check_feature_compatibility(program) => ())
             (check_for_non_lifetime_binders(c) => ())
             // FIXME #534: Enforce tuple const gates with crate-local semantic checks.
             (for_all(item in &c.items)
@@ -131,6 +132,15 @@ fn check_for_duplicate_items(program: &Program) -> Fallible<ProofTree> {
     ))
 }
 
+fn check_feature_compatibility(program: &Program) -> Fallible<ProofTree> {
+    if program.feature_gate_enabled(&FeatureGateName::AdtConstParams)
+        && program.feature_gate_enabled(&FeatureGateName::BranchSpecialization)
+    {
+        bail!("using `adt_const_params` with `branch_specialization` is not implemented");
+    }
+    Ok(ProofTree::leaf("compatible features"))
+}
+
 fn check_for_non_lifetime_binders(c: &Crate) -> Fallible<ProofTree> {
     let is_non_lifetime_binder_enabled = c.items.iter().any(|item|
         matches!(item, CrateItem::FeatureGate(fg) if fg.name == FeatureGateName::NonLifetimeBinders)
@@ -160,21 +170,6 @@ fn item_has_non_lifetime_binder(item: &CrateItem) -> bool {
     };
 
     where_clauses.iter().any(|wc| wc.has_non_lifetime_binder())
-}
-
-/// Checks if *any* crate in the program has the given feature gate enabled.
-// FIXME: ideally, these "global" feature gates should either be on the Program itself,
-// or we should thread through the *active* crate for things like borrowck and allow
-// different crates within a program to have different semantics.
-pub(crate) fn feature_gate_enabled_in_program(
-    program: &Program,
-    feature_gate_name: &FeatureGateName,
-) -> bool {
-    program.crates.crates.iter().any(|c| {
-        c.items
-            .iter()
-            .any(|item| matches!(item, CrateItem::FeatureGate(fg) if fg.name == *feature_gate_name))
-    })
 }
 
 judgment_fn! {
