@@ -297,6 +297,7 @@ pub enum Type {
         assoc_args: Vec<GenericArg>,
     },
     Never,
+    UnsafeBinder(Vec<String>, Box<Type>),
 }
 
 impl Display for Type {
@@ -363,6 +364,7 @@ impl Display for Type {
                 fmt_generic_args(f, assoc_args, false)
             }
             Type::Never => f.write_char('!'),
+            Type::UnsafeBinder(names, ty) => write!(f, "unsafe<{}> {ty}", names.join(", ")),
         }
     }
 }

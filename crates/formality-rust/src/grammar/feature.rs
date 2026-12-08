@@ -23,4 +23,6 @@ pub enum FeatureGateName {
     // #![feature(unsized_const_params)]
     #[grammar(unsized_const_params)]
     UnsizedConstParams,
+    #[grammar(unsafe_binders)]
+    UnsafeBinders,
 }

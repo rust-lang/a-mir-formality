@@ -307,8 +307,11 @@ pub struct AssociatedTyName {
 }
 
 #[term]
+#[customize(parse)]
 pub enum PredicateTy {
     ForAll(Binder<Arc<Ty>>),
+    #[grammar(unsafe $v0)]
+    UnsafeBinder(Binder<Arc<Ty>>),
 }
 
 #[term]

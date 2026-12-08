@@ -21,6 +21,7 @@ formality_core::declare_language! {
             "break",
             "continue",
             "return",
+            "unsafe",
 
             "fn_id",
             "exists",
