@@ -93,6 +93,41 @@ fn mentions_bound(p: &impl crate::rust::Visit, bound: &Parameters) -> bool {
         .any(|v| bound.contains(&v.upcast()))
 }
 
+/// Collect the parts of the body that must outlive a requested lifetime.
+/// A projection mentioning a bound lifetime contributes its arguments. An
+/// assumption about one instantiation of that projection cannot cover them all.
+pub(super) fn outlives_components(binder: &TyBinder) -> Option<Parameters> {
+    fn collect(p: Parameter, bound: &Parameters, result: &mut Parameters) -> Option<()> {
+        if !mentions_bound(&p, bound) {
+            result.push(p);
+            return Some(());
+        }
+        match p {
+            Parameter::Ty(ty) => match &*ty {
+                Ty::RigidTy(RigidTy { parameters, .. })
+                | Ty::AliasTy(crate::grammar::AliasTy { parameters, .. }) => {
+                    for child in parameters {
+                        collect(child.clone(), bound, result)?;
+                    }
+                }
+                Ty::PredicateTy(PredicateTy::UnsafeBinder(binder)) => {
+                    let (vars, inner) = binder.open();
+                    collect(inner.upcast(), &(bound, vars).upcast(), result)?;
+                }
+                _ => return None,
+            },
+            Parameter::Lt(_) => {}
+            Parameter::Const(_) => return None,
+        }
+        Some(())
+    }
+
+    let (vars, body) = binder.open();
+    let mut components = vec![];
+    collect(body.upcast(), &vars.upcast(), &mut components)?;
+    Some(components)
+}
+
 // rustc's BikeshedGuaranteedNoDrop, for the types modeled here.
 judgment_fn! {
     fn guaranteed_no_drop(decls: Program, env: Env, assumptions: Predicates, ty: Parameter) => Constraints {

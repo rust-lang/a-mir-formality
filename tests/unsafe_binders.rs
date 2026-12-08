@@ -345,6 +345,29 @@ fn unwrap_can_choose_an_unnamed_lifetime() {
 }
 
 #[test]
+fn projection_with_a_bound_argument_contributes_its_free_outlives_components() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        trait Family<'a> { type Item: []; }
+        trait Static { type Out: ['static]; }
+        impl<T> Static for T where for<'a> T: Family<'a>, T: 'static {
+            type Out = unsafe<'a> core::mem::ManuallyDrop<<T as Family<'a>>::Item>;
+        }
+    }])
+    .skip_execute()
+    .ok();
+
+    reject(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        trait Family<'a> { type Item: []; }
+        trait Static { type Out: ['static]; }
+        impl<T> Static for T where for<'a> T: Family<'a>, <T as Family<'static>>::Item: 'static {
+            type Out = unsafe<'a> core::mem::ManuallyDrop<<T as Family<'a>>::Item>;
+        }
+    }]);
+}
+
+#[test]
 fn binder_equality_preserves_lifetime_relationships() {
     let program = crates![crate Foo { #![feature(unsafe_binders)] }];
     for (goal, expected) in [
