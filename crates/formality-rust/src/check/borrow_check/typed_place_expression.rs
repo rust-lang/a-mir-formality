@@ -25,6 +25,8 @@ pub enum TypedPlaceExpressionData {
     // Downcast
     #[grammar($v0.$v1)]
     TupleField(TypedPlaceExpr, usize),
+
+    UnwrapBinder(TypedPlaceExpr),
 }
 
 impl DowncastTo<TypedPlaceExpressionData> for TypedPlaceExpr {
@@ -49,12 +51,16 @@ impl TypedPlaceExpr {
             TypedPlaceExpressionData::TupleField(root, field_index) => {
                 PlaceExpr::field(root.to_place_expression(), field_index)
             }
+            TypedPlaceExpressionData::UnwrapBinder(inner) => {
+                PlaceExpr::unwrap_binder(inner.to_place_expression())
+            }
         }
     }
 
     /// True if `self` is a prefix of `other`
     pub fn is_prefix_of(&self, other: &TypedPlaceExpr) -> bool {
-        other.all_prefixes().contains(&self)
+        self.to_place_expression()
+            .is_prefix_of(&other.to_place_expression())
     }
 
     /// Returns all prefixes of `self`
@@ -76,7 +82,8 @@ impl TypedPlaceExpr {
             TypedPlaceExpressionData::Local(_) => None,
             TypedPlaceExpressionData::Deref(prefix)
             | TypedPlaceExpressionData::Field(prefix, _, _, _)
-            | TypedPlaceExpressionData::TupleField(prefix, _) => Some(prefix),
+            | TypedPlaceExpressionData::TupleField(prefix, _)
+            | TypedPlaceExpressionData::UnwrapBinder(prefix) => Some(prefix),
         }
     }
 }

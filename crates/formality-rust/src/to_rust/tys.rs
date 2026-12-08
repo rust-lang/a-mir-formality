@@ -80,8 +80,16 @@ pub fn lower_ty(ctx: &mut Context, ty: &Ty) -> Fallible<syntax::Type> {
     match ty {
         Ty::RigidTy(rigid_ty) => lower_rigid_ty(ctx, rigid_ty),
         Ty::AliasTy(alias) => lower_alias_ty(ctx, alias),
-        Ty::PredicateTy(_) => {
+        Ty::PredicateTy(crate::grammar::PredicateTy::ForAll(_)) => {
             todo!("lowering predicate types is not implemented yet")
+        }
+        Ty::PredicateTy(crate::grammar::PredicateTy::UnsafeBinder(binder)) => {
+            let opened = ctx.open_bounded(binder.clone());
+            let names = opened.ctx.first().unwrap().clone();
+            Ok(syntax::Type::UnsafeBinder(
+                names,
+                Box::new(lower_ty(opened.ctx, &opened.term)?),
+            ))
         }
         Ty::Variable(core_variable) => Ok(syntax::Type::Path {
             name: ctx.core_variable_to_string(core_variable)?,
@@ -116,6 +124,14 @@ pub fn lower_rigid_ty(ctx: &mut Context, rigid_ty: &RigidTy) -> Fallible<syntax:
             todo!("lowering fn def type `{:?}` is not implemented yet", fn_id)
         }
         RigidName::Never => Ok(syntax::Type::Never),
+        RigidName::ManuallyDrop => Ok(syntax::Type::Path {
+            name: "::core::mem::ManuallyDrop".to_owned(),
+            args: rigid_ty
+                .parameters
+                .iter()
+                .map(|p| lower_generic_arg(ctx, p))
+                .collect::<Fallible<_>>()?,
+        }),
     }
 }
 
@@ -781,6 +797,16 @@ mod test {
                 }
             ],
             expect_test::expect!["impl<T00, T01, T02> A for T00 where <T00 as B<T01>>::C<T02>: A {}"]
+        );
+    }
+
+    #[test]
+    fn lower_nested_unsafe_binder_lifetimes() {
+        let ty: Ty = crate::rust::term("unsafe<'a> unsafe<'b> (&'a u8, &'b u8)");
+        let lowered = lower_ty(&mut Context::default(), &ty).unwrap();
+        assert_eq!(
+            lowered.to_string(),
+            "unsafe<'a00> unsafe<'a10> (&'a00 u8, &'a10 u8)"
         );
     }
 }

@@ -31,8 +31,15 @@ pub fn check_workspace(
 ) -> Fallible<std::process::Output> {
     let root_toml = create_workspace(crates, root_direcotry)?;
 
+    // rustc requires the next solver for unsafe binders.
+    let flags = if crates.items_from_all_crates().any(|item| matches!(item,
+        crate::grammar::CrateItem::FeatureGate(gate) if gate.name == crate::grammar::FeatureGateName::UnsafeBinders)) {
+        "-A warnings -Znext-solver"
+    } else {
+        "-A warnings"
+    };
     let output = std::process::Command::new("cargo")
-        .env("RUSTFLAGS", "-A warnings")
+        .env("RUSTFLAGS", flags)
         .args([
             "check",
             "--workspace",

@@ -42,6 +42,7 @@ mod prove_sub;
 mod prove_via;
 mod prove_wf;
 pub mod test_util;
+pub(crate) mod unsafe_binders;
 
 #[cfg(test)]
 mod test;

@@ -97,6 +97,21 @@ impl CoreParse<Rust> for RigidTy {
                     })
                 })
             });
+
+            parser.parse_variant("ManuallyDrop", Precedence::default(), |p| {
+                p.expect_keyword_in(&["core", "std"])?;
+                p.expect_char(':')?;
+                p.expect_char(':')?;
+                p.expect_keyword("mem")?;
+                p.expect_char(':')?;
+                p.expect_char(':')?;
+                p.expect_keyword("ManuallyDrop")?;
+                p.expect_char('<')?;
+                p.each_nonterminal(|ty: Ty, p| {
+                    p.expect_char('>')?;
+                    p.ok(RigidTy::new(RigidName::ManuallyDrop, vec![ty]))
+                })
+            });
         })
     }
 }
@@ -154,4 +169,54 @@ fn each_parse_parameters<'s, 't, R: ParseSuccessType>(
         p.expect_char('>')?;
         op(parameters, p)
     })
+}
+
+impl CoreParse<Rust> for super::PredicateTy {
+    fn parse<'t>(scope: &Scope<Rust>, text: &'t str) -> ParseResult<'t, Self> {
+        Parser::multi_variant(scope, text, "PredicateTy", |parser| {
+            parser.parse_variant("ForAll", Precedence::default(), |p| {
+                p.expect_keyword("for_all")?;
+                p.expect_char('(')?;
+                p.each_nonterminal(|binder, p| {
+                    p.expect_char(')')?;
+                    p.ok(Self::ForAll(binder))
+                })
+            });
+            parser.parse_variant("UnsafeBinder", Precedence::default(), |p| {
+                p.expect_keyword("unsafe")?;
+                p.expect_char('<')?;
+                p.each_comma_nonterminal(
+                    |bindings: Vec<formality_core::parse::Binding<Rust>>, p| {
+                        p.expect_char('>')?;
+                        let mut names = formality_core::Set::new();
+                        for binding in &bindings {
+                            if binding.bound_var.kind != super::ParameterKind::Lt {
+                                return Err(formality_core::parse::ParseError::at(
+                                    p.text(),
+                                    "unsafe binders can bind only lifetimes".into(),
+                                ));
+                            }
+                            if matches!(binding.name.as_str(), "'static" | "'_")
+                                || scope.lookup(&binding.name).is_some()
+                                || !names.insert(&binding.name)
+                            {
+                                return Err(formality_core::parse::ParseError::at(
+                                    p.text(),
+                                    format!("invalid lifetime binding `{}`", binding.name),
+                                ));
+                            }
+                        }
+                        let inner_scope =
+                            scope.with_bindings(bindings.iter().map(|b| (&b.name, b.bound_var)));
+                        let vars: Vec<_> = bindings.iter().map(|b| b.bound_var).collect();
+                        p.with_scope(inner_scope, |p| {
+                            p.each_nonterminal(|ty, p| {
+                                p.ok(Self::UnsafeBinder(crate::grammar::Binder::new(&vars, ty)))
+                            })
+                        })
+                    },
+                )
+            });
+        })
+    }
 }

@@ -1,6 +1,6 @@
-use crate::grammar::{AtomicPredicate, Lt, Parameter, Predicates, RigidTy, Ty};
+use crate::grammar::{AtomicPredicate, Lt, Parameter, PredicateTy, Predicates, RigidTy, Ty};
 use crate::prove::Constrained;
-use formality_core::judgment_fn;
+use formality_core::{judgment_fn, Upcast};
 
 use crate::prove::prove_outlives::prove_outlives;
 use crate::prove::{
@@ -41,7 +41,7 @@ judgment_fn! {
             (let RigidTy { name: a_name, parameters: a_parameters } = a)
             (let RigidTy { name: b_name, parameters: b_parameters } = b)
             (if a_name == b_name)!
-            (prove(decls, env, assumptions, Predicates::all_sub(a_parameters, b_parameters)) => c)
+            (prove(decls, env, assumptions, rigid_sub_goals(a_name, a_parameters, b_parameters)) => c)
             ----------------------------- ("rigid")
             (prove_sub(decls, env, assumptions, Ty::RigidTy(a), Ty::RigidTy(b)) => c)
         )
@@ -51,5 +51,29 @@ judgment_fn! {
             ----------------------------- ("lifetime => outlives")
             (prove_sub(decls, env, assumptions, a: Lt, b: Lt) => c)
         )
+
+        (
+            (crate::prove::unsafe_binders::sub_binders(decls, env, assumptions, a, b) => c)
+            --- ("unsafe binders")
+            (prove_sub(decls, env, assumptions, PredicateTy::UnsafeBinder(a), PredicateTy::UnsafeBinder(b)) => c)
+        )
+    }
+}
+
+// Mutable pointers are covariant in the reference lifetime and invariant
+// in the pointee. Use both subtype directions so lifetime obligations on
+// nested references flow to the borrow checker.
+fn rigid_sub_goals(
+    name: &crate::grammar::RigidName,
+    a: &[Parameter],
+    b: &[Parameter],
+) -> Predicates {
+    use crate::grammar::{PtrKind, RefKind, RigidName};
+    let goals = Predicates::all_sub(a, b);
+    match (name, a.last(), b.last()) {
+        (RigidName::Ref(RefKind::Mut) | RigidName::Raw(PtrKind::Mut), Some(x), Some(y)) => {
+            (goals, AtomicPredicate::sub(y, x)).upcast()
+        }
+        _ => goals,
     }
 }

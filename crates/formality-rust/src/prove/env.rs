@@ -1,6 +1,6 @@
 use crate::grammar::{
-    Binder, ExistentialVar, ParameterKind, Predicate, UniversalVar, VarIndex, VarSubstitution,
-    Variable,
+    Binder, ExistentialVar, ParameterKind, Predicate, Predicates, UniversalVar, VarIndex,
+    VarSubstitution, Variable,
 };
 use crate::rust::{Fold, Visit};
 use formality_core::set;
@@ -215,6 +215,10 @@ impl Env {
         } else {
             (v2, v1)
         }
+    }
+
+    pub(super) fn take_pending(&mut self) -> Predicates {
+        std::mem::take(&mut self.pending).into_iter().collect()
     }
 
     /// Pending goals that must still be proven

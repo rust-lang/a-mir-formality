@@ -282,10 +282,8 @@ judgment_fn! {
         )
 
         (
-            // Return: check the return expression and verify it's assignable to the output type
-            (borrow_check_expr(env, assumptions, state, expr, LivePlaces::default()) => (expr_ty, state))
             (if let Some(output_ty) = &env.output_ty)
-            (prove_assignable(env, assumptions, state, expr_ty, output_ty) => state)
+            (borrow_check_expr_has_ty(env, assumptions, state, expr, output_ty, LivePlaces::default()) => state)
             (let locals_to_drop = state.locals_dropped_on_return())
             (drop_places(env, assumptions, state, locals_to_drop, LivePlaces::default()) => state)
             (let state = state.diverges())
@@ -371,6 +369,18 @@ judgment_fn! {
             ------------------------------------------------------------ ("block")
             (borrow_check_expr_has_ty(env, assumptions, state, expr, ty, places_live_on_exit) => state)
         )
+
+        (
+            (borrow_check_expr_has_ty(env, assumptions, state, expr, ty, places_live_on_exit) => state)
+            --- ("parenthesized expectation")
+            (borrow_check_expr_has_ty(env, assumptions, state, Expr::Parens(expr), ty, places_live_on_exit) => state)
+        )
+
+        (
+            (check_wrap_binder(env, assumptions, state, expr, ty, places_live_on_exit) => state)
+            --- ("wrap with expected type")
+            (borrow_check_expr_has_ty(env, assumptions, state, Expr::WrapBinder(expr), ty, places_live_on_exit) => state)
+        )
     }
 }
 
@@ -442,25 +452,12 @@ judgment_fn! {
         )
 
         (
-            // Borrow-check and type-check the RHS value expression
-            (borrow_check_expr(
-                env,
-                assumptions,
-                state,
-                expr,
-                Assignment(place).live_before(env, &state, places_live_on_exit),
-            ) => (value_ty, state))
-
-            // Borrow-check and type-check the LHS place expression
-            (borrow_check_place_expr(
-                env,
-                assumptions,
-                state,
-                place,
-            ) => (place, state))
-
-            // Prove subtyping: value_ty <: place_ty
-            (prove_assignable(env, assumptions, state, value_ty, &place.ty) => state)
+            // The destination supplies the expected type. Evaluate the value
+            // before performing the write, including for self-assignment.
+            (borrow_check_place_expr(env, assumptions, state, place) => (dest, state))
+            (borrow_check_expr_has_ty(env, assumptions, state, expr, &dest.ty,
+                Assignment(place).live_before(env, &state, places_live_on_exit)) => state)
+            (let place = dest)
 
             (access_permitted(
                 env,
@@ -658,6 +655,13 @@ judgment_fn! {
             ------------------------------------------------------------ ("struct")
             (borrow_check_expr(env, assumptions, state, Expr::Struct { adt_id, turbofish, field_exprs }, places_live_on_exit) => (ty, state))
         )
+
+        (
+            (borrow_check_expr(env, assumptions, state, expr, places_live_on_exit) => (ty, state))
+            (instantiate_unsafe_binder(env, assumptions, state, ty) => (inner, state))
+            --- ("unwrap temporary")
+            (borrow_check_expr(env, assumptions, state, Expr::UnwrapBinder(expr), places_live_on_exit) => (inner, state))
+        )
     }
 }
 
@@ -780,6 +784,14 @@ judgment_fn! {
                 state,
             ))
         )
+
+        (
+            (borrow_check_place_expr(env, assumptions, state, prefix) => (place, state))
+            (instantiate_unsafe_binder(env, assumptions, state, &place.ty) => (inner, state))
+            --- ("unwrap place")
+            (borrow_check_place_expr(env, assumptions, state, PlaceExpr::UnwrapBinder { prefix }) =>
+                (TypedPlaceExpr::new(inner, TypedPlaceExpressionData::unwrap_binder(place)), state))
+        )
     }
 }
 
@@ -800,7 +812,7 @@ fn check_place_writable(state: &FlowState, place: &PlaceExpr) -> bool {
         .current
         .uninit
         .iter()
-        .any(|u| u.is_prefix_of(place) && u != place)
+        .any(|u| u.is_prefix_of(place) && !place.is_prefix_of(u))
 }
 
 /// The `"deref-ref"` place rule types a deref's result as the unnormalized
@@ -1142,6 +1154,18 @@ judgment_fn! {
                 state,
                 TypedPlaceExpressionData::Field(prefix, _, adt_id, _),
             ) => state)
+        )
+
+        (
+            (prove_place_is_movable(env, assumptions, state, prefix) => state)
+            --- ("tuple field")
+            (prove_place_is_movable(env, assumptions, state, TypedPlaceExpressionData::TupleField(prefix, _)) => state)
+        )
+
+        (
+            (prove_place_is_movable(env, assumptions, state, prefix) => state)
+            --- ("unwrap place")
+            (prove_place_is_movable(env, assumptions, state, TypedPlaceExpressionData::UnwrapBinder(prefix)) => state)
         )
 
         (
@@ -1520,6 +1544,13 @@ judgment_fn! {
         )
 
         (
+            (scope(env.enter_universally(binder) => (env, parameter)) with()
+                (loan_not_required_by_parameter(env, assumptions, outlives, loan, parameter) => ()))
+            --- ("unsafe binder")
+            (loan_not_required_by_parameter(env, assumptions, outlives, loan, PredicateTy::UnsafeBinder(binder)) => ())
+        )
+
+        (
             // All the loans in the universal type were decided by the caller
             // and hence cannot possibly include THIS loan.
             //
@@ -1629,7 +1660,93 @@ judgment_fn! {
 }
 
 fn place_disjoint_from_place(place_a: &TypedPlaceExpr, place_b: &TypedPlaceExpr) -> bool {
-    let prefixes_a = place_a.all_prefixes();
-    let prefixes_b = place_b.all_prefixes();
-    !prefixes_a.contains(&place_b) && !prefixes_b.contains(&place_a)
+    !place_a.is_prefix_of(place_b) && !place_b.is_prefix_of(place_a)
+}
+
+judgment_fn! {
+    fn check_wrap_binder(
+        env: TypeckEnv, assumptions: Predicates, state: FlowState, expr: Expr,
+        ty: Ty, live: LivePlaces,
+    ) => FlowState {
+        debug(expr, ty, env)
+
+        (
+            (prove_ty_is_wf(env, assumptions, state, ty) => state)
+            (borrow_check_expr(env, assumptions, state, expr, live) => (operand, state))
+            (env.prove_judgment(state, assumptions, (operand, binder),
+                crate::prove::unsafe_binders::wrapped_operand) => ((), state))
+            --- ("instantiate wrapped type")
+            (check_wrap_binder(env, assumptions, state, expr, PredicateTy::UnsafeBinder(binder), live) => state)
+        )
+
+        (
+            (prove_normalize_ty(env, assumptions, state, ty) => (normalized, state))
+            (check_wrap_binder(env, assumptions, state, expr, normalized, live) => state)
+            --- ("normalize destination")
+            (check_wrap_binder(env, assumptions, state, expr, Ty::AliasTy(_), live) => state)
+        )
+    }
+}
+
+judgment_fn! {
+    fn instantiate_unsafe_binder(
+        env: TypeckEnv, assumptions: Predicates, state: FlowState, ty: Ty,
+    ) => (Ty, FlowState) {
+        debug(ty, env)
+        (
+            (if feature_gate_enabled_in_program(&env.program, &FeatureGateName::UnsafeBinders))!
+            (inner in unwrap_instantiations(env, binder))
+            (prove_ty_is_wf(env, assumptions, state, inner) => state)
+            --- ("instantiate bound lifetimes")
+            (instantiate_unsafe_binder(env, assumptions, state, PredicateTy::UnsafeBinder(binder)) => (inner, state))
+        )
+
+        (
+            (prove_normalize_ty(env, assumptions, state, ty) => (normalized, state))
+            (instantiate_unsafe_binder(env, assumptions, state, normalized) => (inner, state))
+            --- ("normalize operand")
+            (instantiate_unsafe_binder(env, assumptions, state, Ty::AliasTy(_)) => (inner, state))
+        )
+    }
+}
+
+// Region inference variables in a formality function body are named by
+// enclosing `exists` blocks. Each used bound lifetime independently chooses
+// an in-scope region or 'static. The surrounding judgment checks that choice.
+fn unwrap_instantiations(
+    env: &TypeckEnv,
+    binder: &crate::grammar::Binder<std::sync::Arc<Ty>>,
+) -> Set<Ty> {
+    use crate::grammar::{ParameterKind, Substitution};
+    use formality_core::visit::CoreVisit;
+
+    let (vars, body) = binder.open();
+    let free = body.free_variables();
+    let mut types: Set<Ty> = [(*body).clone()].into_iter().collect();
+    let regions: Vec<Lt> = std::iter::once(Lt::Static)
+        .chain(
+            env.env
+                .variables()
+                .iter()
+                .filter(|v| v.kind() == ParameterKind::Lt)
+                .map(|v| Lt::Variable(*v)),
+        )
+        .collect();
+    for v in vars {
+        if v.kind != ParameterKind::Lt {
+            return Set::new();
+        }
+        if free.contains(&v.upcast()) {
+            types = types
+                .into_iter()
+                .flat_map(|ty| {
+                    regions.iter().map(move |lt| {
+                        let subst: Substitution = std::iter::once((v, lt)).collect();
+                        subst.apply(&ty)
+                    })
+                })
+                .collect();
+        }
+    }
+    types
 }

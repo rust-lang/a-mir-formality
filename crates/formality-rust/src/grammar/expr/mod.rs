@@ -295,6 +295,14 @@ pub enum Expr {
     #[grammar($lhs % $rhs)]
     #[precedence(6)]
     Rem { lhs: Arc<Expr>, rhs: Arc<Expr> },
+
+    #[grammar(wrap_binder ! ( $v0 ))]
+    WrapBinder(Arc<Expr>),
+
+    // An rvalue operand materializes a temporary. Places use the projection below.
+    #[grammar(unwrap_binder ! ( $v0 ))]
+    #[reject(Expr::Place(_))]
+    UnwrapBinder(Arc<Expr>),
 }
 
 // ANCHOR: PlaceExpr
@@ -329,12 +337,32 @@ pub enum PlaceExpr {
         prefix: Arc<PlaceExpr>,
         field_name: FieldName,
     },
+
+    #[grammar(unwrap_binder ! ( $prefix ))]
+    UnwrapBinder { prefix: Arc<PlaceExpr> },
 }
 // ANCHOR_END: PlaceExpr
 
 impl PlaceExpr {
     pub fn is_prefix_of(&self, other: &PlaceExpr) -> bool {
-        other.all_prefixes().contains(&self)
+        let place = self.storage_path();
+        other
+            .storage_path()
+            .all_prefixes()
+            .into_iter()
+            .any(|p| p == &place)
+    }
+
+    /// Unwrapping changes the type through which a place is accessed.
+    /// It occupies the same storage, including when only a field is moved.
+    pub fn storage_path(&self) -> PlaceExpr {
+        match self {
+            Self::Var(_) => self.clone(),
+            Self::Deref { prefix } => Self::deref(prefix.storage_path()),
+            Self::Parens(inner) => inner.storage_path(),
+            Self::Field { prefix, field_name } => Self::field(prefix.storage_path(), field_name),
+            Self::UnwrapBinder { prefix } => prefix.storage_path(),
+        }
     }
 
     pub fn all_prefixes(&self) -> Vec<&PlaceExpr> {
@@ -351,11 +379,12 @@ impl PlaceExpr {
         match self {
             PlaceExpr::Var(_) => None,
             PlaceExpr::Deref { prefix } => Some(prefix),
+            PlaceExpr::Parens(place_expr) => Some(place_expr),
             PlaceExpr::Field {
                 prefix,
                 field_name: _,
             } => Some(prefix),
-            PlaceExpr::Parens(place_expr) => Some(place_expr),
+            PlaceExpr::UnwrapBinder { prefix } => Some(prefix),
         }
     }
 }

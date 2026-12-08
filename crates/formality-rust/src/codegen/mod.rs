@@ -334,8 +334,7 @@ judgment_fn! {
         (
             (resolve_place(cfn, scope, place) => typed_dest)
             (let dest = typed_place_to_minirust(cfn, scope, &typed_dest)?)
-            (type_expr(cfn, scope, rhs) => rhs_ty)
-            (let (rhs_temp, cfn) = cfn.alloc_temp(rhs_ty)?)
+            (let (rhs_temp, cfn) = cfn.alloc_temp(&typed_dest.ty)?)
             (codegen_expr_into(global, cfn, scope, rhs_temp, rhs) => (code, global, cfn))
             ---- ("assign")
             (codegen_expr_into(global, cfn, scope, target, Expr::Assign { place, expr: rhs }) => (
@@ -387,7 +386,8 @@ judgment_fn! {
             (let (callee_temp, cfn) = cfn.alloc_temp(&callee_ty)?)
             (codegen_expr_into(global, cfn, scope, callee_temp, callee) => (code, global, cfn))
             // Evaluate arguments into temporaries.
-            (let (temps, cfn) = alloc_temps_for_args(cfn, scope, args)?)
+            (let inputs = cfn.crates.fn_named(fn_id)?.binder.instantiate_with(parameters)?.input_args)
+            (let (temps, cfn) = alloc_temps(cfn, inputs.iter().map(|arg| &arg.ty))?)
             (for_all(i in 0..args.len()) with(code, global, cfn)
                 (codegen_expr_into(global, cfn, scope, &temps[i], &args[i]) => (arg_code, global, cfn))
                 (let (code, cfn) = cfn.append_from(code, arg_code)))
@@ -412,7 +412,7 @@ judgment_fn! {
 
         (
             (let fields = resolve_struct_fields(cfn, adt_id, turbofish)?)
-            (let (temps, cfn) = alloc_temps_for_fields(cfn, fields)?)
+            (let (temps, cfn) = alloc_temps(cfn, fields.iter().map(|field| &field.ty))?)
             (let code = cfn.fresh_code_block())
             (for_all(field_expr in field_exprs) with(code, global, cfn)
                 (let (_, temp) = fields
@@ -449,6 +449,18 @@ judgment_fn! {
                 global,
                 cfn,
             ))
+        )
+
+        (
+            (codegen_expr_into(global, cfn, scope, target, expr) => (code, global, cfn))
+            ---- ("wrap binder")
+            (codegen_expr_into(global, cfn, scope, target, Expr::WrapBinder(expr)) => (code, global, cfn))
+        )
+
+        (
+            (codegen_expr_into(global, cfn, scope, target, expr) => (code, global, cfn))
+            ---- ("unwrap temporary")
+            (codegen_expr_into(global, cfn, scope, target, Expr::UnwrapBinder(expr)) => (code, global, cfn))
         )
     }
 }

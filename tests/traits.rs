@@ -98,3 +98,24 @@ fn associated_type_trait_and_outlives_bounds() {
     .rustc_ok()
     .ok();
 }
+
+#[test]
+fn manually_drop_is_copy_when_its_body_is_copy() {
+    FormalityTest::new(crates![crate test {
+        fn require_copy<T>() where T: Copy { trusted }
+        fn check<T>() where T: Copy { require_copy::<core::mem::ManuallyDrop<T>>(); }
+    }])
+    .skip_execute()
+    .rustc_ok()
+    .ok();
+}
+
+#[test]
+fn manually_drop_preserves_its_type_argument() {
+    FormalityTest::new(crates![crate test {
+        fn keep<T>(x: std::mem::ManuallyDrop<T>) -> core::mem::ManuallyDrop<T> { return x; }
+    }])
+    .skip_execute()
+    .rustc_ok()
+    .ok();
+}

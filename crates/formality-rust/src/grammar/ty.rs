@@ -175,6 +175,9 @@ pub enum RigidName {
 
     #[grammar(!)]
     Never,
+
+    #[grammar(core::mem::ManuallyDrop)]
+    ManuallyDrop,
 }
 
 #[term]
@@ -307,8 +310,11 @@ pub struct AssociatedTyName {
 }
 
 #[term]
+#[customize(parse)]
 pub enum PredicateTy {
     ForAll(Binder<Arc<Ty>>),
+    #[grammar(unsafe $v0)]
+    UnsafeBinder(Binder<Arc<Ty>>),
 }
 
 #[term]

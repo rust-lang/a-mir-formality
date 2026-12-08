@@ -1,7 +1,7 @@
 use crate::check::borrow_check::{env::TypeckEnv, flow_state::FlowState, nll::borrow_check};
 use crate::grammar::{
-    AliasName, AliasTy, AtomicPredicate, Const, Lt, Parameter, Parameters, Predicates, RigidName,
-    RigidTy, Ty, UniversalVar,
+    AliasName, AliasTy, AtomicPredicate, Const, Lt, Parameter, Parameters, PredicateTy, Predicates,
+    RigidName, RigidTy, Ty, UniversalVar,
 };
 use formality_core::{judgment_fn, Downcast, ProvenSet, Upcast};
 
@@ -61,10 +61,17 @@ judgment_fn! {
         (
             (for_all(decls, env, assumptions, parameters, &prove_wf_recursive) => c)
             (let t = decls.program().adt_item_named(adt_id)?.to_adt())
-            (let t = t.binder.instantiate_with(parameters).unwrap())
+            (let t = t.binder.instantiate_with(parameters)?)
             (prove_after(decls, c, assumptions, &t.where_clauses) => c)
             --- ("ADT")
             (prove_wf(decls, env, assumptions, RigidTy { name: RigidName::AdtId(adt_id), parameters }) => c)
+        )
+
+        (
+            (let (ty,) = parameters.downcast_err::<(Ty,)>()?)
+            (prove_wf_recursive(decls, env, assumptions, ty) => c)
+            --- ("ManuallyDrop")
+            (prove_wf(decls, env, assumptions, RigidTy { name: RigidName::ManuallyDrop, parameters }) => c)
         )
 
         (
@@ -87,6 +94,12 @@ judgment_fn! {
             (prove_alias_wf(decls, env, assumptions, name, parameters) => c)
             --- ("aliases")
             (prove_wf(decls, env, assumptions, AliasTy { name, parameters }) => c)
+        )
+
+        (
+            (crate::prove::unsafe_binders::binder_wf(decls, env, assumptions, Vec::<Parameter>::new(), binder) => c)
+            --- ("unsafe binder")
+            (prove_wf(decls, env, assumptions, PredicateTy::UnsafeBinder(binder)) => c)
         )
     }
 }

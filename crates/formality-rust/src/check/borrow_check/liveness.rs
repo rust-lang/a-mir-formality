@@ -358,6 +358,8 @@ impl LiveBefore for Expr {
     ) -> LivePlaces {
         let places_live: LivePlaces = places_live.upcast();
         match self {
+            Expr::Parens(expr) => expr.live_before(env, scopes, places_live),
+
             // place = expr: the assignment kills `place`, then we need liveness of `expr`.
             Expr::Assign { place, expr } => {
                 Seq(&**expr, Assignment(place)).live_before(env, scopes, places_live)
@@ -373,8 +375,6 @@ impl LiveBefore for Expr {
                 Seq(&**callee, args).live_before(env, scopes, places_live)
             }
 
-            Expr::Parens(expr) => expr.live_before(env, scopes, places_live),
-
             // Literals don't access any places.
             Expr::Literal { .. } | Expr::True | Expr::False => places_live,
 
@@ -388,6 +388,13 @@ impl LiveBefore for Expr {
             // A place expression used as a value: the place is live.
             Expr::Place(place_expr) => place_expr.live_before(env, scopes, places_live),
 
+            // Turbofish is just a variable reference with explicit type args —
+            // the variable itself is live.
+            Expr::Turbofish { id, args: _ } => {
+                let place_expr: PlaceExpr = id.upcast();
+                place_expr.live_before(env, scopes, places_live)
+            }
+
             // Struct { field_exprs }: each field expression is evaluated.
             Expr::Struct {
                 field_exprs,
@@ -395,21 +402,17 @@ impl LiveBefore for Expr {
                 turbofish: _,
             } => field_exprs.live_before(env, scopes, places_live),
 
-            // Turbofish is just a variable reference with explicit type args —
-            // the variable itself is live.
-            Expr::Turbofish { id, args: _ } => {
-                let place_expr: PlaceExpr = id.upcast();
-                place_expr.live_before(env, scopes, places_live)
-            }
-            Expr::BinOp { lhs, op: _, rhs }
+            Expr::BitOr { lhs, rhs }
+            | Expr::BitXor { lhs, rhs }
+            | Expr::BitAnd { lhs, rhs }
+            | Expr::BinOp { lhs, op: _, rhs }
             | Expr::Compare { lhs, op: _, rhs }
             | Expr::Mul { lhs, rhs }
             | Expr::Div { lhs, rhs }
-            | Expr::Rem { lhs, rhs }
-            | Expr::BitOr { lhs, rhs }
-            | Expr::BitXor { lhs, rhs }
-            | Expr::BitAnd { lhs, rhs } => {
-                Seq(&**lhs, &**rhs).live_before(env, scopes, places_live)
+            | Expr::Rem { lhs, rhs } => Seq(&**lhs, &**rhs).live_before(env, scopes, places_live),
+
+            Expr::WrapBinder(expr) | Expr::UnwrapBinder(expr) => {
+                expr.live_before(env, scopes, places_live)
             }
         }
     }

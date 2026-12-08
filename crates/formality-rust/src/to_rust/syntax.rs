@@ -297,6 +297,7 @@ pub enum Type {
         assoc_args: Vec<GenericArg>,
     },
     Never,
+    UnsafeBinder(Vec<String>, Box<Type>),
 }
 
 impl Display for Type {
@@ -363,6 +364,7 @@ impl Display for Type {
                 fmt_generic_args(f, assoc_args, false)
             }
             Type::Never => f.write_char('!'),
+            Type::UnsafeBinder(names, ty) => write!(f, "unsafe<{}> {ty}", names.join(", ")),
         }
     }
 }
@@ -1019,6 +1021,9 @@ pub enum Expr {
         op: String,
         rhs: Box<Expr>,
     },
+    Unsafe(Box<Expr>),
+    WrapBinder(Box<Expr>),
+    UnwrapBinder(Box<Expr>),
 }
 
 impl Display for Expr {
@@ -1082,6 +1087,9 @@ impl Display for Expr {
             Expr::BinOp { lhs, op, rhs } => {
                 write!(f, "{lhs} {op} {rhs}")
             }
+            Expr::Unsafe(expr) => write!(f, "unsafe {{ {expr} }}"),
+            Expr::WrapBinder(expr) => write!(f, "::core::unsafe_binder::wrap_binder!({expr})"),
+            Expr::UnwrapBinder(expr) => write!(f, "::core::unsafe_binder::unwrap_binder!({expr})"),
         }
     }
 }
@@ -1107,6 +1115,7 @@ pub enum PlaceExpr {
         prefix: Box<PlaceExpr>,
         field: String,
     },
+    UnwrapBinder(Box<PlaceExpr>),
 }
 
 impl Display for PlaceExpr {
@@ -1116,6 +1125,9 @@ impl Display for PlaceExpr {
             PlaceExpr::Deref(prefix) => write!(f, "*{prefix}"),
             PlaceExpr::Paren(place) => write!(f, "({place})"),
             PlaceExpr::Field { prefix, field } => write!(f, "{prefix}.{field}"),
+            PlaceExpr::UnwrapBinder(place) => {
+                write!(f, "::core::unsafe_binder::unwrap_binder!({place})")
+            }
         }
     }
 }

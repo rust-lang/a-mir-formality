@@ -1,5 +1,5 @@
-use crate::grammar::Predicate;
 use crate::grammar::{AtomicPredicate, Lt, Parameter, Predicates, RigidTy};
+use crate::grammar::{Predicate, PredicateTy};
 use crate::prove::{decls::Program, prove};
 use formality_core::{judgment_fn, Set, To, Upcast};
 
@@ -69,6 +69,13 @@ judgment_fn! {
             (prove(decls, env, assumptions, Predicates::all_outlives(parameters, b)) => c)
             ----------------------------- ("rigid types")
             (prove_outlives(decls, env, assumptions, RigidTy { name: _, parameters }, b) => c)
+        )
+
+        (
+            (if let Some(components) = crate::prove::unsafe_binders::outlives_components(binder))
+            (prove(decls, env, assumptions, Predicates::all_outlives(components, b)) => c)
+            --- ("unsafe binder")
+            (prove_outlives(decls, env, assumptions, PredicateTy::UnsafeBinder(binder), b) => c)
         )
 
         // 'a : 'b if  we can find `'a : 'b` in assumptions, or if there is transtive
