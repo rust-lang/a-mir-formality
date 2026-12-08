@@ -2404,3 +2404,23 @@ fn test_comparison_last_use_of_mut_ref_on_right() {
             &lifetime.upcast() = ?lt_1"#]],
     );
 }
+
+#[test]
+fn trait_selected_lifetime_constrains_call_argument() {
+    FormalityTest::new(crates![crate Foo {
+        trait Marker {}
+        impl Marker for &'static u8 {}
+        fn require<'a>(p: &'a u8) where &'a u8: Marker {}
+        fn valid(p: &'static u8) { exists<'w> { require::<'w>(p); } }
+    }])
+    .skip_execute()
+    .ok();
+
+    let invalid = crates![crate Foo {
+        trait Marker {}
+        impl Marker for &'static u8 {}
+        fn require<'a>(p: &'a u8) where &'a u8: Marker {}
+        fn invalid<'x>(p: &'x u8) { exists<'w> { require::<'w>(p); } }
+    }];
+    assert!(a_mir_formality::test_program_ok(invalid).is_err());
+}

@@ -4,7 +4,7 @@ use crate::check::borrow_check::flow_state::{FlowState, PendingOutlives};
 
 use crate::check::borrow_check::outlives::verify_universal_outlives;
 use crate::grammar::{AtomicPredicate, Binder, Predicates, Ty};
-use crate::grammar::{Crates, Parameter};
+use crate::grammar::{Crates, Lt, Parameter};
 use crate::prove::{
     enter_existentially, enter_universally, prove_normalize, BinderScope, Constrained, Constraints,
     Env, Program,
@@ -200,9 +200,6 @@ impl TypeckEnv {
             // We already filtered this above
             assert!(c.known_true);
 
-            // We don't have any existential variables, so there can't be a substitution
-            assert!(c.substitution().is_empty());
-
             match self.convert_to_pending_outlives(c) {
                 Some(p_o) => pending_outlives_sets.push((p_o, v, proof_tree)),
                 None => {
@@ -271,6 +268,22 @@ impl TypeckEnv {
     // any other sort of where-clause is found.
     fn convert_to_pending_outlives(&self, c: &Constraints) -> Option<BTreeSet<PendingOutlives>> {
         let mut c_outlives = BTreeSet::default();
+
+        // A trait impl can select a specific lifetime for a body inference
+        // variable. Record equality so subsequent uses must agree with it.
+        for (var, value) in c.substitution().iter() {
+            let lt: Lt = value.downcast()?;
+            if !self.env.encloses((var, &lt)) {
+                return None;
+            }
+            let a: Parameter = var.upcast();
+            let b: Parameter = lt.upcast();
+            c_outlives.insert(PendingOutlives {
+                a: a.clone(),
+                b: b.clone(),
+            });
+            c_outlives.insert(PendingOutlives { a: b, b: a });
+        }
 
         for pending in c.env.pending() {
             match pending.downcast::<AtomicPredicate>() {
