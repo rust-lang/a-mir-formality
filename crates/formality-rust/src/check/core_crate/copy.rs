@@ -20,5 +20,6 @@ pub fn lang_items() -> LangItems {
         impl Copy for usize {}
         impl Copy for isize {}
         impl<'a, T> Copy for &'a T {}
+        impl<T> Copy for core::mem::ManuallyDrop<T> where T: Copy {}
     }
 }
