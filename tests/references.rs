@@ -35,3 +35,29 @@ fn reference_validity() {
     .skip_execute()
     .ok();
 }
+
+#[test]
+fn mutability_controls_pointee_variance() {
+    let program = crates![crate Foo {}];
+    for (goal, expected) in [
+        ("forall<'a> {} => { &'static mut u8 <: &'a mut u8 }", true),
+        (
+            "forall<'a> {} => { *const &'static u8 <: *const &'a u8 }",
+            true,
+        ),
+        (
+            "forall<'a> {} => { *mut &'static u8 <: *mut &'a u8 }",
+            false,
+        ),
+        (
+            "forall<'a> {} => { &'a mut &'static u8 <: &'a mut &'a u8 }",
+            false,
+        ),
+    ] {
+        assert_eq!(
+            a_mir_formality::test_where_clause(program, goal).is_proven(),
+            expected,
+            "{goal}"
+        );
+    }
+}
