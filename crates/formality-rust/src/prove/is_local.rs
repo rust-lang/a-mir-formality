@@ -7,8 +7,13 @@ use crate::{
 use formality_core::judgment_fn;
 
 use crate::prove::{
-    binder_scope::enter_existentially, combinators::for_all, decls::Program, env::Bias,
-    negation::may_not_be_provable, prove_normalize::prove_normalize, Constraints, Env,
+    binder_scope::{enter_existentially, enter_universally},
+    combinators::for_all,
+    decls::Program,
+    env::Bias,
+    negation::may_not_be_provable,
+    prove_normalize::prove_normalize,
+    Constraints, Env,
 };
 
 // From https://rust-lang.github.io/rfcs/2451-re-rebalancing-coherence.html:
@@ -181,6 +186,13 @@ judgment_fn! {
             (may_contain_downstream_type(decls, env, assumptions,
                 Ty::PredicateTy(PredicateTy::ForAll(binder))) => ())
         )
+
+        (
+            (scope(enter_universally(env, binder) => (env, ty)) with()
+                (may_contain_downstream_type(decls, env, assumptions, ty) => ()))
+            --- ("unsafe binder body")
+            (may_contain_downstream_type(decls, env, assumptions, PredicateTy::UnsafeBinder(binder)) => ())
+        )
     }
 }
 
@@ -286,6 +298,11 @@ judgment_fn! {
             --- ("type variable")
             (is_not_downstream(_decls, env, _assumptions, Ty::Variable(Variable::ExistentialVar(_)))
                 => Constraints::none(env).ambiguous())
+        )
+
+        (
+            --- ("unsafe binder covers its body")
+            (is_not_downstream(_decls, env, _assumptions, PredicateTy::UnsafeBinder(_)) => Constraints::none(env))
         )
     }
 }

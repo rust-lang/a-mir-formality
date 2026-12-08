@@ -66,6 +66,9 @@ fn bound_lifetime_can_be_reinstantiated() {
         fn reveal<'y>(b: unsafe<'a> &'a u8) -> &'y u8 {
             return unwrap_binder!(b);
         }
+        fn narrow<'x>(b: unsafe<'a> (&'a u8, &'static u8)) -> unsafe<'b> (&'b u8, &'x u8) {
+            return b;
+        }
     }])
     .skip_execute()
     .ok();
@@ -168,6 +171,107 @@ fn project_field_of_unwrapped_call() {
     }])
     .skip_execute()
     .ok();
+}
+
+#[test]
+fn higher_ranked_and_empty_binders_are_distinct_from_the_body() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn specialize(b: unsafe<'a> &'a u8) -> unsafe<> &'static u8 { return b; }
+        trait Marker {}
+        impl Marker for unsafe<'a> &'a u8 {}
+        impl Marker for &'static u8 {}
+    }])
+    .skip_execute()
+    .ok();
+
+    reject(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn implicit_wrap(x: u8) -> unsafe<> u8 { return x; }
+    }]);
+    reject(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn generalize<'x>(b: unsafe<> &'x u8) -> unsafe<'a> &'a u8 { return b; }
+    }]);
+}
+
+#[test]
+fn mutable_referents_remain_invariant() {
+    reject(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn invalid<'x>(b: unsafe<'a> &'a mut &'static u8) -> unsafe<'b> &'b mut &'x u8 {
+            return b;
+        }
+    }]);
+}
+
+#[test]
+fn impls_respect_the_binder() {
+    reject(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        trait Tr {}
+        impl Tr for unsafe<'a> &'a u8 {}
+        impl Tr for unsafe<'b> &'b u8 {}
+    }]);
+    reject(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        struct Local {}
+        impl Copy for unsafe<'a> &'a Local {}
+    }]);
+}
+
+#[test]
+fn each_bound_lifetime_has_one_instantiation_per_unwrap() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn independent<'x, 'y>(b: unsafe<'a, 'b> (&'a mut &'a u8, &'b mut &'b u8))
+            -> (&'x mut &'x u8, &'y mut &'y u8) {
+            return unwrap_binder!(b);
+        }
+    }])
+    .skip_execute()
+    .ok();
+
+    reject(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn repeated<'x, 'y>(b: unsafe<'a> (&'a mut &'a u8, &'a mut &'a u8))
+            -> (&'x mut &'x u8, &'y mut &'y u8) {
+            return unwrap_binder!(b);
+        }
+    }]);
+}
+
+#[test]
+#[ignore = "FIXME(#220): account for the variance of ADT parameters"]
+fn binder_preserves_invariance_of_a_user_defined_type() {
+    reject(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        struct Cell<T> { value: *mut T }
+        fn f<'x>(b: unsafe<> &'x Cell<&'static u8>) -> unsafe<> &'x Cell<&'x u8> {
+            return b;
+        }
+    }]);
+}
+
+#[test]
+fn binder_equality_preserves_lifetime_relationships() {
+    let program = crates![crate Foo { #![feature(unsafe_binders)] }];
+    for (goal, expected) in [
+        (
+            "{} => { unsafe<'a, 'b> (&'a u8, &'b u8) = unsafe<'a, 'b> (&'b u8, &'a u8) }",
+            true,
+        ),
+        (
+            "{} => { unsafe<'a, 'b> (&'a u8, &'b u8) = unsafe<'a> (&'a u8, &'a u8) }",
+            false,
+        ),
+    ] {
+        assert_eq!(
+            a_mir_formality::test_where_clause(program, goal).is_proven(),
+            expected,
+            "{goal}"
+        );
+    }
 }
 
 #[track_caller]

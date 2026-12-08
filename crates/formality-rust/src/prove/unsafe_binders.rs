@@ -86,3 +86,61 @@ judgment_fn! {
         )
     }
 }
+
+judgment_fn! {
+    pub(crate) fn sub_binders(decls: Program, env: Env, assumptions: Predicates, a: TyBinder, b: TyBinder) => Constraints {
+        debug(a, b, assumptions, env)
+
+        (
+            // For every instantiation of the target, choose an instantiation of the source.
+            (let inside = env.with_allow_pending_outlives(true))
+            (scope(enter_universally_with_constraints(decls, inside, assumptions, b) => (env_b, rhs)) with(c)
+                (scope(enter_existentially_with_constraints(decls, env_b, assumptions, a) => (env_a, lhs)) with(c)
+                    (prove(decls, env_a, assumptions, AtomicPredicate::sub(lhs, rhs)) => c)))
+            (let (c, goals) = finish_outlives(env, c))
+            (prove_after(decls, c, assumptions, goals) => c)
+            --- ("higher-ranked subtype")
+            (sub_binders(decls, env, assumptions, a, b) => c)
+        )
+    }
+}
+
+fn finish_outlives(outer: &Env, c: &Constraints) -> (Constraints, Predicates) {
+    let mut c = c.clone();
+    // Body checking can defer free-region obligations. A standalone proof
+    // must discharge them after eliminating the binder-local regions.
+    if outer.allow_pending_outlives() {
+        return (c, Predicates::t());
+    }
+    let goals = c.env.take_pending();
+    c.env = c.env.with_allow_pending_outlives(false);
+    (c, goals)
+}
+
+judgment_fn! {
+    pub(crate) fn equate_binders(decls: Program, env: Env, assumptions: Predicates, a: TyBinder, b: TyBinder) => Constraints {
+        debug(a, b, assumptions, env)
+
+        (
+            (match_binder(decls, env, assumptions, a, b) => c)
+            (let (a, b) = c.substitution().apply((a, b)))
+            (match_binder(decls, c.env(), c.substitution().apply(assumptions), b, a) => c1)
+            --- ("higher-ranked equality")
+            (equate_binders(decls, env, assumptions, a, b) => c.seq(c1))
+        )
+    }
+}
+
+judgment_fn! {
+    fn match_binder(decls: Program, env: Env, assumptions: Predicates, a: TyBinder, b: TyBinder) => Constraints {
+        debug(a, b, assumptions, env)
+
+        (
+            (scope(enter_universally_with_constraints(decls, env, assumptions, b) => (env_b, rhs)) with(c)
+                (scope(enter_existentially_with_constraints(decls, env_b, assumptions, a) => (env_a, lhs)) with(c)
+                    (prove(decls, env_a, assumptions, AtomicPredicate::equals(lhs, rhs)) => c)))
+            --- ("match body")
+            (match_binder(decls, env, assumptions, a, b) => c)
+        )
+    }
+}

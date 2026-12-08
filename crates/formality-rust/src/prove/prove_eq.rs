@@ -1,6 +1,6 @@
 use crate::grammar::{
-    AliasTy, AtomicPredicate, ExistentialVar, Parameter, Predicates, RigidTy, Substitution, Ty,
-    UniversalVar, Variable,
+    AliasTy, AtomicPredicate, ExistentialVar, Parameter, PredicateTy, Predicates, RigidTy,
+    Substitution, Ty, UniversalVar, Variable,
 };
 use crate::prove::Constrained;
 use formality_core::judgment::FailureLocation;
@@ -56,6 +56,12 @@ judgment_fn! {
             (prove(decls, env, assumptions, Predicates::all_eq(a_parameters, b_parameters)) => env_c)
             ----------------------------- ("alias")
             (prove_eq(decls, env, assumptions, Ty::AliasTy(a), Ty::AliasTy(b)) => env_c)
+        )
+
+        (
+            (crate::prove::unsafe_binders::equate_binders(decls, env, assumptions, a, b) => c)
+            --- ("unsafe binders")
+            (prove_eq(decls, env, assumptions, PredicateTy::UnsafeBinder(a), PredicateTy::UnsafeBinder(b)) => c)
         )
 
         (

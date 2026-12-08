@@ -1,4 +1,4 @@
-use crate::grammar::{AtomicPredicate, Lt, Parameter, Predicates, RigidTy, Ty};
+use crate::grammar::{AtomicPredicate, Lt, Parameter, PredicateTy, Predicates, RigidTy, Ty};
 use crate::prove::Constrained;
 use formality_core::{judgment_fn, Upcast};
 
@@ -50,6 +50,12 @@ judgment_fn! {
             (prove_outlives(decls, env, assumptions, a, b) => c)
             ----------------------------- ("lifetime => outlives")
             (prove_sub(decls, env, assumptions, a: Lt, b: Lt) => c)
+        )
+
+        (
+            (crate::prove::unsafe_binders::sub_binders(decls, env, assumptions, a, b) => c)
+            --- ("unsafe binders")
+            (prove_sub(decls, env, assumptions, PredicateTy::UnsafeBinder(a), PredicateTy::UnsafeBinder(b)) => c)
         )
     }
 }
