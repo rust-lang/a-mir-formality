@@ -5,7 +5,7 @@ use crate::grammar::{
     AliasTy, AssociatedItemId, AtomicPredicate, Binder, Const, Fallible, Lt, Parameter,
     ParameterKind, Predicate, Predicates, TraitId, TraitRef, Ty,
 };
-use crate::prove::Safety;
+use crate::prove::{Safety, ToPredicates};
 use crate::rust::Term;
 use formality_core::{term, Upcast};
 
@@ -140,6 +140,9 @@ pub enum WhereClause {
 
     #[grammar(type_of_const $v0 is $v1)]
     TypeOfConst(Const, Ty),
+
+    #[grammar(may_spec($v0))]
+    MaySpec(Arc<WhereClause>),
 }
 
 impl WhereClause {
@@ -156,7 +159,7 @@ impl WhereClause {
                 let wc = where_clause.invert()?;
                 Some(Predicate::for_all(Binder::new(&vars, wc)))
             }
-            WhereClause::TypeOfConst(_, _) => None,
+            WhereClause::TypeOfConst(_, _) | WhereClause::MaySpec(_) => None,
         }
     }
 
@@ -184,6 +187,13 @@ impl WhereClause {
                     .map(|wc| Predicate::for_all(Binder::new(&vars, wc)))
                     .collect()
             }
+            WhereClause::MaySpec(goal) => {
+                let assumptions = goal.to_predicates();
+                goal.well_formed()
+                    .into_iter()
+                    .map(|predicate| Predicate::implies(assumptions.clone(), predicate))
+                    .collect()
+            }
             WhereClause::TypeOfConst(ct, ty) => [
                 AtomicPredicate::well_formed(ct),
                 AtomicPredicate::well_formed(ty),
@@ -202,6 +212,7 @@ impl WhereClause {
                     .any(|kind| !matches!(kind, ParameterKind::Lt))
                     || binder.peek().has_non_lifetime_binder()
             }
+            WhereClause::MaySpec(goal) => goal.has_non_lifetime_binder(),
             _ => false,
         }
     }

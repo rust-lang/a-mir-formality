@@ -169,7 +169,7 @@ pub fn lower_generics_for_binder(
             WhereClause::Outlives(_, _) => {
                 continue;
             }
-            WhereClause::ForAll(_) => {
+            WhereClause::ForAll(_) | WhereClause::MaySpec(..) => {
                 continue;
             }
         }
@@ -213,6 +213,9 @@ fn lower_where_clause(
                 .collect::<Result<Vec<_>, _>>()?,
         })),
         WhereClause::TypeOfConst(_, _) => Ok(None),
+        WhereClause::MaySpec(..) => {
+            anyhow::bail!("`may_spec` bounds have no Rust equivalent and cannot be lowered")
+        }
         WhereClause::AliasEq(_, _) => {
             anyhow::bail!("lowering `AliasEq` where-clauses is not implemented yet")
         }

@@ -93,6 +93,13 @@ impl Env {
         env
     }
 
+    /// Return a clone of the environment without its pending obligations.
+    pub(super) fn without_pending(&self) -> Self {
+        let mut env = self.clone();
+        env.pending.clear();
+        env
+    }
+
     /// Return a clone of the environment with `w` as a pending where-clause.
     /// A where-clause already pending is not added again.
     pub fn with_pending(&self, w: impl Upcast<Predicate>) -> Self {
