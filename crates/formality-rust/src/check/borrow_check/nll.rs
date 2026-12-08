@@ -1145,6 +1145,12 @@ judgment_fn! {
         )
 
         (
+            (prove_place_is_movable(env, assumptions, state, prefix) => state)
+            --- ("tuple field")
+            (prove_place_is_movable(env, assumptions, state, TypedPlaceExpressionData::TupleField(prefix, _)) => state)
+        )
+
+        (
             (prove_ty_is_copy(env, assumptions, state, &place.ty) => state)
             ------------------------------------------------------------ ("copy")
             (prove_place_is_movable(env, assumptions, state, place) => state)

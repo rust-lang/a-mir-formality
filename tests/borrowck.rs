@@ -6688,3 +6688,18 @@ fn bitwise_and_reads_rhs_after_loan_ends() {
     .expect_output("12\n")
     .borrowck_ok();
 }
+
+#[test]
+fn move_from_tuple_fields() {
+    FormalityTest::new(crates![crate Foo {
+        struct N {}
+        fn take(pair: (N, N)) { let a: N = pair.0; let b: N = pair.1; }
+    }])
+    .skip_execute()
+    .ok();
+    assert!(a_mir_formality::test_program_ok(crates![crate Foo {
+        struct N {}
+        fn take(pair: (N, N)) { let a: N = pair.0; let b: N = pair.0; }
+    }])
+    .is_err());
+}
