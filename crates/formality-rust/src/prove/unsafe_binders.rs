@@ -3,12 +3,13 @@ use std::sync::Arc;
 
 use crate::check::feature_gate_enabled_in_program;
 use crate::grammar::{
-    AtomicPredicate, Binder, FeatureGateName, Parameter, ParameterKind, Predicates, RigidName,
-    RigidTy, TraitId, Ty,
+    AtomicPredicate, Binder, FeatureGateName, Parameter, ParameterKind, Parameters, PredicateTy,
+    Predicates, RigidName, RigidTy, TraitId, Ty,
 };
 use crate::prove::{
     combinators::for_all, enter_existentially_with_constraints, enter_universally_with_constraints,
-    prove, prove_after::prove_after, with_variables, Constraints, Env, Program,
+    prove, prove_after::prove_after, prove_normalize, with_variables, Constrained, Constraints,
+    Env, Program, ToPredicates,
 };
 use formality_core::{judgment_fn, Upcast};
 
@@ -16,7 +17,8 @@ type TyBinder = Binder<Arc<Ty>>;
 
 judgment_fn! {
     pub(crate) fn binder_wf(
-        decls: Program, env: Env, assumptions: Predicates, binder: TyBinder,
+        decls: Program, env: Env, assumptions: Predicates,
+        outer: Parameters, binder: TyBinder,
     ) => Constraints {
         debug(binder, assumptions, env)
 
@@ -24,15 +26,71 @@ judgment_fn! {
             (if feature_gate_enabled_in_program(decls, &FeatureGateName::UnsafeBinders))
             (if binder.kinds().iter().all(|k| *k == ParameterKind::Lt))
             (scope(enter_universally_with_constraints(decls, env, assumptions, &with_variables(binder)) => (env, (vars, inner))) with(c)
-                (let wf_vars: Predicates = vars.iter().map(AtomicPredicate::well_formed).collect())
-                (let assumptions: Predicates = (assumptions, wf_vars).upcast())
-                (prove(decls, env, assumptions, AtomicPredicate::well_formed(inner)) => c)
-                (guaranteed_no_drop(decls, c.env(), c.substitution().apply(assumptions), c.substitution().apply(inner)) => c1)
+                (let bound: Parameters = (outer, vars).upcast())
+                (body_wf(decls, env, assumptions, bound, inner) => c)
+                (let ty = c.substitution().apply(inner))
+                (guaranteed_no_drop(decls, c.env(), c.substitution().apply(assumptions), ty) => c1)
                 (let c = c.seq(c1)))
             --- ("well-formed body with no drop glue")
-            (binder_wf(decls, env, assumptions, binder) => c)
+            (binder_wf(decls, env, assumptions, outer, binder) => c)
         )
     }
+}
+
+// Like rustc's WF visitor, defer reference and nominal obligations that
+// mention a lifetime bound here. Recheck them on the instantiated body when
+// the binder is opened. Obligations on free parameters must still hold now.
+judgment_fn! {
+    fn body_wf(decls: Program, env: Env, assumptions: Predicates, bound: Parameters, p: Parameter) => Constraints {
+        debug(p, bound)
+
+        (
+            (if !mentions_bound(p, bound))!
+            (prove(decls, env, assumptions, AtomicPredicate::well_formed(p)) => c)
+            --- ("ordinary WF")
+            (body_wf(decls, env, assumptions, bound, p) => c)
+        )
+
+        (
+            (if bound.contains(&lt.upcast()))
+            --- ("bound lifetime")
+            (body_wf(_decls, env, _assumptions, bound, lt: crate::grammar::Lt) => Constraints::none(env))
+        )
+
+        (
+            (if mentions_bound(p, bound))!
+            (for_all(decls, env, assumptions, parameters, &|d, e, a, p| body_wf(d, e, a, bound, p)) => c)
+            (let goals = match name {
+                RigidName::AdtId(id) => decls.program().adt_item_named(id)?.to_adt().binder.instantiate_with(parameters)?.where_clauses.to_predicates(),
+                // A reference's outlives predicate mentions a bound region iff the reference does.
+                _ => Predicates::t(),
+            })
+            (let free: Predicates = goals.into_iter().filter(|g| !mentions_bound(g, bound)).collect())
+            (prove_after(decls, c, assumptions, free) => c)
+            --- ("rigid type under a binder")
+            (body_wf(decls, env, assumptions, bound, RigidTy { name, parameters }) => c)
+        )
+
+        (
+            (if mentions_bound(p, bound))!
+            (for_all(decls, env, assumptions, parameters, &|d, e, a, p| body_wf(d, e, a, bound, p)) => c)
+            --- ("alias under a binder")
+            (body_wf(decls, env, assumptions, bound, crate::grammar::AliasTy { parameters, .. }) => c)
+        )
+
+        (
+            (if mentions_bound(p, bound))!
+            (binder_wf(decls, env, assumptions, bound, binder) => c)
+            --- ("nested binder")
+            (body_wf(decls, env, assumptions, bound, PredicateTy::UnsafeBinder(binder)) => c)
+        )
+    }
+}
+
+fn mentions_bound(p: &impl crate::rust::Visit, bound: &Parameters) -> bool {
+    p.free_variables()
+        .iter()
+        .any(|v| bound.contains(&v.upcast()))
 }
 
 // rustc's BikeshedGuaranteedNoDrop, for the types modeled here.
@@ -61,6 +119,18 @@ judgment_fn! {
             (for_all(decls, env, assumptions, parameters, &guaranteed_no_drop) => c)
             --- ("tuple")
             (guaranteed_no_drop(decls, env, assumptions, RigidTy { name: RigidName::Tuple(_), parameters }) => c)
+        )
+
+        (
+            --- ("ManuallyDrop")
+            (guaranteed_no_drop(_decls, env, _assumptions, RigidTy { name: RigidName::ManuallyDrop, .. }) => Constraints::none(env))
+        )
+
+        (
+            (prove_normalize(decls, env, assumptions, ty) => Constrained(normalized, c))
+            (guaranteed_no_drop(decls, c.env(), c.substitution().apply(assumptions), normalized) => c1)
+            --- ("normalized body")
+            (guaranteed_no_drop(decls, env, assumptions, crate::grammar::AliasTy { .. }) => c.seq(c1))
         )
     }
 }

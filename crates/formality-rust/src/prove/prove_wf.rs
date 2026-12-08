@@ -97,7 +97,7 @@ judgment_fn! {
         )
 
         (
-            (crate::prove::unsafe_binders::binder_wf(decls, env, assumptions, binder) => c)
+            (crate::prove::unsafe_binders::binder_wf(decls, env, assumptions, Vec::<Parameter>::new(), binder) => c)
             --- ("unsafe binder")
             (prove_wf(decls, env, assumptions, PredicateTy::UnsafeBinder(binder)) => c)
         )

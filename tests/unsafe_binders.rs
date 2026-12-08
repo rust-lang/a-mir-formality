@@ -254,6 +254,97 @@ fn binder_preserves_invariance_of_a_user_defined_type() {
 }
 
 #[test]
+fn well_formedness_under_nested_binders() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn generic<T>(b: unsafe<'a> &'a T) {}
+        fn nested(b: unsafe<'a> core::mem::ManuallyDrop<unsafe<'b> (&'a u32, &'b u32)>) {}
+    }])
+    .skip_execute()
+    .ok();
+
+    reject(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        struct NonCopy<'a> { p: &'a u8 }
+        fn invalid(b: unsafe<'a> core::mem::ManuallyDrop<unsafe<> NonCopy<'a>>) {}
+    }]);
+}
+
+#[test]
+fn trait_impl_selects_the_wrapped_lifetime() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        trait Marker {}
+        impl Marker for &'static u8 {}
+        struct Needs<'a> where &'a u8: Marker { x: &'a u8 }
+        fn pack(x: core::mem::ManuallyDrop<Needs<'static>>)
+            -> unsafe<'a> core::mem::ManuallyDrop<Needs<'a>> {
+            return wrap_binder!(x);
+        }
+        fn pack_with_bound<'x>(x: core::mem::ManuallyDrop<Needs<'x>>)
+            -> unsafe<'a> core::mem::ManuallyDrop<Needs<'a>> where &'x u8: Marker {
+            return wrap_binder!(x);
+        }
+    }])
+    .skip_execute()
+    .ok();
+}
+
+#[test]
+#[ignore = "FIXME: reconcile nominal WF obligations on wrap with rustc"]
+fn wrap_with_a_shared_bound_lifetime_and_a_nominal_obligation() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        trait Marker {}
+        impl Marker for &'static u8 {}
+        struct Needs<'a> where &'a u8: Marker { x: &'a u8 }
+        fn pack<'x>(x: (core::mem::ManuallyDrop<Needs<'static>>, &'x u8))
+            -> unsafe<'a> (core::mem::ManuallyDrop<Needs<'a>>, &'a u8) {
+            return wrap_binder!(x);
+        }
+    }])
+    .skip_execute()
+    .ok();
+}
+
+#[test]
+fn moves_through_unwrap_are_per_field() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        struct N {}
+        fn f(b: unsafe<> (core::mem::ManuallyDrop<N>, core::mem::ManuallyDrop<N>)) {
+            let first: core::mem::ManuallyDrop<N> = unwrap_binder!(b).0;
+            let second: core::mem::ManuallyDrop<N> = unwrap_binder!(b).1;
+        }
+    }])
+    .skip_execute()
+    .ok();
+    reject(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        struct N {}
+        fn f(b: unsafe<> (core::mem::ManuallyDrop<N>, core::mem::ManuallyDrop<N>)) {
+            let first: core::mem::ManuallyDrop<N> = unwrap_binder!(b).0;
+            let again: core::mem::ManuallyDrop<N> = unwrap_binder!(b).0;
+        }
+    }]);
+}
+
+#[test]
+#[ignore = "FIXME: infer an unwrap lifetime between two upper and two lower bounds"]
+fn unwrap_can_choose_an_unnamed_lifetime() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn open<'u, 'v, 'p, 'q>(b: unsafe<'a> (&'a &'u u8, &'a &'v u8))
+            -> (&'p &'u u8, &'q &'v u8)
+        where 'u: 'p, 'u: 'q, 'v: 'p, 'v: 'q {
+            return unwrap_binder!(b);
+        }
+    }])
+    .skip_execute()
+    .ok();
+}
+
+#[test]
 fn binder_equality_preserves_lifetime_relationships() {
     let program = crates![crate Foo { #![feature(unsafe_binders)] }];
     for (goal, expected) in [
