@@ -1,7 +1,7 @@
 use crate::check::borrow_check::{env::TypeckEnv, flow_state::FlowState, nll::borrow_check};
 use crate::grammar::{
-    AliasName, AliasTy, AtomicPredicate, Const, Lt, Parameter, Parameters, Predicates, RigidName,
-    RigidTy, Ty, UniversalVar,
+    AliasName, AliasTy, AtomicPredicate, Const, Lt, Parameter, Parameters, PredicateTy, Predicates,
+    RigidName, RigidTy, Ty, UniversalVar,
 };
 use formality_core::{judgment_fn, Downcast, ProvenSet, Upcast};
 
@@ -87,6 +87,12 @@ judgment_fn! {
             (prove_alias_wf(decls, env, assumptions, name, parameters) => c)
             --- ("aliases")
             (prove_wf(decls, env, assumptions, AliasTy { name, parameters }) => c)
+        )
+
+        (
+            (crate::prove::unsafe_binders::binder_wf(decls, env, assumptions, binder) => c)
+            --- ("unsafe binder")
+            (prove_wf(decls, env, assumptions, PredicateTy::UnsafeBinder(binder)) => c)
         )
     }
 }

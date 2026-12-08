@@ -114,7 +114,7 @@ impl TypeckEnv {
     /// In the compiler, we insert existential variables for all
     /// lifetimes that appear in the MIR body, and I expect we will do the same here.
     #[track_caller]
-    fn prove_judgment<G, C, T>(
+    pub(super) fn prove_judgment<G, C, T>(
         &self,
         state: &FlowState,
         assumptions: impl ToPredicates,

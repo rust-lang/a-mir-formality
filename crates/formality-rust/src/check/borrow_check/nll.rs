@@ -369,6 +369,18 @@ judgment_fn! {
             ------------------------------------------------------------ ("block")
             (borrow_check_expr_has_ty(env, assumptions, state, expr, ty, places_live_on_exit) => state)
         )
+
+        (
+            (borrow_check_expr_has_ty(env, assumptions, state, expr, ty, places_live_on_exit) => state)
+            --- ("parenthesized expectation")
+            (borrow_check_expr_has_ty(env, assumptions, state, Expr::Parens(expr), ty, places_live_on_exit) => state)
+        )
+
+        (
+            (check_wrap_binder(env, assumptions, state, expr, ty, places_live_on_exit) => state)
+            --- ("wrap with expected type")
+            (borrow_check_expr_has_ty(env, assumptions, state, Expr::WrapBinder(expr), ty, places_live_on_exit) => state)
+        )
     }
 }
 
@@ -642,6 +654,13 @@ judgment_fn! {
             (let ty = RigidTy::new(adt_id, &turbofish.parameters))
             ------------------------------------------------------------ ("struct")
             (borrow_check_expr(env, assumptions, state, Expr::Struct { adt_id, turbofish, field_exprs }, places_live_on_exit) => (ty, state))
+        )
+
+        (
+            (borrow_check_expr(env, assumptions, state, expr, places_live_on_exit) => (ty, state))
+            (instantiate_unsafe_binder(env, assumptions, state, ty) => (inner, state))
+            --- ("unwrap temporary")
+            (borrow_check_expr(env, assumptions, state, Expr::UnwrapBinder(expr), places_live_on_exit) => (inner, state))
         )
     }
 }
@@ -1511,6 +1530,13 @@ judgment_fn! {
         )
 
         (
+            (scope(env.enter_universally(binder) => (env, parameter)) with()
+                (loan_not_required_by_parameter(env, assumptions, outlives, loan, parameter) => ()))
+            --- ("unsafe binder")
+            (loan_not_required_by_parameter(env, assumptions, outlives, loan, PredicateTy::UnsafeBinder(binder)) => ())
+        )
+
+        (
             // All the loans in the universal type were decided by the caller
             // and hence cannot possibly include THIS loan.
             //
@@ -1623,4 +1649,92 @@ fn place_disjoint_from_place(place_a: &TypedPlaceExpr, place_b: &TypedPlaceExpr)
     let prefixes_a = place_a.all_prefixes();
     let prefixes_b = place_b.all_prefixes();
     !prefixes_a.contains(&place_b) && !prefixes_b.contains(&place_a)
+}
+
+judgment_fn! {
+    fn check_wrap_binder(
+        env: TypeckEnv, assumptions: Predicates, state: FlowState, expr: Expr,
+        ty: Ty, live: LivePlaces,
+    ) => FlowState {
+        debug(expr, ty, env)
+
+        (
+            (prove_ty_is_wf(env, assumptions, state, ty) => state)
+            (borrow_check_expr(env, assumptions, state, expr, live) => (operand, state))
+            (env.prove_judgment(state, assumptions, (operand, binder),
+                crate::prove::unsafe_binders::wrapped_operand) => ((), state))
+            --- ("instantiate wrapped type")
+            (check_wrap_binder(env, assumptions, state, expr, PredicateTy::UnsafeBinder(binder), live) => state)
+        )
+
+        (
+            (prove_normalize_ty(env, assumptions, state, ty) => (normalized, state))
+            (check_wrap_binder(env, assumptions, state, expr, normalized, live) => state)
+            --- ("normalize destination")
+            (check_wrap_binder(env, assumptions, state, expr, Ty::AliasTy(_), live) => state)
+        )
+    }
+}
+
+judgment_fn! {
+    fn instantiate_unsafe_binder(
+        env: TypeckEnv, assumptions: Predicates, state: FlowState, ty: Ty,
+    ) => (Ty, FlowState) {
+        debug(ty, env)
+        (
+            (if feature_gate_enabled_in_program(&env.program, &FeatureGateName::UnsafeBinders))!
+            (inner in unwrap_instantiations(env, binder))
+            (prove_ty_is_wf(env, assumptions, state, inner) => state)
+            --- ("instantiate bound lifetimes")
+            (instantiate_unsafe_binder(env, assumptions, state, PredicateTy::UnsafeBinder(binder)) => (inner, state))
+        )
+
+        (
+            (prove_normalize_ty(env, assumptions, state, ty) => (normalized, state))
+            (instantiate_unsafe_binder(env, assumptions, state, normalized) => (inner, state))
+            --- ("normalize operand")
+            (instantiate_unsafe_binder(env, assumptions, state, Ty::AliasTy(_)) => (inner, state))
+        )
+    }
+}
+
+// Region inference variables in a formality function body are named by
+// enclosing `exists` blocks. Each used bound lifetime independently chooses
+// an in-scope region or 'static. The surrounding judgment checks that choice.
+fn unwrap_instantiations(
+    env: &TypeckEnv,
+    binder: &crate::grammar::Binder<std::sync::Arc<Ty>>,
+) -> Set<Ty> {
+    use crate::grammar::{ParameterKind, Substitution};
+    use formality_core::visit::CoreVisit;
+
+    let (vars, body) = binder.open();
+    let free = body.free_variables();
+    let mut types: Set<Ty> = [(*body).clone()].into_iter().collect();
+    let regions: Vec<Lt> = std::iter::once(Lt::Static)
+        .chain(
+            env.env
+                .variables()
+                .iter()
+                .filter(|v| v.kind() == ParameterKind::Lt)
+                .map(|v| Lt::Variable(*v)),
+        )
+        .collect();
+    for v in vars {
+        if v.kind != ParameterKind::Lt {
+            return Set::new();
+        }
+        if free.contains(&v.upcast()) {
+            types = types
+                .into_iter()
+                .flat_map(|ty| {
+                    regions.iter().map(move |lt| {
+                        let subst: Substitution = std::iter::once((v, lt)).collect();
+                        subst.apply(&ty)
+                    })
+                })
+                .collect();
+        }
+    }
+    types
 }

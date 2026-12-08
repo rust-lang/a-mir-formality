@@ -83,7 +83,21 @@ pub fn lower_exists_stmt(ctx: &mut Context, binder: &Binder<Block>) -> Fallible<
 }
 
 pub fn lower_expr(ctx: &mut Context, expr: &Expr) -> Fallible<syntax::Expr> {
+    let needs_unsafe = match expr {
+        Expr::WrapBinder(_) | Expr::UnwrapBinder(_) => true,
+        _ => false,
+    };
+    let lowered = lower_expr_inner(ctx, expr)?;
+    Ok(if needs_unsafe {
+        syntax::Expr::Unsafe(Box::new(lowered))
+    } else {
+        lowered
+    })
+}
+
+fn lower_expr_inner(ctx: &mut Context, expr: &Expr) -> Fallible<syntax::Expr> {
     match expr {
+        Expr::Parens(expr) => Ok(syntax::Expr::Paren(Box::new(lower_expr(ctx, expr)?))),
         Expr::Assign { place, expr } => Ok(syntax::Expr::Assign {
             place: lower_place_expr(ctx, place)?,
             value: Box::new(lower_expr(ctx, expr)?),
@@ -107,7 +121,6 @@ pub fn lower_expr(ctx: &mut Context, expr: &Expr) -> Fallible<syntax::Expr> {
             },
             suffix: tys::scalar_to_string(ty),
         }),
-        Expr::Parens(expr) => Ok(syntax::Expr::Paren(Box::new(lower_expr(ctx, expr)?))),
         Expr::True => Ok(syntax::Expr::Bool(true)),
         Expr::False => Ok(syntax::Expr::Bool(false)),
         Expr::Ref { kind, lt: _, place } => Ok(syntax::Expr::Ref {
@@ -166,21 +179,6 @@ pub fn lower_expr(ctx: &mut Context, expr: &Expr) -> Fallible<syntax::Expr> {
                 fields: syntax::StructExprFields::Tuple(tuple_fields),
             })
         }
-        Expr::Mul { lhs, rhs } => Ok(syntax::Expr::BinOp {
-            lhs: Box::new(lower_expr(ctx, lhs)?),
-            op: "*".to_string(),
-            rhs: Box::new(lower_expr(ctx, rhs)?),
-        }),
-        Expr::Div { lhs, rhs } => Ok(syntax::Expr::BinOp {
-            lhs: Box::new(lower_expr(ctx, lhs)?),
-            op: "/".to_string(),
-            rhs: Box::new(lower_expr(ctx, rhs)?),
-        }),
-        Expr::Rem { lhs, rhs } => Ok(syntax::Expr::BinOp {
-            lhs: Box::new(lower_expr(ctx, lhs)?),
-            op: "%".to_string(),
-            rhs: Box::new(lower_expr(ctx, rhs)?),
-        }),
         Expr::BitOr { lhs, rhs } => Ok(syntax::Expr::BinOp {
             lhs: Box::new(lower_expr(ctx, lhs)?),
             op: "|".to_string(),
@@ -198,6 +196,25 @@ pub fn lower_expr(ctx: &mut Context, expr: &Expr) -> Fallible<syntax::Expr> {
         }),
         Expr::BinOp { lhs, op, rhs } => lower_binary_expr(ctx, lhs, op.as_str(), rhs),
         Expr::Compare { lhs, op, rhs } => lower_binary_expr(ctx, lhs, op.as_str(), rhs),
+        Expr::Mul { lhs, rhs } => Ok(syntax::Expr::BinOp {
+            lhs: Box::new(lower_expr(ctx, lhs)?),
+            op: "*".to_string(),
+            rhs: Box::new(lower_expr(ctx, rhs)?),
+        }),
+        Expr::Div { lhs, rhs } => Ok(syntax::Expr::BinOp {
+            lhs: Box::new(lower_expr(ctx, lhs)?),
+            op: "/".to_string(),
+            rhs: Box::new(lower_expr(ctx, rhs)?),
+        }),
+        Expr::Rem { lhs, rhs } => Ok(syntax::Expr::BinOp {
+            lhs: Box::new(lower_expr(ctx, lhs)?),
+            op: "%".to_string(),
+            rhs: Box::new(lower_expr(ctx, rhs)?),
+        }),
+        Expr::WrapBinder(expr) => Ok(syntax::Expr::WrapBinder(Box::new(lower_expr(ctx, expr)?))),
+        Expr::UnwrapBinder(expr) => {
+            Ok(syntax::Expr::UnwrapBinder(Box::new(lower_expr(ctx, expr)?)))
+        }
     }
 }
 

@@ -295,6 +295,12 @@ pub enum Expr {
     #[grammar($lhs % $rhs)]
     #[precedence(6)]
     Rem { lhs: Arc<Expr>, rhs: Arc<Expr> },
+
+    #[grammar(wrap_binder ! ( $v0 ))]
+    WrapBinder(Arc<Expr>),
+
+    #[grammar(unwrap_binder ! ( $v0 ))]
+    UnwrapBinder(Arc<Expr>),
 }
 
 // ANCHOR: PlaceExpr

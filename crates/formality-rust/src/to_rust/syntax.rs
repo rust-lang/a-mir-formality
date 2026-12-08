@@ -1021,6 +1021,9 @@ pub enum Expr {
         op: String,
         rhs: Box<Expr>,
     },
+    Unsafe(Box<Expr>),
+    WrapBinder(Box<Expr>),
+    UnwrapBinder(Box<Expr>),
 }
 
 impl Display for Expr {
@@ -1084,6 +1087,9 @@ impl Display for Expr {
             Expr::BinOp { lhs, op, rhs } => {
                 write!(f, "{lhs} {op} {rhs}")
             }
+            Expr::Unsafe(expr) => write!(f, "unsafe {{ {expr} }}"),
+            Expr::WrapBinder(expr) => write!(f, "::core::unsafe_binder::wrap_binder!({expr})"),
+            Expr::UnwrapBinder(expr) => write!(f, "::core::unsafe_binder::unwrap_binder!({expr})"),
         }
     }
 }
