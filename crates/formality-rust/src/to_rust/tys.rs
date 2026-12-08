@@ -124,6 +124,14 @@ pub fn lower_rigid_ty(ctx: &mut Context, rigid_ty: &RigidTy) -> Fallible<syntax:
             todo!("lowering fn def type `{:?}` is not implemented yet", fn_id)
         }
         RigidName::Never => Ok(syntax::Type::Never),
+        RigidName::ManuallyDrop => Ok(syntax::Type::Path {
+            name: "::core::mem::ManuallyDrop".to_owned(),
+            args: rigid_ty
+                .parameters
+                .iter()
+                .map(|p| lower_generic_arg(ctx, p))
+                .collect::<Fallible<_>>()?,
+        }),
     }
 }
 

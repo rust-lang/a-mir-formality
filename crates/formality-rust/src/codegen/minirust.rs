@@ -184,13 +184,20 @@ pub(super) fn unit_value() -> lang::ValueExpr {
 pub(super) fn minirust_ty(cfn: &CodegenFn, ty: &Ty) -> Fallible<lang::Type> {
     match ty {
         Ty::RigidTy(r) => match &r.name {
-            RigidName::ScalarId(s) => scalar_minirust_ty(s),
             RigidName::AdtId(id) => struct_minirust_ty(cfn, id, &r.parameters),
-            RigidName::Never => Ok(unit_ty()),
+            RigidName::ScalarId(s) => scalar_minirust_ty(s),
             RigidName::Ref(k) => ref_minirust_ty(cfn, k, &r.parameters),
+            RigidName::Raw(_) => unimplemented!(),
             RigidName::Tuple(n) => tuple_minirust_ty(cfn, *n, &r.parameters),
+            RigidName::FnPtr(_) => unimplemented!(),
             RigidName::FnDef(_) => Ok(unit_ty()),
-            RigidName::Raw(_) | RigidName::FnPtr(_) => unimplemented!(),
+            RigidName::Never => Ok(unit_ty()),
+            RigidName::ManuallyDrop => {
+                let [Parameter::Ty(inner)] = r.parameters.as_slice() else {
+                    anyhow::bail!("expected ManuallyDrop<T>")
+                };
+                minirust_ty(cfn, inner)
+            }
         },
         Ty::AliasTy(alias_ty) => normalize_alias_ty(cfn, alias_ty),
         Ty::PredicateTy(_) => unimplemented!(),

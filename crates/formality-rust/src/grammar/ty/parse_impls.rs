@@ -97,6 +97,21 @@ impl CoreParse<Rust> for RigidTy {
                     })
                 })
             });
+
+            parser.parse_variant("ManuallyDrop", Precedence::default(), |p| {
+                p.expect_keyword_in(&["core", "std"])?;
+                p.expect_char(':')?;
+                p.expect_char(':')?;
+                p.expect_keyword("mem")?;
+                p.expect_char(':')?;
+                p.expect_char(':')?;
+                p.expect_keyword("ManuallyDrop")?;
+                p.expect_char('<')?;
+                p.each_nonterminal(|ty: Ty, p| {
+                    p.expect_char('>')?;
+                    p.ok(RigidTy::new(RigidName::ManuallyDrop, vec![ty]))
+                })
+            });
         })
     }
 }

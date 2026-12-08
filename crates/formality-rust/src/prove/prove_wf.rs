@@ -68,6 +68,13 @@ judgment_fn! {
         )
 
         (
+            (let (ty,) = parameters.downcast_err::<(Ty,)>()?)
+            (prove_wf_recursive(decls, env, assumptions, ty) => c)
+            --- ("ManuallyDrop")
+            (prove_wf(decls, env, assumptions, RigidTy { name: RigidName::ManuallyDrop, parameters }) => c)
+        )
+
+        (
             --- ("static lifetime")
             (prove_wf(_decls, env, _assumptions, Lt::Static) => Constraints::none(env))
         )

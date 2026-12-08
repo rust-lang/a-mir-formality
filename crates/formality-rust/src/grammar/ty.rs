@@ -175,6 +175,9 @@ pub enum RigidName {
 
     #[grammar(!)]
     Never,
+
+    #[grammar(core::mem::ManuallyDrop)]
+    ManuallyDrop,
 }
 
 #[term]

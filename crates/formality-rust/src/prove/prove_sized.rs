@@ -60,6 +60,13 @@ judgment_fn! {
         )
 
         (
+            (prove(decls, env, assumptions, Predicates::all_sized(parameters)) => c)
+            --- ("ManuallyDrop")
+            (prove_sized(decls, env, assumptions, RigidTy { name: RigidName::ManuallyDrop, parameters }) => c)
+        )
+
+
+        (
             (prove_normalize(decls, env, assumptions, ty) => Constrained(normalized, c))
             (prove_after(decls, c, assumptions, AtomicPredicate::sized(normalized)) => c)
             --- ("alias")

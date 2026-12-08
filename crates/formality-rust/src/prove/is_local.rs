@@ -362,14 +362,13 @@ fn is_fundamental(_decls: &Program, name: &RigidName) -> bool {
     match name {
         RigidName::AdtId(_) => false, // FIXME(#222)
 
+        RigidName::ScalarId(_) => false,
         RigidName::Ref(_) => true,
-
-        RigidName::Never => false,
-
-        RigidName::ScalarId(_)
+        RigidName::Raw(_)
         | RigidName::Tuple(_)
         | RigidName::FnPtr(_)
         | RigidName::FnDef(_)
-        | RigidName::Raw(_) => false,
+        | RigidName::Never
+        | RigidName::ManuallyDrop => false,
     }
 }
