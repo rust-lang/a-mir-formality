@@ -5863,6 +5863,22 @@ fn read_copy_reference_twice() {
     .borrowck_ok();
 }
 
+#[test]
+fn assignment_writes_after_the_last_use_of_a_loan() {
+    FormalityTest::new(crates![crate Foo {
+        fn assign() {
+            let x: u32 = 1_u32;
+            exists<'r> {
+                let r: &'r mut u32 = &'r mut x;
+                x = *r;
+            }
+        }
+    }])
+    .skip_execute()
+    .rustc_ok()
+    .borrowck_ok();
+}
+
 /// `*r` is evaluated before `x` is read, so the loan is no longer live by then.
 /// `x = x + *r` reads `x` first and is an error (E0503).
 #[test]

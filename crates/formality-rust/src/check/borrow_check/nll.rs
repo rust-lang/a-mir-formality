@@ -282,10 +282,8 @@ judgment_fn! {
         )
 
         (
-            // Return: check the return expression and verify it's assignable to the output type
-            (borrow_check_expr(env, assumptions, state, expr, LivePlaces::default()) => (expr_ty, state))
             (if let Some(output_ty) = &env.output_ty)
-            (prove_assignable(env, assumptions, state, expr_ty, output_ty) => state)
+            (borrow_check_expr_has_ty(env, assumptions, state, expr, output_ty, LivePlaces::default()) => state)
             (let locals_to_drop = state.locals_dropped_on_return())
             (drop_places(env, assumptions, state, locals_to_drop, LivePlaces::default()) => state)
             (let state = state.diverges())
@@ -442,25 +440,12 @@ judgment_fn! {
         )
 
         (
-            // Borrow-check and type-check the RHS value expression
-            (borrow_check_expr(
-                env,
-                assumptions,
-                state,
-                expr,
-                Assignment(place).live_before(env, &state, places_live_on_exit),
-            ) => (value_ty, state))
-
-            // Borrow-check and type-check the LHS place expression
-            (borrow_check_place_expr(
-                env,
-                assumptions,
-                state,
-                place,
-            ) => (place, state))
-
-            // Prove subtyping: value_ty <: place_ty
-            (prove_assignable(env, assumptions, state, value_ty, &place.ty) => state)
+            // The destination supplies the expected type. Evaluate the value
+            // before performing the write, including for self-assignment.
+            (borrow_check_place_expr(env, assumptions, state, place) => (dest, state))
+            (borrow_check_expr_has_ty(env, assumptions, state, expr, &dest.ty,
+                Assignment(place).live_before(env, &state, places_live_on_exit)) => state)
+            (let place = dest)
 
             (access_permitted(
                 env,
