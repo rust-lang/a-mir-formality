@@ -1115,6 +1115,7 @@ pub enum PlaceExpr {
         prefix: Box<PlaceExpr>,
         field: String,
     },
+    UnwrapBinder(Box<PlaceExpr>),
 }
 
 impl Display for PlaceExpr {
@@ -1124,6 +1125,9 @@ impl Display for PlaceExpr {
             PlaceExpr::Deref(prefix) => write!(f, "*{prefix}"),
             PlaceExpr::Paren(place) => write!(f, "({place})"),
             PlaceExpr::Field { prefix, field } => write!(f, "{prefix}.{field}"),
+            PlaceExpr::UnwrapBinder(place) => {
+                write!(f, "::core::unsafe_binder::unwrap_binder!({place})")
+            }
         }
     }
 }

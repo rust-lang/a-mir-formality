@@ -784,6 +784,14 @@ judgment_fn! {
                 state,
             ))
         )
+
+        (
+            (borrow_check_place_expr(env, assumptions, state, prefix) => (place, state))
+            (instantiate_unsafe_binder(env, assumptions, state, &place.ty) => (inner, state))
+            --- ("unwrap place")
+            (borrow_check_place_expr(env, assumptions, state, PlaceExpr::UnwrapBinder { prefix }) =>
+                (TypedPlaceExpr::new(inner, TypedPlaceExpressionData::unwrap_binder(place)), state))
+        )
     }
 }
 
@@ -804,7 +812,7 @@ fn check_place_writable(state: &FlowState, place: &PlaceExpr) -> bool {
         .current
         .uninit
         .iter()
-        .any(|u| u.is_prefix_of(place) && u != place)
+        .any(|u| u.is_prefix_of(place) && !place.is_prefix_of(u))
 }
 
 /// The `"deref-ref"` place rule types a deref's result as the unnormalized
@@ -1152,6 +1160,12 @@ judgment_fn! {
             (prove_place_is_movable(env, assumptions, state, prefix) => state)
             --- ("tuple field")
             (prove_place_is_movable(env, assumptions, state, TypedPlaceExpressionData::TupleField(prefix, _)) => state)
+        )
+
+        (
+            (prove_place_is_movable(env, assumptions, state, prefix) => state)
+            --- ("unwrap place")
+            (prove_place_is_movable(env, assumptions, state, TypedPlaceExpressionData::UnwrapBinder(prefix)) => state)
         )
 
         (
@@ -1646,9 +1660,7 @@ judgment_fn! {
 }
 
 fn place_disjoint_from_place(place_a: &TypedPlaceExpr, place_b: &TypedPlaceExpr) -> bool {
-    let prefixes_a = place_a.all_prefixes();
-    let prefixes_b = place_b.all_prefixes();
-    !prefixes_a.contains(&place_b) && !prefixes_b.contains(&place_a)
+    !place_a.is_prefix_of(place_b) && !place_b.is_prefix_of(place_a)
 }
 
 judgment_fn! {

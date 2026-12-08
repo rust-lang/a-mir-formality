@@ -84,6 +84,13 @@ pub fn lower_exists_stmt(ctx: &mut Context, binder: &Binder<Block>) -> Fallible<
 
 pub fn lower_expr(ctx: &mut Context, expr: &Expr) -> Fallible<syntax::Expr> {
     let needs_unsafe = match expr {
+        Expr::Assign { place, .. }
+        | Expr::AssignOp { place, .. }
+        | Expr::Ref { place, .. }
+        | Expr::Place(place) => place
+            .all_prefixes()
+            .iter()
+            .any(|p| matches!(p, PlaceExpr::UnwrapBinder { .. })),
         Expr::WrapBinder(_) | Expr::UnwrapBinder(_) => true,
         _ => false,
     };
@@ -247,6 +254,9 @@ pub fn lower_place_expr(ctx: &mut Context, place_expr: &PlaceExpr) -> Fallible<s
                 FieldName::Index(idx) => idx.to_string(),
             },
         }),
+        PlaceExpr::UnwrapBinder { prefix } => Ok(syntax::PlaceExpr::UnwrapBinder(Box::new(
+            lower_place_expr(ctx, prefix)?,
+        ))),
     }
 }
 

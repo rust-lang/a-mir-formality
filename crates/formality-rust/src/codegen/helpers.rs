@@ -256,6 +256,7 @@ pub(super) fn typed_place_to_minirust(
                 field: Int::from(*field_index),
             })
         }
+        TypedPlaceExpressionData::UnwrapBinder(prefix) => typed_place_to_minirust(cfn, s, prefix),
     }
 }
 

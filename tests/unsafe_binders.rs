@@ -80,6 +80,12 @@ fn free_lifetime_survives_wrap_and_unwrap() {
             return unwrap_binder!(b);
         }
     }]);
+    reject(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn invalid<'x>(b: unsafe<'a> (&'a u8, &'x u8)) -> &'static u8 {
+            return unwrap_binder!(b).1;
+        }
+    }]);
 }
 
 #[test]
@@ -105,6 +111,63 @@ fn dependency_cannot_enable_the_binder_gate() {
         crate A { #![feature(unsafe_binders)] },
         crate B { fn f(b: unsafe<> u8) {} }
     ]);
+}
+
+#[test]
+fn unwrap_projections_share_the_original_storage() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn disjoint(b: unsafe<> (u32, u32)) {
+            exists<'x, 'y> {
+                let x: &'x mut u32 = &'x mut unwrap_binder!(b).0;
+                let y: &'y u32 = &'y unwrap_binder!(b).1;
+                *x = *y;
+            }
+        }
+    }])
+    .skip_execute()
+    .ok();
+    reject(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn overlapping(b: unsafe<> (u32, u32)) {
+            exists<'x> {
+                let x: &'x mut u32 = &'x mut unwrap_binder!(b).0;
+                unwrap_binder!(b).0 = 0_u32;
+                println!(*x);
+            }
+        }
+    }]);
+    reject(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn mismatch(b: unsafe<> bool) { unwrap_binder!(b) = 0_u32; }
+    }]);
+}
+
+#[test]
+fn wrap_read_and_write_through_unwrap() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn main() {
+            let b: unsafe<> u32 = wrap_binder!(1_u32);
+            unwrap_binder!(b) = 42_u32;
+            println!(unwrap_binder!(b));
+            println!(unwrap_binder!(b));
+        }
+    }])
+    .skip_execute()
+    .ok();
+}
+
+#[test]
+#[ignore = "FIXME: support field projection on an unwrapped temporary"]
+fn project_field_of_unwrapped_call() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(unsafe_binders)]
+        fn id(b: unsafe<> (u8, u8)) -> unsafe<> (u8, u8) { return b; }
+        fn f(b: unsafe<> (u8, u8)) -> u8 { return unwrap_binder!(id(b)).0; }
+    }])
+    .skip_execute()
+    .ok();
 }
 
 #[track_caller]

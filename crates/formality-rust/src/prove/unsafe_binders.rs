@@ -7,8 +7,8 @@ use crate::grammar::{
     RigidTy, TraitId, Ty,
 };
 use crate::prove::{
-    enter_existentially_with_constraints, enter_universally_with_constraints, prove,
-    prove_after::prove_after, with_variables, Constraints, Env, Program,
+    combinators::for_all, enter_existentially_with_constraints, enter_universally_with_constraints,
+    prove, prove_after::prove_after, with_variables, Constraints, Env, Program,
 };
 use formality_core::{judgment_fn, Upcast};
 
@@ -50,6 +50,17 @@ judgment_fn! {
         (
             --- ("reference")
             (guaranteed_no_drop(_decls, env, _assumptions, RigidTy { name: RigidName::Ref(_), .. }) => Constraints::none(env))
+        )
+
+        (
+            --- ("raw pointer")
+            (guaranteed_no_drop(_decls, env, _assumptions, RigidTy { name: RigidName::Raw(_), .. }) => Constraints::none(env))
+        )
+
+        (
+            (for_all(decls, env, assumptions, parameters, &guaranteed_no_drop) => c)
+            --- ("tuple")
+            (guaranteed_no_drop(decls, env, assumptions, RigidTy { name: RigidName::Tuple(_), parameters }) => c)
         )
     }
 }
