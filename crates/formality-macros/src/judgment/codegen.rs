@@ -172,8 +172,8 @@ fn emit_function_body(judgment: &Judgment) -> TokenStream {
 }
 
 fn emit_assertions(judgment: &Judgment) -> TokenStream {
-    let input_name: Vec<_> = judgment.input_names();
-    let assert_expr: Vec<_> = judgment.assertions();
+    let input_name = judgment.input_names();
+    let assert_expr = judgment.assertions();
 
     let assertions = assert_expr
         .iter()

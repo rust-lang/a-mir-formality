@@ -2,6 +2,7 @@ use proc_macro2::Span;
 use syn::punctuated::Punctuated;
 use syn::{Attribute, Expr, Ident, LitStr, Pat, Token, Type, TypeInfer, Visibility};
 
+use std::borrow::Cow;
 use std::collections::VecDeque;
 
 pub type Ast = Judgment;
@@ -228,49 +229,48 @@ impl Judgment {
         &self.signature.return_
     }
 
-    pub fn debug_input_names(&self) -> &Vec<Ident> {
+    pub fn debug_input_names(&self) -> &[Ident] {
         &self.body.debug.idents
     }
 
-    pub fn assertions(&self) -> Vec<&Expr> {
-        self.body
-            .asserts
-            .iter()
-            .map(|Assert { assertion }| assertion)
-            .collect()
+    pub fn assertions(&self) -> &[Assert] {
+        &self.body.asserts
     }
 
-    pub fn rules(&self) -> Vec<&Rule> {
-        self.body.rules.iter().collect()
+    pub fn rules(&self) -> &[Rule] {
+        &self.body.rules
     }
 }
 
 impl Binding {
-    pub fn identifier(&self) -> Option<Ident> {
-        Some(
-            match self {
-                Binding::Pattern {
-                    pattern: Pat::Ident(i),
-                } => &i.ident,
-                Binding::Identifier { identifier, ty: _ } => identifier,
-                Binding::Pattern { pattern: _ } => {
-                    return None;
-                }
+    pub fn identifier(&self) -> Option<&Ident> {
+        Some(match self {
+            Binding::Pattern {
+                pattern: Pat::Ident(i),
+            } => &i.ident,
+            Binding::Identifier { identifier, ty: _ } => identifier,
+            Binding::Pattern { pattern: _ } => {
+                return None;
             }
-            .clone(),
-        )
+        })
     }
 
-    pub fn ty(&self) -> Type {
+    pub fn ty(&self) -> Option<&Type> {
         match self {
             Binding::Identifier {
                 identifier: _,
                 ty: Some(ty),
-            } => ty.clone(),
-            _ => Type::Infer(TypeInfer {
-                underscore_token: <Token![_]>::default(),
-            }),
+            } => Some(ty),
+            _ => None,
         }
+    }
+
+    pub fn ty_or_infer(&self) -> Cow<'_, Type> {
+        self.ty().map(Cow::Borrowed).unwrap_or_else(|| {
+            Cow::Owned(Type::Infer(TypeInfer {
+                underscore_token: <Token![_]>::default(),
+            }))
+        })
     }
 }
 
@@ -287,7 +287,7 @@ impl Premise {
 }
 
 impl Scope {
-    pub fn scope_proofs(&self) -> Option<Ident> {
+    pub fn scope_proofs(&self) -> Option<&Ident> {
         match self.body.back() {
             Some(Premise {
                 kind:
@@ -298,12 +298,12 @@ impl Scope {
                     }),
                 span: _,
                 commit_point: _,
-            }) => Some(scope_proofs.clone()),
+            }) => Some(scope_proofs),
             _ => None,
         }
     }
 
-    pub fn inner_proof_trees(&self) -> Option<Ident> {
+    pub fn inner_proof_trees(&self) -> Option<&Ident> {
         match self.body.back() {
             Some(Premise {
                 kind:
@@ -314,7 +314,7 @@ impl Scope {
                     }),
                 span: _,
                 commit_point: _,
-            }) => Some(inner_proof_trees.clone()),
+            }) => Some(inner_proof_trees),
             _ => None,
         }
     }
@@ -335,5 +335,11 @@ impl quote::ToTokens for Binding {
                 tokens.extend(quote::quote! { #identifier: #ty });
             }
         }
+    }
+}
+
+impl quote::ToTokens for Assert {
+    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
+        self.assertion.to_tokens(tokens);
     }
 }

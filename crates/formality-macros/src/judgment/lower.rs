@@ -58,23 +58,23 @@ fn lower_premise(mut acc: Vec<Premise>, premise: Premise) -> Vec<Premise> {
 
 fn lower_comprehension(comprehension: Comprehesion, span: Span) -> Vec<Premise> {
     let counter = COUNTER.fetch_add(1, Ordering::SeqCst);
+    let def_collected = comprehension_def_collect(counter, span);
+
     let identifier = comprehension
         .binding
         .identifier()
         .expect("should alway be a valid identifier");
-    let ty = comprehension.binding.ty();
+    let ty = comprehension.binding.ty_or_infer();
+
+    let conclusion = comprehension_conclusion(&identifier, &ty, counter, span);
+
     let value = &comprehension.body.result;
-
-    let def_collected = comprehension_def_collect(counter, span);
-
     let collect = comprehension_collect(value, counter, span);
     let for_all = lower_for_all(
         comprehension_into_for_all(comprehension, counter, collect),
         span,
         None,
     );
-
-    let conclusion = comprehension_conclusion(&identifier, &ty, counter, span);
 
     COUNTER.fetch_sub(1, Ordering::SeqCst);
 

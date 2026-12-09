@@ -64,7 +64,7 @@ fn codegen_let() {
     let s = render_block(codegen::emit_let(&let_, STATE.clone()));
     expect![[r#"
         fn __dummy() {
-            match ::formality_core::judgment::try_catch::<_>(|| Ok(bound_data)) {
+            match ::formality_core::judgment::try_catch(|| Ok(bound_data)) {
                 Ok(p) => {
                     let proof_tree = ::formality_core::judgment::ProofTree::leaf(
                         format!(
