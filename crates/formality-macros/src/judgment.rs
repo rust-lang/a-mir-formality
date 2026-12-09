@@ -4,13 +4,13 @@ use syn::Ident;
 mod analyze;
 mod ast;
 mod codegen;
-mod lowering;
+mod lower;
 mod parse;
 mod test_codegen;
 mod test_parse;
 
 // TODO: Add support for renaming formality-core, by extending the judgment_fn! syntax with the new name of the core package.
-// E.g. judgment{my_formality_core, fn ...}
+// E.g. judgment_fn!{my_formality_core, fn ...}
 pub fn judgment(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
     let ast = match parse::parse(input.into()) {
         Ok(ast) => ast,
@@ -22,7 +22,7 @@ pub fn judgment(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
         Err(err) => return err.into_compile_error().into(),
     };
 
-    let lowered = match lowering::lower(model) {
+    let lowered = match lower::lower(model) {
         Ok(lowered) => lowered,
         Err(err) => return err.into_compile_error().into(),
     };

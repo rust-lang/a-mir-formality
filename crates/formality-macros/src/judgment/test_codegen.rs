@@ -6,7 +6,7 @@ use std::collections::VecDeque;
 use crate::judgment::codegen::State;
 use crate::judgment::{ast, codegen};
 
-use crate::judgment::lowering::lower;
+use crate::judgment::lower::lower;
 use crate::judgment::parse::parse;
 
 use expect_test::expect;
