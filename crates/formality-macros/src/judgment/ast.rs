@@ -7,23 +7,6 @@ use std::collections::VecDeque;
 pub type Ast = Judgment;
 pub type Premises = VecDeque<Premise>;
 
-#[derive(Debug, Eq, PartialEq)]
-pub enum JudgmentError {
-    CodegenError,
-}
-
-impl std::fmt::Display for JudgmentError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let out = match self {
-            JudgmentError::CodegenError => "Error during code generation",
-        };
-
-        write!(f, "{out}")
-    }
-}
-
-impl std::error::Error for JudgmentError {}
-
 /// Judgment ::= Signature Body
 #[derive(Debug, Clone)]
 pub struct Judgment {
@@ -263,17 +246,19 @@ impl Judgment {
 }
 
 impl Binding {
-    pub fn identifier(&self) -> Result<Ident, JudgmentError> {
-        Ok(match self {
-            Binding::Pattern {
-                pattern: Pat::Ident(i),
-            } => &i.ident,
-            Binding::Identifier { identifier, ty: _ } => identifier,
-            _ => {
-                return Err(JudgmentError::CodegenError);
+    pub fn identifier(&self) -> Option<Ident> {
+        Some(
+            match self {
+                Binding::Pattern {
+                    pattern: Pat::Ident(i),
+                } => &i.ident,
+                Binding::Identifier { identifier, ty: _ } => identifier,
+                Binding::Pattern { pattern: _ } => {
+                    return None;
+                }
             }
-        }
-        .clone())
+            .clone(),
+        )
     }
 
     pub fn ty(&self) -> Type {
@@ -283,7 +268,7 @@ impl Binding {
                 ty: Some(ty),
             } => ty.clone(),
             _ => Type::Infer(TypeInfer {
-                underscore_token: Default::default(),
+                underscore_token: <Token![_]>::default(),
             }),
         }
     }
@@ -291,7 +276,7 @@ impl Binding {
 
 impl Rule {
     pub fn has_commit_point(&self) -> bool {
-        self.premises.iter().any(|p| p.has_commit_point())
+        self.premises.iter().any(Premise::has_commit_point)
     }
 }
 
@@ -347,7 +332,7 @@ impl quote::ToTokens for Binding {
         match self {
             Binding::Pattern { pattern } => tokens.extend(quote::quote! { #pattern }),
             Binding::Identifier { identifier, ty } => {
-                tokens.extend(quote::quote! { #identifier: #ty })
+                tokens.extend(quote::quote! { #identifier: #ty });
             }
         }
     }

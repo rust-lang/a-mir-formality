@@ -807,7 +807,11 @@ fn codegen_commit_point() {
     .unwrap();
 
     let s = render_function(codegen::emit(ast));
-    expect![[r#"
+    expect![[r##"
+        #[allow(clippy::blocks_in_conditions)]
+        #[allow(clippy::needless_borrows_for_generic_args)]
+        #[allow(clippy::needless_question_mark)]
+        #[allow(clippy::suspicious_else_formatting)]
         fn check_place_move(
             place: impl ::formality_core::Upcast<Place>,
         ) -> ::formality_core::ProvenSet<()> {
@@ -1102,5 +1106,5 @@ fn codegen_commit_point() {
                 )
             }
         }
-    "#]].assert_eq(&s);
+    "##]].assert_eq(&s);
 }

@@ -7,7 +7,7 @@ struct Num(u32);
 cast_impl!(Num);
 
 fn is_even(n: &Num) -> Fallible<()> {
-    if n.0 % 2 == 0 {
+    if n.0.is_multiple_of(2) {
         Ok(())
     } else {
         Err(anyhow::anyhow!("{} is not even", n.0))

@@ -1,6 +1,6 @@
 use proc_macro2::TokenStream;
 use syn::parse::discouraged::Speculative;
-use syn::parse::{Parse, ParseBuffer, ParseStream, Result};
+use syn::parse::{Parse, ParseStream, Result};
 use syn::spanned::Spanned;
 use syn::token::Paren;
 use syn::{
@@ -81,9 +81,9 @@ impl Parse for Argument {
 impl Parse for JudgmentBody {
     fn parse(input: ParseStream) -> Result<Self> {
         let debug = input.parse()?;
-        let asserts = parse_asserts(&input)?;
-        let trivials = parse_trivials(&input)?;
-        let rules = parse_rules(&input)?;
+        let asserts = parse_asserts(input)?;
+        let trivials = parse_trivials(input)?;
+        let rules = parse_rules(input)?;
 
         Ok(JudgmentBody {
             debug,
@@ -111,7 +111,7 @@ impl Parse for Debug {
     }
 }
 
-fn parse_asserts(input: &ParseBuffer) -> Result<Vec<Assert>> {
+fn parse_asserts(input: ParseStream) -> Result<Vec<Assert>> {
     let mut assertions = Vec::new();
 
     while input.peek(keyword::assert) {
@@ -135,7 +135,7 @@ impl Parse for Assert {
     }
 }
 
-fn parse_trivials(input: &ParseBuffer) -> Result<Vec<Trivial>> {
+fn parse_trivials(input: ParseStream) -> Result<Vec<Trivial>> {
     let mut trivials = Vec::new();
 
     while input.peek(keyword::trivial) {
@@ -169,7 +169,7 @@ impl Parse for Trivial {
     }
 }
 
-fn parse_rules(input: &ParseBuffer) -> Result<Vec<Rule>> {
+fn parse_rules(input: ParseStream) -> Result<Vec<Rule>> {
     let mut rules = Vec::new();
 
     while input.peek(Paren) {
@@ -185,7 +185,7 @@ impl Parse for Rule {
         parenthesized!(inner in input);
 
         let premises = parse_premises(&inner)?;
-        let _ = parse_seperator(&inner)?;
+        parse_seperator(&inner)?;
         let label = inner.parse()?;
         let conclusion = inner.parse()?;
 
@@ -197,7 +197,7 @@ impl Parse for Rule {
     }
 }
 
-fn parse_seperator(input: &ParseBuffer) -> Result<()> {
+fn parse_seperator(input: ParseStream) -> Result<()> {
     input.parse::<Token![-]>()?;
     input.parse::<Token![-]>()?;
     input.parse::<Token![-]>()?;
@@ -219,7 +219,7 @@ impl Parse for Label {
     }
 }
 
-fn parse_premises(input: &ParseBuffer) -> Result<VecDeque<Premise>> {
+fn parse_premises(input: ParseStream) -> Result<VecDeque<Premise>> {
     let mut premises = VecDeque::new();
     while input.peek(Paren) {
         premises.push_back(input.parse()?);
@@ -343,13 +343,13 @@ impl Parse for ForAll {
             };
         }
 
-        let body = parse_premises(&input)?;
+        let body = parse_premises(input)?;
 
         Ok(ForAll {
             identifier,
             collection,
-            body,
             state,
+            body,
         })
     }
 }
@@ -476,7 +476,7 @@ impl Parse for ComprehensionBody {
             match input.parse::<Expr>() {
                 Ok(Expr::Binary(expr)) if input.is_empty() => Expr::Paren(ExprParen {
                     attrs: vec![],
-                    paren_token: Default::default(),
+                    paren_token: Paren::default(),
                     expr: Box::new(Expr::Binary(expr)),
                 }),
                 Ok(expr) if input.is_empty() => expr,
@@ -527,7 +527,7 @@ impl Parse for Scope {
                 .collect()
         };
 
-        let body = parse_premises(&input)?;
+        let body = parse_premises(input)?;
 
         Ok(Scope {
             expression,

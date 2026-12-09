@@ -31,6 +31,10 @@ pub fn emit(judgment: Ast) -> Rust {
     let function_body = emit_function_body(&judgment);
 
     quote! {
+        #[allow(clippy::blocks_in_conditions)]
+        #[allow(clippy::needless_borrows_for_generic_args)]
+        #[allow(clippy::needless_question_mark)]
+        #[allow(clippy::suspicious_else_formatting)]
         #attributes
         #signature_tokens {
             #judgment_struct
@@ -413,7 +417,7 @@ pub(crate) fn emit_if(
 ) -> TokenStream {
     let origcond = &if_.expression;
     let record_failure = emit_record_failure(name, span);
-    let (argn, arge, cond) = if_helper(&if_.expression);
+    let (identifiers, expressions, cond) = if_helper(&if_.expression);
 
     let if_then = internal_ident("if_then");
     let cause = internal_ident("cause");
@@ -423,15 +427,15 @@ pub(crate) fn emit_if(
     // TODO: Get the arguments for better error reporting
     quote_spanned! {span=>
         #(
-            let #argn = #arge;
+            let #identifiers = #expressions;
         )*
         let #if_then = ::formality_core::judgment::IfThen::new(
             stringify!(#origcond),
             vec![
                 #(
                     (
-                        stringify!(#arge),
-                        ::formality_core::judgment::DebugString::new(#argn),
+                        stringify!(#expressions),
+                        ::formality_core::judgment::DebugString::new(#identifiers),
                     ),
                 )*
             ],

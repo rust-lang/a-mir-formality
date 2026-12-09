@@ -43,16 +43,16 @@ pub fn lower(mut judgment: Ast) -> syn::Result<Ast> {
 fn lower_premise(mut acc: Vec<Premise>, premise: Premise) -> Vec<Premise> {
     match premise.kind {
         PremiseKind::Comprehension(comprehesion) => {
-            acc.append(&mut lower_comprehension(comprehesion, premise.span))
+            acc.append(&mut lower_comprehension(comprehesion, premise.span));
         }
         PremiseKind::ForAll(for_all) => {
-            acc.push(lower_for_all(for_all, premise.span, premise.commit_point))
+            acc.push(lower_for_all(for_all, premise.span, premise.commit_point));
         }
         PremiseKind::Scope(scope) => {
-            acc.push(lower_scope(scope, premise.span, premise.commit_point))
+            acc.push(lower_scope(scope, premise.span, premise.commit_point));
         }
         _ => acc.push(premise),
-    };
+    }
     acc
 }
 
@@ -74,7 +74,7 @@ fn lower_comprehension(comprehension: Comprehesion, span: Span) -> Vec<Premise> 
         None,
     );
 
-    let conclusion = comprehension_conclusion(identifier, ty, counter, span);
+    let conclusion = comprehension_conclusion(&identifier, &ty, counter, span);
 
     COUNTER.fetch_sub(1, Ordering::SeqCst);
 
@@ -113,7 +113,7 @@ fn comprehension_collect(value: &Expr, counter: usize, span: Span) -> Premise {
     }
 }
 
-fn comprehension_conclusion(identifier: Ident, ty: Type, counter: usize, span: Span) -> Premise {
+fn comprehension_conclusion(identifier: &Ident, ty: &Type, counter: usize, span: Span) -> Premise {
     let collected = internal_ident(&format!("collected_{counter}"));
     let result = internal_ident("result");
 

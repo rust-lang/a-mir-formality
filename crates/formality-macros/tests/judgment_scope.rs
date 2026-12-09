@@ -112,7 +112,7 @@ fn test_scope_with_two_variables() {
 
 /// Entering a scope can fail, like any other condition's expression.
 fn raise_even(num: &Num, offset: u32) -> Fallible<(Raised, Num)> {
-    if num.0 % 2 != 0 {
+    if !num.0.is_multiple_of(2) {
         bail!("{num:?} is odd");
     }
     Ok(raise(num, offset))
