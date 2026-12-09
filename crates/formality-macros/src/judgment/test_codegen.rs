@@ -3,7 +3,7 @@
 use std::cell::LazyCell;
 use std::collections::VecDeque;
 
-use crate::judgment::codegen::State;
+use crate::judgment::codegen::PremiseContext;
 use crate::judgment::{ast, codegen};
 
 use crate::judgment::lower::lower;
@@ -12,21 +12,24 @@ use crate::judgment::parse::parse;
 use expect_test::expect;
 use quote::quote;
 use syn::parse::Parser;
-use syn::Ident;
+use syn::{Ident, LitStr};
 
 use proc_macro2::{Span, TokenStream};
 
-const STATE: LazyCell<State> = LazyCell::new(|| {
+const STATE: LazyCell<PremiseContext> = LazyCell::new(|| {
     let proof_trees = Box::leak(Box::new(Ident::new(
         "child_proof_trees",
         Span::mixed_site(),
     )));
-    State {
-        name: "test",
+
+    let rule_label = Box::leak(Box::new(LitStr::new("test", Span::call_site())));
+
+    PremiseContext {
+        rule_label,
         span: Span::mixed_site(),
         proof_trees,
         commit_point: TokenStream::new(),
-        rest: VecDeque::new(),
+        remaining_premises: VecDeque::new(),
     }
 });
 
@@ -61,7 +64,7 @@ fn codegen_let() {
         expression,
     };
 
-    let s = render_block(codegen::emit_let(&let_, STATE.clone()));
+    let s = render_block(codegen::emit_let(let_, STATE.clone()));
     expect![[r#"
         fn __dummy() {
             match ::formality_core::judgment::try_catch(|| Ok(bound_data)) {
@@ -117,7 +120,7 @@ fn codegen_if_let() {
         expression,
     };
 
-    let s = render_block(codegen::emit_if_let(&if_let, STATE.clone()));
+    let s = render_block(codegen::emit_if_let(if_let, STATE.clone()));
     expect![[r#"
         fn __dummy() {
             match ::formality_core::judgment::try_catch(|| Ok(
@@ -189,7 +192,7 @@ fn codegen_if() {
     let expression = syn::parse2(quote! {state.scope_has_label(label)}).unwrap();
     let if_ = ast::If { expression };
 
-    let s = render_block(codegen::emit_if(&if_, STATE.clone()));
+    let s = render_block(codegen::emit_if(if_, STATE.clone()));
     expect![[r#"
         fn __dummy() {
             let arg0 = state;
@@ -255,7 +258,7 @@ fn codegen_for_all() {
         body,
     };
 
-    let s = render_block(codegen::emit_for_all(&for_all, STATE.clone()));
+    let s = render_block(codegen::emit_for_all(for_all, STATE.clone()));
     expect![[r#"
         fn __dummy() {
             {
@@ -288,7 +291,6 @@ fn codegen_for_all() {
                                         format!("{:?}", if_then),
                                     ),
                                 );
-                            next_carried_and_proof.push(((), item_proof_trees.clone()));
                         } else {
                             let cause = ::formality_core::judgment::RuleFailureCause::IfFalse(
                                 if_then,
@@ -370,7 +372,7 @@ fn codegen_fail() {
         expressions,
     };
 
-    let s = render_block(codegen::emit_fail(&fail, STATE.clone()));
+    let s = render_block(codegen::emit_fail(fail, STATE.clone()));
     expect![[r#"
         fn __dummy() {
             {
@@ -424,7 +426,7 @@ fn codegen_implication_unit() {
         conclusion,
     };
 
-    let s = render_block(codegen::emit_implication(&implication, STATE.clone()));
+    let s = render_block(codegen::emit_implication(implication, STATE.clone()));
     expect![[r#"
         fn __dummy() {
             match ::formality_core::judgment::CheckProven::check_proven(
@@ -476,7 +478,7 @@ fn codegen_implication_general() {
         conclusion,
     };
 
-    let s = render_block(codegen::emit_implication(&implication, STATE.clone()));
+    let s = render_block(codegen::emit_implication(implication, STATE.clone()));
     expect![[r#"
         fn __dummy() {
             if let Err(e) = ::formality_core::judgment::EachProof::each_proof(
@@ -562,7 +564,7 @@ fn codegen_in() {
         pattern,
     };
 
-    let s = render_block(codegen::emit_in(&in_, STATE.clone()));
+    let s = render_block(codegen::emit_in(in_, STATE.clone()));
     expect![[r#"
         fn __dummy() {
             if let Err(e) = ::formality_core::judgment::member_of(
@@ -646,7 +648,7 @@ fn codegen_scope() {
         body,
     };
 
-    let s = render_block(codegen::emit_scope(&scope, STATE.clone()));
+    let s = render_block(codegen::emit_scope(scope, STATE.clone()));
     expect![[r#"
         fn __dummy() {
             match ::formality_core::judgment::try_catch(|| Ok(

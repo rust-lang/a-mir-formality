@@ -2,29 +2,32 @@ use proc_macro2::{Span, TokenStream};
 use quote::{quote, quote_spanned, ToTokens};
 use syn::{
     spanned::Spanned, Attribute, BinOp, Expr, ExprBinary, ExprCall, ExprMethodCall, ExprUnary,
-    Ident, Pat, UnOp,
+    Ident, LitStr, Pat, UnOp,
 };
 
 use crate::judgment::{
     ast::{
         self, Argument, AssertPremise, Ast, Binding, Collect, Fail, ForAll, If, IfLet, Implication,
-        In, Judgment, Label, Let, Premise, PremiseKind, Premises, Rule, Scope, Signature,
+        In, Judgment, Label, Let, PremiseKind, Premises, Rule, Scope, Signature,
     },
     internal_ident,
 };
 
-pub type Rust = TokenStream;
-
+/// Records information required to generate Rust code for a given [`Premise`].
 #[derive(Debug, Clone)]
-pub(crate) struct State<'a> {
+pub(crate) struct PremiseContext<'a> {
+    /// The [`Span`] of the Premise.
     pub span: Span,
-    pub name: &'a str,
+    /// The name of the [`Rule`]
+    pub rule_label: &'a LitStr,
     pub proof_trees: &'a Ident,
+    /// Contains the tokens for commiting the current rule, or empty if there is no commit point in this premise.
+    /// See [emit_commit_point].
     pub commit_point: TokenStream,
-    pub rest: Premises,
+    pub remaining_premises: Premises,
 }
 
-pub fn emit(judgment: Ast) -> Rust {
+pub fn emit(judgment: Ast) -> TokenStream {
     let attributes = emit_attributes(&judgment.attributes);
     let signature_tokens = emit_signature(&judgment.signature);
     let judgment_struct = emit_judgment_struct(&judgment);
@@ -69,7 +72,7 @@ fn emit_signature(
 }
 
 fn emit_judgment_struct(judgment: &Judgment) -> TokenStream {
-    let input_tys: Vec<_> = judgment.input_tys();
+    let input_tys = judgment.input_tys();
     let input_names = judgment.input_names();
 
     let name = judgment.name();
@@ -98,6 +101,10 @@ fn emit_judgment_struct(judgment: &Judgment) -> TokenStream {
 }
 
 fn emit_function_body(judgment: &Judgment) -> TokenStream {
+    let assertions = emit_assertions(judgment);
+    let trivials = emit_trivials(judgment);
+    let rules = emit_rules(judgment);
+
     let input_name: Vec<_> = judgment.input_names();
     let input_ty: Vec<_> = judgment.input_tys();
     let output_ty = judgment.output();
@@ -109,10 +116,6 @@ fn emit_function_body(judgment: &Judgment) -> TokenStream {
     let output = internal_ident("output");
     let failed_rules = internal_ident("failed_rules");
     let cache = internal_ident("R");
-
-    let assertions = emit_assertions(judgment);
-    let trivials = emit_trivials(judgment);
-    let rules = emit_rules(judgment);
 
     quote! {
         #(let #input_name: #input_ty = ::formality_core::Upcast::upcast(#input_name);)*
@@ -195,6 +198,12 @@ fn emit_assertions(judgment: &Judgment) -> TokenStream {
 }
 
 fn emit_trivials(judgment: &Judgment) -> TokenStream {
+    let trivial_result = internal_ident("trivial_result");
+    let file = internal_ident("file");
+    let line = internal_ident("line");
+    let column = internal_ident("column");
+    let proof_tree = internal_ident("proof_tree");
+
     judgment
         .body
         .trivials
@@ -207,18 +216,18 @@ fn emit_trivials(judgment: &Judgment) -> TokenStream {
                                          // Trivial cases are an (important) optimization that lets
                                          // you cut out all the normal rules.
                                          if #expr {
-                                             let trivial_result = #result;
-                                             let (file, line, column) = (file!(), line!(), column!());
-                                             let proof_tree = ::formality_core::judgment::ProofTree::with_all(
-                                                 format!("trivial, as {} is true: {trivial_result:?}", stringify!(#expr)),
+                                             let #trivial_result = #result;
+                                             let (#file, #line, #column) = (file!(), line!(), column!());
+                                             let #proof_tree = ::formality_core::judgment::ProofTree::with_all(
+                                                 format!("trivial, as {} is true: {:?}", stringify!(#expr), #trivial_result),
                                                  Default::default(),
                                                  None,
-                                                 file,
-                                                 line,
-                                                 column,
+                                                 #file,
+                                                 #line,
+                                                 #column,
                                                  Default::default(),
                                              );
-                                             return ::formality_core::ProvenSet::singleton((trivial_result, proof_tree));
+                                             return ::formality_core::ProvenSet::singleton((#trivial_result, #proof_tree));
                                          }
             });
             stream
@@ -226,12 +235,11 @@ fn emit_trivials(judgment: &Judgment) -> TokenStream {
 }
 
 fn emit_rules(judgment: &Judgment) -> TokenStream {
-    let rules: Vec<_> = judgment
+    let rules = judgment
         .body
         .rules
         .iter()
-        .map(|rule| emit_rule(judgment, rule))
-        .collect();
+        .map(|rule| emit_rule(judgment, rule));
 
     quote! {
         #(#rules)*
@@ -241,28 +249,14 @@ fn emit_rules(judgment: &Judgment) -> TokenStream {
 fn emit_rule(judgment: &Judgment, rule: &Rule) -> TokenStream {
     let input_names = judgment.input_names();
     let judgment_name = judgment.name();
-    let rule_name = rule.label.name.clone();
     let match_default = !rule.has_commit_point();
 
     let child_proof_trees = internal_ident("child_proof_trees");
+    let matched = internal_ident("__matched");
 
-    let premises = emit_premises(
-        rule.premises.clone(),
-        &rule.label.name.value(),
-        &child_proof_trees,
-    );
+    let premises = emit_premises(rule.premises.clone(), &rule.label.name, &child_proof_trees);
 
-    // TODO: Maybe move to its own function
-    let rule_stream = quote! {
-        tracing::trace_span!("matched rule", rule = #rule_name, judgment = stringify!(#judgment_name)).in_scope(|| {
-            tracing::debug!("matched rule {:?}", #rule_name);
-            #[allow(unused_mut)]
-            let mut #child_proof_trees: Vec<::formality_core::judgment::ProofTree> = Vec::new();
-
-            #premises
-        });
-    };
-    let match_and_rule = emit_match(judgment, rule, rule_stream);
+    let token_stream = emit_match(judgment, rule, premises);
 
     quote! {
         {
@@ -271,21 +265,35 @@ fn emit_rule(judgment: &Judgment, rule: &Rule) -> TokenStream {
                 let __attributes: Vec<(String, String)> = vec![
                     #((stringify!(#input_names).to_string(), format!("{:?}", #input_names))),*
                 ];
-                let mut __matched = #match_default;
-                #match_and_rule
+                let mut #matched = #match_default;
+                #token_stream
             }
         };
     }
 }
 
-fn emit_match(judgment: &Judgment, rule: &Rule, rule_stream: TokenStream) -> TokenStream {
+fn emit_match(judgment: &Judgment, rule: &Rule, premises: TokenStream) -> TokenStream {
+    let judgment_name = judgment.name();
+    let rule_name = &rule.label.name;
+    let child_proof_trees = internal_ident("child_proof_trees");
+
+    let token_stream = quote! {
+        tracing::trace_span!("matched rule", rule = #rule_name, judgment = stringify!(#judgment_name)).in_scope(|| {
+            tracing::debug!("matched rule {:?}", #rule_name);
+            #[allow(unused_mut)]
+            let mut #child_proof_trees: Vec<::formality_core::judgment::ProofTree> = Vec::new();
+
+            #premises
+        });
+    };
+
     rule.conclusion
         .patterns
         .iter()
         .zip(&judgment.signature.arguments)
         .rev()
         .fold(
-            rule_stream,
+            token_stream,
             |acc, (binding, Argument { name, ty: _ })| match binding {
                 Binding::Pattern {
                     pattern: Pat::Ident(syn::PatIdent { attrs:_, by_ref: _, mutability:_, ident, subpat: None }),
@@ -311,21 +319,20 @@ fn emit_match(judgment: &Judgment, rule: &Rule, rule_stream: TokenStream) -> Tok
         )
 }
 
-fn emit_premises(mut premises: Premises, name: &str, proof_trees: &Ident) -> TokenStream {
+fn emit_premises(mut premises: Premises, name: &LitStr, proof_trees: &Ident) -> TokenStream {
     let Some(premise) = premises.pop_front() else {
         return TokenStream::new();
     };
 
-    let span = premise.span;
-    let state = State {
-        span,
-        name,
+    let state = PremiseContext {
+        span: premise.span,
+        rule_label: name,
         proof_trees,
         commit_point: emit_commit_point(premise.has_commit_point()),
-        rest: premises,
+        remaining_premises: premises,
     };
 
-    match &premise.kind {
+    match premise.kind {
         PremiseKind::Assert(assert) => emit_assert(assert, state),
         PremiseKind::IfLet(if_let) => emit_if_let(if_let, state),
         PremiseKind::If(if_) => emit_if(if_, state),
@@ -343,18 +350,17 @@ fn emit_premises(mut premises: Premises, name: &str, proof_trees: &Ident) -> Tok
 }
 
 pub(crate) fn emit_assert(
-    assert: &AssertPremise,
-    State {
-        span: _,
-        name,
+    assert: AssertPremise,
+    PremiseContext {
+        span,
+        rule_label: name,
         proof_trees,
         commit_point,
-        rest,
-    }: State,
+        remaining_premises: rest,
+    }: PremiseContext,
 ) -> TokenStream {
-    let expression = &assert.expression;
-    let span = expression.span();
     let body = emit_premises(rest, name, proof_trees);
+    let expression = &assert.expression;
 
     quote_spanned! {span=>
                     assert!(#expression);
@@ -364,24 +370,24 @@ pub(crate) fn emit_assert(
 }
 
 pub(crate) fn emit_if_let(
-    if_let: &IfLet,
-    State {
+    if_let: IfLet,
+    PremiseContext {
         span,
-        name,
+        rule_label: name,
         proof_trees,
         commit_point,
-        rest,
-    }: State,
+        remaining_premises: rest,
+    }: PremiseContext,
 ) -> TokenStream {
+    let body = emit_premises(rest, name, proof_trees);
+    let record_failure = emit_record_failure(name, span);
+
     let expr = &if_let.expression;
     let p = &if_let.pattern;
 
     let value = internal_ident("value");
     let err = internal_ident("e");
     let cause = internal_ident("cause");
-
-    let body = emit_premises(rest, name, proof_trees);
-    let record_failure = emit_record_failure(name, span);
 
     quote_spanned! {span=>
         match ::formality_core::judgment::try_catch(|| Ok(#expr)) {
@@ -406,25 +412,24 @@ pub(crate) fn emit_if_let(
 }
 
 pub(crate) fn emit_if(
-    if_: &If,
-    State {
+    if_: If,
+    PremiseContext {
         span,
-        name,
+        rule_label: name,
         proof_trees,
         commit_point,
-        rest,
-    }: State,
+        remaining_premises: rest,
+    }: PremiseContext,
 ) -> TokenStream {
-    let origcond = &if_.expression;
+    let body = emit_premises(rest, name, proof_trees);
     let record_failure = emit_record_failure(name, span);
+
     let (identifiers, expressions, cond) = if_helper(&if_.expression);
+    let origcond = &if_.expression;
 
     let if_then = internal_ident("if_then");
     let cause = internal_ident("cause");
 
-    let body = emit_premises(rest, name, proof_trees);
-
-    // TODO: Get the arguments for better error reporting
     quote_spanned! {span=>
         #(
             let #identifiers = #expressions;
@@ -533,15 +538,19 @@ fn if_helper_unary(expr_unary: &ExprUnary) -> (Vec<Ident>, Vec<&Expr>, TokenStre
 }
 
 pub(crate) fn emit_for_all(
-    for_all: &ForAll,
-    State {
+    for_all: ForAll,
+    PremiseContext {
         span,
-        name,
+        rule_label: name,
         proof_trees,
         commit_point,
-        rest,
-    }: State,
+        remaining_premises: rest,
+    }: PremiseContext,
 ) -> TokenStream {
+    let item_proof_trees = internal_ident("item_proof_trees");
+    let inner = emit_premises(for_all.body, name, &item_proof_trees);
+    let body = emit_premises(rest, name, proof_trees);
+
     let collection = &for_all.collection;
     let loop_var = &for_all.identifier;
     let with_var = &for_all.state;
@@ -551,7 +560,6 @@ pub(crate) fn emit_for_all(
     let alternatives = internal_ident("alternatives");
     let next_alternatives = internal_ident("next_alternatives");
     let attributes = internal_ident("attributes");
-    let item_proof_trees = internal_ident("item_proof_trees");
     let file = internal_ident("file");
     let line = internal_ident("line");
     let column = internal_ident("column");
@@ -564,20 +572,6 @@ pub(crate) fn emit_for_all(
 
     let collection_span = collection.span();
     let debug_information = quote_spanned!(collection_span=> (file!(), line!(), column!()));
-
-    // TODO: Move to lowering.
-    let mut for_all_body = for_all.body.clone();
-    for_all_body.push_back(Premise {
-        kind: PremiseKind::Collect(Collect::Loop {
-            next: next_carried_and_proof.clone(),
-            with_var: with_var.clone(),
-            item_proof_trees: item_proof_trees.clone(),
-        }),
-        span,
-        commit_point: None,
-    });
-    let inner = emit_premises(for_all_body, name, &item_proof_trees);
-    let body = emit_premises(rest, name, proof_trees);
 
     quote_spanned! {span=>
         {
@@ -641,29 +635,31 @@ pub(crate) fn emit_for_all(
 }
 
 pub(crate) fn emit_fail(
-    fail: &Fail,
-    State {
+    fail: Fail,
+    PremiseContext {
         span,
-        name,
+        rule_label: name,
         proof_trees,
         commit_point: _,
-        rest: _,
-    }: State,
+        remaining_premises: _,
+    }: PremiseContext,
 ) -> TokenStream {
+    let record_failure = emit_record_failure(name, span);
+
     let fmt = &fail.message;
     let arg = &fail.expressions;
 
-    let message = internal_ident("message");
     let cause = internal_ident("cause");
+    let matched = internal_ident("__matched");
+    let message = internal_ident("message");
 
-    let record_failure = emit_record_failure(name, span);
     quote! {
         {
             #[allow(unused_variables)]
             let _ = &#proof_trees;
             let #message = format!(#fmt #(, #arg)*);
             #[allow(unused_assignments)]
-            { __matched = true; }
+            { #matched = true; }
             let #cause = ::formality_core::judgment::RuleFailureCause::ExplicitFailure { message: #message };
             #record_failure
         }
@@ -671,28 +667,29 @@ pub(crate) fn emit_fail(
 }
 
 pub(crate) fn emit_let(
-    let_: &Let,
-    State {
+    let_: Let,
+    PremiseContext {
         span,
-        name,
+        rule_label: name,
         proof_trees,
         commit_point,
-        rest,
-    }: State,
+        remaining_premises: rest,
+    }: PremiseContext,
 ) -> TokenStream {
+    let body = emit_premises(rest, name, proof_trees);
+    let record_failure = emit_record_failure(name, span);
+
     let expression = &let_.expression;
     let t = &let_.binding.ty();
     let p = match &let_.binding {
         Binding::Pattern { pattern } => quote! { #pattern },
-        Binding::Identifier { identifier, ty: _ } => quote! { #identifier},
+        Binding::Identifier { identifier, ty: _ } => quote! { #identifier },
     };
+
     let proof_tree = internal_ident("proof_tree");
     let p_var = internal_ident("p");
     let e = internal_ident("e");
     let cause = internal_ident("cause");
-
-    let body = emit_premises(rest, name, proof_trees);
-    let record_failure = emit_record_failure(name, span);
 
     quote_spanned! {span=>
         match ::formality_core::judgment::try_catch::<#t>(|| Ok(#expression)) {
@@ -713,25 +710,26 @@ pub(crate) fn emit_let(
 }
 
 pub(crate) fn emit_in(
-    in_: &In,
-    State {
+    in_: In,
+    PremiseContext {
         span,
-        name,
+        rule_label: name,
         proof_trees,
         commit_point,
-        rest,
-    }: State,
+        remaining_premises: rest,
+    }: PremiseContext,
 ) -> TokenStream {
+    let body = emit_premises(rest, name, proof_trees);
+    let record_failure = emit_record_failure(name, span);
+
     let expression = &in_.expression;
     let pattern = &in_.pattern;
+
     let e = internal_ident("e");
     let value = internal_ident("value");
     let proof_tree = internal_ident("proof_tree");
     let len = internal_ident("len");
     let cause = internal_ident("cause");
-
-    let body = emit_premises(rest, name, proof_trees);
-    let record_failure = emit_record_failure(name, span);
 
     quote_spanned! {span=>
         if let Err(#e) = ::formality_core::judgment::member_of(
@@ -761,7 +759,7 @@ pub(crate) fn emit_in(
     }
 }
 
-pub(crate) fn emit_implication(implication: &Implication, state: State) -> TokenStream {
+pub(crate) fn emit_implication(implication: Implication, state: PremiseContext) -> TokenStream {
     if ast::is_unit_pattern(&implication.conclusion) {
         emit_implication_unit(implication, state)
     } else {
@@ -770,22 +768,23 @@ pub(crate) fn emit_implication(implication: &Implication, state: State) -> Token
 }
 
 fn emit_implication_unit(
-    implication: &Implication,
-    State {
+    implication: Implication,
+    PremiseContext {
         span,
-        name,
+        rule_label: name,
         proof_trees,
         commit_point,
-        rest,
-    }: State,
+        remaining_premises: rest,
+    }: PremiseContext,
 ) -> TokenStream {
-    let i = &implication.hypothesis;
-    let proof_tree = internal_ident("proof_tree");
-    let e = internal_ident("e");
-    let cause = internal_ident("cause");
-
     let record_failure = emit_record_failure(name, span);
     let body = emit_premises(rest, name, proof_trees);
+
+    let i = &implication.hypothesis;
+
+    let proof_tree = internal_ident("proof_tree");
+    let err = internal_ident("e");
+    let cause = internal_ident("cause");
 
     quote_spanned! {span=>
         match ::formality_core::judgment::CheckProven::check_proven(
@@ -796,8 +795,8 @@ fn emit_implication_unit(
                 #commit_point
                 #body
             }
-            Err(#e) => {
-                let #cause = #e;
+            Err(#err) => {
+                let #cause = #err;
                 #record_failure
             }
         }
@@ -805,25 +804,27 @@ fn emit_implication_unit(
 }
 
 fn emit_implication_general(
-    implication: &Implication,
-    State {
+    implication: Implication,
+    PremiseContext {
         span,
-        name,
+        rule_label: name,
         proof_trees,
         commit_point,
-        rest,
-    }: State,
+        remaining_premises: rest,
+    }: PremiseContext,
 ) -> TokenStream {
+    let record_failure = emit_record_failure(name, span);
+    let body = emit_premises(rest, name, proof_trees);
+
     let i = &implication.hypothesis;
     let p = &implication.conclusion;
+
     let e = internal_ident("e");
     let value = internal_ident("value");
     let proof_tree = internal_ident("proof_tree");
     let len = internal_ident("len");
     let cause = internal_ident("cause");
 
-    let record_failure = emit_record_failure(name, span);
-    let body = emit_premises(rest, name, proof_trees);
     quote_spanned! {span=>
         if let Err(#e) = ::formality_core::judgment::EachProof::each_proof(
             #i,
@@ -860,23 +861,31 @@ fn emit_implication_general(
 }
 
 pub(crate) fn emit_scope(
-    scope: &Scope,
-    State {
+    scope: Scope,
+    PremiseContext {
         span,
-        name,
+        rule_label: name,
         proof_trees,
         commit_point,
-        rest,
-    }: State,
+        remaining_premises: rest,
+    }: PremiseContext,
 ) -> TokenStream {
+    let inner_proof_trees = scope
+        .inner_proof_trees()
+        .expect("is availabel when lowered")
+        .clone();
+    let scope_proofs = scope
+        .scope_proofs()
+        .expect("is availabel when lowered")
+        .clone();
+
+    let inner = emit_premises(scope.body, name, &inner_proof_trees);
+    let body = emit_premises(rest, name, proof_trees);
+    let record_failure = emit_record_failure(name, span);
+
     let expression = &scope.expression;
     let inside = &scope.inside;
     let with_var = &scope.state;
-
-    let scope_proofs = scope.scope_proofs().expect("is availabel when lowered");
-    let inner_proof_trees = scope
-        .inner_proof_trees()
-        .expect("is availabel when lowered");
 
     let e = internal_ident("e");
     let cause = internal_ident("cause");
@@ -887,9 +896,6 @@ pub(crate) fn emit_scope(
     let scope_proof_trees = internal_ident("scope_proof_trees");
     let inside_var = internal_ident("inside");
 
-    let record_failure = emit_record_failure(name, span);
-    let inner = emit_premises(scope.body.clone(), name, &inner_proof_trees);
-    let body = emit_premises(rest, name, proof_trees);
     quote_spanned! {span=>
         match ::formality_core::judgment::try_catch(|| Ok(#expression)) {
             Err(#e) => {
@@ -944,19 +950,20 @@ pub(crate) fn emit_scope(
     }
 }
 
-fn emit_record_failure(rule_name: &str, span: Span) -> TokenStream {
+fn emit_record_failure(rule_name: &LitStr, span: Span) -> TokenStream {
     let file = internal_ident("file");
     let line = internal_ident("line");
     let column = internal_ident("column");
     let cause = internal_ident("cause");
     let failed_rules = internal_ident("failed_rules");
+    let matched = internal_ident("__matched");
 
     quote_spanned! {span=>
         let #file = file!();
         let #line = line!();
         let #column = column!();
 
-        if __matched {
+        if #matched {
             tracing::debug!(
                 "rule {rn} failed because {cause} ({file}:{line}:{column})",
                 rn = #rule_name,
@@ -987,7 +994,7 @@ fn emit_record_failure(rule_name: &str, span: Span) -> TokenStream {
     }
 }
 
-fn emit_collect(collect: &Collect, state: State) -> TokenStream {
+fn emit_collect(collect: Collect, state: PremiseContext) -> TokenStream {
     match collect {
         Collect::Judgment {
             judgment_name,
@@ -1013,7 +1020,7 @@ fn emit_collect(collect: &Collect, state: State) -> TokenStream {
     }
 }
 
-fn emit_collect_judgment(judgment_name: &Ident, result_value: &Expr, label: &Label) -> TokenStream {
+fn emit_collect_judgment(judgment_name: Ident, result_value: Expr, label: Label) -> TokenStream {
     let rule_name = &label.name;
     let span = label.name.span();
 
@@ -1051,8 +1058,9 @@ fn emit_collect_judgment(judgment_name: &Ident, result_value: &Expr, label: &Lab
 }
 
 fn emit_commit_point(emit: bool) -> TokenStream {
+    let matched = internal_ident("__matched");
     if emit {
-        quote! { __matched = true; }
+        quote! { #matched = true; }
     } else {
         TokenStream::new()
     }
