@@ -115,6 +115,7 @@ fn parse_axiom() {
                 trivials: [],
                 rules: [
                     Rule {
+                        span: Span,
                         premises: [],
                         label: Label {
                             name: LitStr {

@@ -13,6 +13,7 @@ pub fn analyze(ast: Ast) -> syn::Result<Ast> {
 fn check_rule(ast: &Ast, rule: &Rule) -> syn::Result<()> {
     check_patterns_match(ast, rule)?;
     check_conclusion_matches(ast, rule)?;
+    check_multiple_commit_points(rule)?;
 
     for premise in &rule.premises {
         check_premise(premise)?;
@@ -35,7 +36,7 @@ fn check_patterns_match(ast: &Ast, rule: &Rule) -> syn::Result<()> {
         )),
         std::cmp::Ordering::Less => Err(syn::Error::new(
             rule.conclusion.patterns.span(),
-            "fewer patterns in rule than arguments on fn",
+            "Fewer patterns in rule than arguments on fn.",
         )),
         std::cmp::Ordering::Equal => Ok(()),
     }
@@ -49,12 +50,29 @@ fn check_conclusion_matches(ast: &Ast, rule: &Rule) -> syn::Result<()> {
         Err(syn::Error::new(
             rule.conclusion.name.span(),
             format!(
-                "Wrong name in the conclusion: Got {}, expected {}",
+                "Wrong name in the conclusion: Got {}, expected {}.",
                 rule.conclusion.name,
                 ast.name()
             ),
         ))
     }
+}
+
+fn check_multiple_commit_points(rule: &Rule) -> syn::Result<()> {
+    if rule
+        .premises
+        .iter()
+        .map(|p| if p.has_commit_point() { 1 } else { 0 })
+        .sum::<usize>()
+        > 1
+    {
+        return Err(syn::Error::new(
+            rule.span,
+            "Multiple commit points (!) in rule. At most one commit point possible.",
+        ));
+    }
+
+    Ok(())
 }
 
 /// Perform various checks based on [Rule]
@@ -76,7 +94,7 @@ fn check_scoped_commit_point(premise: &Premise) -> syn::Result<()> {
             if scope.body.iter().any(Premise::has_commit_point) {
                 return Err(syn::Error::new(
                     premise.span,
-                    "a match commit point `!` cannot be nested in a `scope`",
+                    "A match commit point `!` cannot be nested in a `scope`.",
                 ));
             }
         }
