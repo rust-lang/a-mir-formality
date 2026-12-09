@@ -64,6 +64,7 @@ pub struct Trivial {
 /// Rule ::= "(" Premises "---" {-} Label Conclusion ")"
 #[derive(Debug, Clone)]
 pub struct Rule {
+    pub span: Span,
     pub premises: Premises,
     pub label: Label,
     pub conclusion: Conclusion,

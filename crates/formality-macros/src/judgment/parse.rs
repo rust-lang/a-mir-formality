@@ -182,7 +182,7 @@ fn parse_rules(input: ParseStream) -> Result<Vec<Rule>> {
 impl Parse for Rule {
     fn parse(input: ParseStream) -> Result<Self> {
         let inner;
-        parenthesized!(inner in input);
+        let span = parenthesized!(inner in input).span.span();
 
         let premises = parse_premises(&inner)?;
         parse_seperator(&inner)?;
@@ -190,6 +190,7 @@ impl Parse for Rule {
         let conclusion = inner.parse()?;
 
         Ok(Rule {
+            span,
             premises,
             label,
             conclusion,
