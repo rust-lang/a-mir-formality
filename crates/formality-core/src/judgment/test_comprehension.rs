@@ -183,7 +183,7 @@ fn failed_premises_fail_instead_of_filtering() {
           condition evaluated to false: `n % 2 == 0`"#]]);
     halves(vec![2u32, 0, 4]).assert_err(expect_test::expect![[r#"
         the rule "halves" at (test_comprehension.rs) failed because
-          condition evaluated to false: `*half > 0`"#]]);
+          condition evaluated to false: `* half > 0`"#]]);
     halves(Vec::<u32>::new()).assert_ok(expect_test::expect!["{[]}"]);
 }
 
