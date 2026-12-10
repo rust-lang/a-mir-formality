@@ -1,5 +1,8 @@
 use crate::{
-    check::borrow_check::{env::TypeckEnv, flow_state::FlowState, nll::borrow_check},
+    check::{
+        borrow_check::{env::TypeckEnv, flow_state::FlowState, nll::borrow_check},
+        tuple_const_gates_enabled,
+    },
     grammar::{Const, Predicates, RigidConstData, RigidName, Ty},
 };
 use formality_core::{judgment_fn, Upcast};
@@ -32,8 +35,9 @@ judgment_fn! {
 
         (
             (if let Some(ty) = rigid_tuple_const_ty(&data))
+            (if tuple_const_gates_enabled(&decls, &data))
             --- ("tuple constant")
-            (prove_const_has_type(_decls, env, _assumptions, Const::RigidValue(data)) => (ty, Constraints::none(env)))
+            (prove_const_has_type(decls, env, _assumptions, Const::RigidValue(data)) => (ty, Constraints::none(env)))
         )
 
         (

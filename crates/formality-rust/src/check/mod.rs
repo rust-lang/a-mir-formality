@@ -177,6 +177,33 @@ pub(crate) fn feature_gate_enabled_in_program(
     })
 }
 
+/// Checks if the *current* crate has the given feature gate enabled.
+///
+/// `check_all_crates` builds each program from an inclusive prefix of the crates, so the
+/// last crate of the program is the one being checked. Gates enabled in its dependencies
+/// do not count.
+pub(crate) fn feature_gate_enabled_in_current_crate(
+    program: &Program,
+    feature_gate_name: &FeatureGateName,
+) -> bool {
+    program.crates.crates.last().is_some_and(|c| {
+        c.items
+            .iter()
+            .any(|item| matches!(item, CrateItem::FeatureGate(fg) if fg.name == *feature_gate_name))
+    })
+}
+
+/// A tuple const value needs `adt_const_params`; a non-empty one also needs
+/// `unsized_const_params` (checked against the pinned rustc).
+pub(crate) fn tuple_const_gates_enabled(
+    program: &Program,
+    data: &crate::grammar::RigidConstData,
+) -> bool {
+    feature_gate_enabled_in_current_crate(program, &FeatureGateName::AdtConstParams)
+        && (data.values.is_empty()
+            || feature_gate_enabled_in_current_crate(program, &FeatureGateName::UnsizedConstParams))
+}
+
 judgment_fn! {
     fn check_crate_item(
         program: Program,
