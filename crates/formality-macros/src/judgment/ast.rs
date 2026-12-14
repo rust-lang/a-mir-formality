@@ -191,7 +191,6 @@ pub enum Collect {
     Judgment {
         judgment_name: Ident,
         result_value: Expr,
-        label: Label,
     },
     Scope {
         scope_proofs: Ident,

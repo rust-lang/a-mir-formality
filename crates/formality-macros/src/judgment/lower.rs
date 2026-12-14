@@ -28,7 +28,6 @@ pub fn lower(mut judgment: Ast) -> syn::Result<Ast> {
                 kind: PremiseKind::Collect(Collect::Judgment {
                     judgment_name: judgment_name.clone(),
                     result_value: rule.conclusion.result.clone(),
-                    label: rule.label.clone(),
                 }),
                 span: Span::mixed_site(),
                 commit_point: None,

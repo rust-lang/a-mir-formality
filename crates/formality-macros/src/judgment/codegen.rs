@@ -8,7 +8,7 @@ use syn::{
 use crate::judgment::{
     ast::{
         self, Argument, AssertPremise, Ast, Binding, Collect, Fail, ForAll, If, IfLet, Implication,
-        In, Judgment, Label, Let, PremiseKind, Premises, Rule, Scope, Signature,
+        In, Judgment, Let, PremiseKind, Premises, Rule, Scope, Signature,
     },
     internal_ident,
 };
@@ -19,7 +19,7 @@ pub(crate) struct PremiseContext<'a> {
     /// The [`Span`] of the Premise.
     pub span: Span,
     /// The name of the [`Rule`]
-    pub rule_label: &'a LitStr,
+    pub rule_name: &'a LitStr,
     pub proof_trees: &'a Ident,
     /// Contains the tokens for commiting the current rule, or empty if there is no commit point in this premise.
     /// See [emit_commit_point].
@@ -319,14 +319,14 @@ fn emit_match(judgment: &Judgment, rule: &Rule, premises: TokenStream) -> TokenS
         )
 }
 
-fn emit_premises(mut premises: Premises, name: &LitStr, proof_trees: &Ident) -> TokenStream {
+fn emit_premises(mut premises: Premises, rule_name: &LitStr, proof_trees: &Ident) -> TokenStream {
     let Some(premise) = premises.pop_front() else {
         return TokenStream::new();
     };
 
     let state = PremiseContext {
         span: premise.span,
-        rule_label: name,
+        rule_name,
         proof_trees,
         commit_point: emit_commit_point(premise.has_commit_point()),
         remaining_premises: premises,
@@ -353,13 +353,13 @@ pub(crate) fn emit_assert(
     assert: AssertPremise,
     PremiseContext {
         span,
-        rule_label: name,
+        rule_name,
         proof_trees,
         commit_point,
         remaining_premises: rest,
     }: PremiseContext,
 ) -> TokenStream {
-    let body = emit_premises(rest, name, proof_trees);
+    let body = emit_premises(rest, rule_name, proof_trees);
     let expression = &assert.expression;
 
     quote_spanned! {span=>
@@ -373,14 +373,14 @@ pub(crate) fn emit_if_let(
     if_let: IfLet,
     PremiseContext {
         span,
-        rule_label: name,
+        rule_name,
         proof_trees,
         commit_point,
         remaining_premises: rest,
     }: PremiseContext,
 ) -> TokenStream {
-    let body = emit_premises(rest, name, proof_trees);
-    let record_failure = emit_record_failure(name, span);
+    let body = emit_premises(rest, rule_name, proof_trees);
+    let record_failure = emit_record_failure(rule_name, span);
 
     let expr = &if_let.expression;
     let p = &if_let.pattern;
@@ -415,14 +415,14 @@ pub(crate) fn emit_if(
     if_: If,
     PremiseContext {
         span,
-        rule_label: name,
+        rule_name,
         proof_trees,
         commit_point,
         remaining_premises: rest,
     }: PremiseContext,
 ) -> TokenStream {
-    let body = emit_premises(rest, name, proof_trees);
-    let record_failure = emit_record_failure(name, span);
+    let body = emit_premises(rest, rule_name, proof_trees);
+    let record_failure = emit_record_failure(rule_name, span);
 
     let (identifiers, expressions, cond) = if_helper(&if_.expression);
     let origcond = &if_.expression;
@@ -541,15 +541,15 @@ pub(crate) fn emit_for_all(
     for_all: ForAll,
     PremiseContext {
         span,
-        rule_label: name,
+        rule_name,
         proof_trees,
         commit_point,
         remaining_premises: rest,
     }: PremiseContext,
 ) -> TokenStream {
     let item_proof_trees = internal_ident("item_proof_trees");
-    let inner = emit_premises(for_all.body, name, &item_proof_trees);
-    let body = emit_premises(rest, name, proof_trees);
+    let inner = emit_premises(for_all.body, rule_name, &item_proof_trees);
+    let body = emit_premises(rest, rule_name, proof_trees);
 
     let collection = &for_all.collection;
     let loop_var = &for_all.identifier;
@@ -638,13 +638,13 @@ pub(crate) fn emit_fail(
     fail: Fail,
     PremiseContext {
         span,
-        rule_label: name,
+        rule_name,
         proof_trees,
         commit_point: _,
         remaining_premises: _,
     }: PremiseContext,
 ) -> TokenStream {
-    let record_failure = emit_record_failure(name, span);
+    let record_failure = emit_record_failure(rule_name, span);
 
     let fmt = &fail.message;
     let arg = &fail.expressions;
@@ -670,14 +670,14 @@ pub(crate) fn emit_let(
     let_: Let,
     PremiseContext {
         span,
-        rule_label: name,
+        rule_name,
         proof_trees,
         commit_point,
         remaining_premises: rest,
     }: PremiseContext,
 ) -> TokenStream {
-    let body = emit_premises(rest, name, proof_trees);
-    let record_failure = emit_record_failure(name, span);
+    let body = emit_premises(rest, rule_name, proof_trees);
+    let record_failure = emit_record_failure(rule_name, span);
 
     let expression = &let_.expression;
     let t = &let_.binding.ty();
@@ -713,14 +713,14 @@ pub(crate) fn emit_in(
     in_: In,
     PremiseContext {
         span,
-        rule_label: name,
+        rule_name,
         proof_trees,
         commit_point,
         remaining_premises: rest,
     }: PremiseContext,
 ) -> TokenStream {
-    let body = emit_premises(rest, name, proof_trees);
-    let record_failure = emit_record_failure(name, span);
+    let body = emit_premises(rest, rule_name, proof_trees);
+    let record_failure = emit_record_failure(rule_name, span);
 
     let expression = &in_.expression;
     let pattern = &in_.pattern;
@@ -771,14 +771,14 @@ fn emit_implication_unit(
     implication: Implication,
     PremiseContext {
         span,
-        rule_label: name,
+        rule_name,
         proof_trees,
         commit_point,
         remaining_premises: rest,
     }: PremiseContext,
 ) -> TokenStream {
-    let record_failure = emit_record_failure(name, span);
-    let body = emit_premises(rest, name, proof_trees);
+    let record_failure = emit_record_failure(rule_name, span);
+    let body = emit_premises(rest, rule_name, proof_trees);
 
     let i = &implication.hypothesis;
 
@@ -807,14 +807,14 @@ fn emit_implication_general(
     implication: Implication,
     PremiseContext {
         span,
-        rule_label: name,
+        rule_name,
         proof_trees,
         commit_point,
         remaining_premises: rest,
     }: PremiseContext,
 ) -> TokenStream {
-    let record_failure = emit_record_failure(name, span);
-    let body = emit_premises(rest, name, proof_trees);
+    let record_failure = emit_record_failure(rule_name, span);
+    let body = emit_premises(rest, rule_name, proof_trees);
 
     let i = &implication.hypothesis;
     let p = &implication.conclusion;
@@ -864,7 +864,7 @@ pub(crate) fn emit_scope(
     scope: Scope,
     PremiseContext {
         span,
-        rule_label: name,
+        rule_name,
         proof_trees,
         commit_point,
         remaining_premises: rest,
@@ -879,9 +879,9 @@ pub(crate) fn emit_scope(
         .expect("is availabel when lowered")
         .clone();
 
-    let inner = emit_premises(scope.body, name, &inner_proof_trees);
-    let body = emit_premises(rest, name, proof_trees);
-    let record_failure = emit_record_failure(name, span);
+    let inner = emit_premises(scope.body, rule_name, &inner_proof_trees);
+    let body = emit_premises(rest, rule_name, proof_trees);
+    let record_failure = emit_record_failure(rule_name, span);
 
     let expression = &scope.expression;
     let inside = &scope.inside;
@@ -999,8 +999,7 @@ fn emit_collect(collect: Collect, state: PremiseContext) -> TokenStream {
         Collect::Judgment {
             judgment_name,
             result_value,
-            label,
-        } => emit_collect_judgment(judgment_name, result_value, label),
+        } => emit_collect_judgment(judgment_name, result_value, state.rule_name),
         Collect::Scope {
             scope_proofs,
             with_var,
@@ -1020,9 +1019,12 @@ fn emit_collect(collect: Collect, state: PremiseContext) -> TokenStream {
     }
 }
 
-fn emit_collect_judgment(judgment_name: Ident, result_value: Expr, label: Label) -> TokenStream {
-    let rule_name = &label.name;
-    let span = label.name.span();
+fn emit_collect_judgment(
+    judgment_name: Ident,
+    result_value: Expr,
+    rule_name: &LitStr,
+) -> TokenStream {
+    let span = rule_name.span();
 
     let output = internal_ident("output");
     let child_proof_trees = internal_ident("child_proof_trees");

@@ -22,10 +22,10 @@ const STATE: LazyCell<PremiseContext> = LazyCell::new(|| {
         Span::mixed_site(),
     )));
 
-    let rule_label = Box::leak(Box::new(LitStr::new("test", Span::call_site())));
+    let rule_name = Box::leak(Box::new(LitStr::new("test", Span::call_site())));
 
     PremiseContext {
-        rule_label,
+        rule_name,
         span: Span::mixed_site(),
         proof_trees,
         commit_point: TokenStream::new(),
