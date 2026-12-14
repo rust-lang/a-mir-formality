@@ -30,23 +30,23 @@ fn parse_axiom() {
                 visibility: Visibility::Public(
                     Pub,
                 ),
-                name: Ident(
-                    foo,
-                ),
+                name: Ident {
+                    sym: foo,
+                },
                 arguments: [
                     Argument {
-                        name: Ident(
-                            program,
-                        ),
+                        name: Ident {
+                            sym: program,
+                        },
                         ty: Type::Path {
                             qself: None,
                             path: Path {
                                 leading_colon: None,
                                 segments: [
                                     PathSegment {
-                                        ident: Ident(
-                                            Program,
-                                        ),
+                                        ident: Ident {
+                                            sym: Program,
+                                        },
                                         arguments: PathArguments::None,
                                     },
                                 ],
@@ -54,18 +54,18 @@ fn parse_axiom() {
                         },
                     },
                     Argument {
-                        name: Ident(
-                            f,
-                        ),
+                        name: Ident {
+                            sym: f,
+                        },
                         ty: Type::Path {
                             qself: None,
                             path: Path {
                                 leading_colon: None,
                                 segments: [
                                     PathSegment {
-                                        ident: Ident(
-                                            Fn,
-                                        ),
+                                        ident: Ident {
+                                            sym: Fn,
+                                        },
                                         arguments: PathArguments::None,
                                     },
                                 ],
@@ -73,18 +73,18 @@ fn parse_axiom() {
                         },
                     },
                     Argument {
-                        name: Ident(
-                            crate_id,
-                        ),
+                        name: Ident {
+                            sym: crate_id,
+                        },
                         ty: Type::Path {
                             qself: None,
                             path: Path {
                                 leading_colon: None,
                                 segments: [
                                     PathSegment {
-                                        ident: Ident(
-                                            CrateId,
-                                        ),
+                                        ident: Ident {
+                                            sym: CrateId,
+                                        },
                                         arguments: PathArguments::None,
                                     },
                                 ],
@@ -100,22 +100,22 @@ fn parse_axiom() {
             body: JudgmentBody {
                 debug: Debug {
                     idents: [
-                        Ident(
-                            f,
-                        ),
-                        Ident(
-                            crate_id,
-                        ),
-                        Ident(
-                            program,
-                        ),
+                        Ident {
+                            sym: f,
+                        },
+                        Ident {
+                            sym: crate_id,
+                        },
+                        Ident {
+                            sym: program,
+                        },
                     ],
                 },
                 asserts: [],
                 trivials: [],
                 rules: [
                     Rule {
-                        span: Span,
+                        span: bytes(0..0),
                         premises: [],
                         label: Label {
                             name: LitStr {
@@ -123,18 +123,18 @@ fn parse_axiom() {
                             },
                         },
                         conclusion: Conclusion {
-                            name: Ident(
-                                foo,
-                            ),
+                            name: Ident {
+                                sym: foo,
+                            },
                             patterns: [
                                 Pattern {
                                     pattern: Pat::Ident {
                                         attrs: [],
                                         by_ref: None,
                                         mutability: None,
-                                        ident: Ident(
-                                            program,
-                                        ),
+                                        ident: Ident {
+                                            sym: program,
+                                        },
                                         subpat: None,
                                     },
                                 },
@@ -144,9 +144,9 @@ fn parse_axiom() {
                                         attrs: [],
                                         by_ref: None,
                                         mutability: None,
-                                        ident: Ident(
-                                            f,
-                                        ),
+                                        ident: Ident {
+                                            sym: f,
+                                        },
                                         subpat: None,
                                     },
                                 },
@@ -156,9 +156,9 @@ fn parse_axiom() {
                                         attrs: [],
                                         by_ref: None,
                                         mutability: None,
-                                        ident: Ident(
-                                            crate_id,
-                                        ),
+                                        ident: Ident {
+                                            sym: crate_id,
+                                        },
                                         subpat: None,
                                     },
                                 },
@@ -195,9 +195,9 @@ fn parse_assertion() {
                         leading_colon: None,
                         segments: [
                             PathSegment {
-                                ident: Ident(
-                                    f,
-                                ),
+                                ident: Ident {
+                                    sym: f,
+                                },
                                 arguments: PathArguments::None,
                             },
                         ],
@@ -213,9 +213,9 @@ fn parse_assertion() {
                         leading_colon: None,
                         segments: [
                             PathSegment {
-                                ident: Ident(
-                                    f,
-                                ),
+                                ident: Ident {
+                                    sym: f,
+                                },
                                 arguments: PathArguments::None,
                             },
                         ],
@@ -235,7 +235,7 @@ fn parse_trivials() {
     .unwrap();
     expect![[r#"
         Trivial {
-            span: Span,
+            span: bytes(0..0),
             hypothesis: Expr::Path {
                 attrs: [],
                 qself: None,
@@ -243,9 +243,9 @@ fn parse_trivials() {
                     leading_colon: None,
                     segments: [
                         PathSegment {
-                            ident: Ident(
-                                f,
-                            ),
+                            ident: Ident {
+                                sym: f,
+                            },
                             arguments: PathArguments::None,
                         },
                     ],
@@ -280,9 +280,9 @@ fn parse_if() {
                                 leading_colon: None,
                                 segments: [
                                     PathSegment {
-                                        ident: Ident(
-                                            f,
-                                        ),
+                                        ident: Ident {
+                                            sym: f,
+                                        },
                                         arguments: PathArguments::None,
                                     },
                                 ],
@@ -300,7 +300,7 @@ fn parse_if() {
                     },
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
@@ -323,7 +323,7 @@ fn parse_fail() {
                     expressions: [],
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
@@ -351,9 +351,9 @@ fn parse_fail_with_expr() {
                                 leading_colon: None,
                                 segments: [
                                     PathSegment {
-                                        ident: Ident(
-                                            f,
-                                        ),
+                                        ident: Ident {
+                                            sym: f,
+                                        },
                                         arguments: PathArguments::None,
                                     },
                                 ],
@@ -362,7 +362,7 @@ fn parse_fail_with_expr() {
                     ],
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
@@ -388,9 +388,9 @@ fn parse_implication() {
                                 leading_colon: None,
                                 segments: [
                                     PathSegment {
-                                        ident: Ident(
-                                            check_fn,
-                                        ),
+                                        ident: Ident {
+                                            sym: check_fn,
+                                        },
                                         arguments: PathArguments::None,
                                     },
                                 ],
@@ -405,9 +405,9 @@ fn parse_implication() {
                                     leading_colon: None,
                                     segments: [
                                         PathSegment {
-                                            ident: Ident(
-                                                program,
-                                            ),
+                                            ident: Ident {
+                                                sym: program,
+                                            },
                                             arguments: PathArguments::None,
                                         },
                                     ],
@@ -423,16 +423,16 @@ fn parse_implication() {
                                         leading_colon: None,
                                         segments: [
                                             PathSegment {
-                                                ident: Ident(
-                                                    Env,
-                                                ),
+                                                ident: Ident {
+                                                    sym: Env,
+                                                },
                                                 arguments: PathArguments::None,
                                             },
                                             PathSep,
                                             PathSegment {
-                                                ident: Ident(
-                                                    default,
-                                                ),
+                                                ident: Ident {
+                                                    sym: default,
+                                                },
                                                 arguments: PathArguments::None,
                                             },
                                         ],
@@ -451,16 +451,16 @@ fn parse_implication() {
                                         leading_colon: None,
                                         segments: [
                                             PathSegment {
-                                                ident: Ident(
-                                                    Predicates,
-                                                ),
+                                                ident: Ident {
+                                                    sym: Predicates,
+                                                },
                                                 arguments: PathArguments::None,
                                             },
                                             PathSep,
                                             PathSegment {
-                                                ident: Ident(
-                                                    t,
-                                                ),
+                                                ident: Ident {
+                                                    sym: t,
+                                                },
                                                 arguments: PathArguments::None,
                                             },
                                         ],
@@ -477,9 +477,9 @@ fn parse_implication() {
                                     leading_colon: None,
                                     segments: [
                                         PathSegment {
-                                            ident: Ident(
-                                                f,
-                                            ),
+                                            ident: Ident {
+                                                sym: f,
+                                            },
                                             arguments: PathArguments::None,
                                         },
                                     ],
@@ -493,9 +493,9 @@ fn parse_implication() {
                                     leading_colon: None,
                                     segments: [
                                         PathSegment {
-                                            ident: Ident(
-                                                crate_id,
-                                            ),
+                                            ident: Ident {
+                                                sym: crate_id,
+                                            },
                                             arguments: PathArguments::None,
                                         },
                                     ],
@@ -510,7 +510,7 @@ fn parse_implication() {
                     },
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
@@ -531,9 +531,9 @@ fn parse_in() {
                         attrs: [],
                         by_ref: None,
                         mutability: None,
-                        ident: Ident(
-                            wc,
-                        ),
+                        ident: Ident {
+                            sym: wc,
+                        },
                         subpat: None,
                     },
                     expression: Expr::MethodCall {
@@ -551,9 +551,9 @@ fn parse_in() {
                                             leading_colon: None,
                                             segments: [
                                                 PathSegment {
-                                                    ident: Ident(
-                                                        a,
-                                                    ),
+                                                    ident: Ident {
+                                                        sym: a,
+                                                    },
                                                     arguments: PathArguments::None,
                                                 },
                                             ],
@@ -561,23 +561,23 @@ fn parse_in() {
                                     },
                                     dot_token: Dot,
                                     member: Member::Named(
-                                        Ident(
-                                            where_clauses,
-                                        ),
+                                        Ident {
+                                            sym: where_clauses,
+                                        },
                                     ),
                                 },
                                 dot_token: Dot,
-                                method: Ident(
-                                    iter,
-                                ),
+                                method: Ident {
+                                    sym: iter,
+                                },
                                 turbofish: None,
                                 paren_token: Paren,
                                 args: [],
                             },
                             dot_token: Dot,
-                            method: Ident(
-                                chain,
-                            ),
+                            method: Ident {
+                                sym: chain,
+                            },
                             turbofish: None,
                             paren_token: Paren,
                             args: [
@@ -594,9 +594,9 @@ fn parse_in() {
                                                 leading_colon: None,
                                                 segments: [
                                                     PathSegment {
-                                                        ident: Ident(
-                                                            b,
-                                                        ),
+                                                        ident: Ident {
+                                                            sym: b,
+                                                        },
                                                         arguments: PathArguments::None,
                                                     },
                                                 ],
@@ -604,18 +604,18 @@ fn parse_in() {
                                         },
                                         dot_token: Dot,
                                         member: Member::Named(
-                                            Ident(
-                                                where_clauses,
-                                            ),
+                                            Ident {
+                                                sym: where_clauses,
+                                            },
                                         ),
                                     },
                                 },
                             ],
                         },
                         dot_token: Dot,
-                        method: Ident(
-                            flat_map,
-                        ),
+                        method: Ident {
+                            sym: flat_map,
+                        },
                         turbofish: None,
                         paren_token: Paren,
                         args: [
@@ -632,9 +632,9 @@ fn parse_in() {
                                         attrs: [],
                                         by_ref: None,
                                         mutability: None,
-                                        ident: Ident(
-                                            wc,
-                                        ),
+                                        ident: Ident {
+                                            sym: wc,
+                                        },
                                         subpat: None,
                                     },
                                 ],
@@ -649,18 +649,18 @@ fn parse_in() {
                                             leading_colon: None,
                                             segments: [
                                                 PathSegment {
-                                                    ident: Ident(
-                                                        wc,
-                                                    ),
+                                                    ident: Ident {
+                                                        sym: wc,
+                                                    },
                                                     arguments: PathArguments::None,
                                                 },
                                             ],
                                         },
                                     },
                                     dot_token: Dot,
-                                    method: Ident(
-                                        invert,
-                                    ),
+                                    method: Ident {
+                                        sym: invert,
+                                    },
                                     turbofish: None,
                                     paren_token: Paren,
                                     args: [],
@@ -670,7 +670,7 @@ fn parse_in() {
                     },
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
@@ -696,9 +696,9 @@ fn parse_let() {
                                     attrs: [],
                                     by_ref: None,
                                     mutability: None,
-                                    ident: Ident(
-                                        env,
-                                    ),
+                                    ident: Ident {
+                                        sym: env,
+                                    },
                                     subpat: None,
                                 },
                                 Comma,
@@ -706,9 +706,9 @@ fn parse_let() {
                                     attrs: [],
                                     by_ref: None,
                                     mutability: None,
-                                    ident: Ident(
-                                        a,
-                                    ),
+                                    ident: Ident {
+                                        sym: a,
+                                    },
                                     subpat: None,
                                 },
                             ],
@@ -725,16 +725,16 @@ fn parse_let() {
                                     leading_colon: None,
                                     segments: [
                                         PathSegment {
-                                            ident: Ident(
-                                                Env,
-                                            ),
+                                            ident: Ident {
+                                                sym: Env,
+                                            },
                                             arguments: PathArguments::None,
                                         },
                                         PathSep,
                                         PathSegment {
-                                            ident: Ident(
-                                                default,
-                                            ),
+                                            ident: Ident {
+                                                sym: default,
+                                            },
                                             arguments: PathArguments::None,
                                         },
                                     ],
@@ -744,9 +744,9 @@ fn parse_let() {
                             args: [],
                         },
                         dot_token: Dot,
-                        method: Ident(
-                            instantiate_universally,
-                        ),
+                        method: Ident {
+                            sym: instantiate_universally,
+                        },
                         turbofish: None,
                         paren_token: Paren,
                         args: [
@@ -763,9 +763,9 @@ fn parse_let() {
                                             leading_colon: None,
                                             segments: [
                                                 PathSegment {
-                                                    ident: Ident(
-                                                        impl_a,
-                                                    ),
+                                                    ident: Ident {
+                                                        sym: impl_a,
+                                                    },
                                                     arguments: PathArguments::None,
                                                 },
                                             ],
@@ -773,9 +773,9 @@ fn parse_let() {
                                     },
                                     dot_token: Dot,
                                     member: Member::Named(
-                                        Ident(
-                                            binder,
-                                        ),
+                                        Ident {
+                                            sym: binder,
+                                        },
                                     ),
                                 },
                             },
@@ -783,7 +783,7 @@ fn parse_let() {
                     },
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
@@ -801,9 +801,9 @@ fn parse_for_all() {
         Premise {
             kind: ForAll(
                 ForAll {
-                    identifier: Ident(
-                        field,
-                    ),
+                    identifier: Ident {
+                        sym: field,
+                    },
                     collection: Expr::Path {
                         attrs: [],
                         qself: None,
@@ -811,9 +811,9 @@ fn parse_for_all() {
                             leading_colon: None,
                             segments: [
                                 PathSegment {
-                                    ident: Ident(
-                                        fields,
-                                    ),
+                                    ident: Ident {
+                                        sym: fields,
+                                    },
                                     arguments: PathArguments::None,
                                 },
                             ],
@@ -832,9 +832,9 @@ fn parse_for_all() {
                                                 leading_colon: None,
                                                 segments: [
                                                     PathSegment {
-                                                        ident: Ident(
-                                                            Field,
-                                                        ),
+                                                        ident: Ident {
+                                                            sym: Field,
+                                                        },
                                                         arguments: PathArguments::None,
                                                     },
                                                 ],
@@ -844,18 +844,18 @@ fn parse_for_all() {
                                                 FieldPat {
                                                     attrs: [],
                                                     member: Member::Named(
-                                                        Ident(
-                                                            ty,
-                                                        ),
+                                                        Ident {
+                                                            sym: ty,
+                                                        },
                                                     ),
                                                     colon_token: None,
                                                     pat: Pat::Ident {
                                                         attrs: [],
                                                         by_ref: None,
                                                         mutability: None,
-                                                        ident: Ident(
-                                                            ty,
-                                                        ),
+                                                        ident: Ident {
+                                                            sym: ty,
+                                                        },
                                                         subpat: None,
                                                     },
                                                 },
@@ -876,9 +876,9 @@ fn parse_for_all() {
                                             leading_colon: None,
                                             segments: [
                                                 PathSegment {
-                                                    ident: Ident(
-                                                        field,
-                                                    ),
+                                                    ident: Ident {
+                                                        sym: field,
+                                                    },
                                                     arguments: PathArguments::None,
                                                 },
                                             ],
@@ -886,13 +886,13 @@ fn parse_for_all() {
                                     },
                                 },
                             ),
-                            span: Span,
+                            span: bytes(0..0),
                             commit_point: None,
                         },
                     ],
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
@@ -910,9 +910,9 @@ fn parse_for_all_with_state() {
         Premise {
             kind: ForAll(
                 ForAll {
-                    identifier: Ident(
-                        field,
-                    ),
+                    identifier: Ident {
+                        sym: field,
+                    },
                     collection: Expr::Path {
                         attrs: [],
                         qself: None,
@@ -920,18 +920,18 @@ fn parse_for_all_with_state() {
                             leading_colon: None,
                             segments: [
                                 PathSegment {
-                                    ident: Ident(
-                                        fields,
-                                    ),
+                                    ident: Ident {
+                                        sym: fields,
+                                    },
                                     arguments: PathArguments::None,
                                 },
                             ],
                         },
                     },
                     state: [
-                        Ident(
-                            state,
-                        ),
+                        Ident {
+                            sym: state,
+                        },
                     ],
                     body: [
                         Premise {
@@ -945,9 +945,9 @@ fn parse_for_all_with_state() {
                                                 leading_colon: None,
                                                 segments: [
                                                     PathSegment {
-                                                        ident: Ident(
-                                                            Field,
-                                                        ),
+                                                        ident: Ident {
+                                                            sym: Field,
+                                                        },
                                                         arguments: PathArguments::None,
                                                     },
                                                 ],
@@ -957,18 +957,18 @@ fn parse_for_all_with_state() {
                                                 FieldPat {
                                                     attrs: [],
                                                     member: Member::Named(
-                                                        Ident(
-                                                            ty,
-                                                        ),
+                                                        Ident {
+                                                            sym: ty,
+                                                        },
                                                     ),
                                                     colon_token: None,
                                                     pat: Pat::Ident {
                                                         attrs: [],
                                                         by_ref: None,
                                                         mutability: None,
-                                                        ident: Ident(
-                                                            ty,
-                                                        ),
+                                                        ident: Ident {
+                                                            sym: ty,
+                                                        },
                                                         subpat: None,
                                                     },
                                                 },
@@ -989,9 +989,9 @@ fn parse_for_all_with_state() {
                                             leading_colon: None,
                                             segments: [
                                                 PathSegment {
-                                                    ident: Ident(
-                                                        field,
-                                                    ),
+                                                    ident: Ident {
+                                                        sym: field,
+                                                    },
                                                     arguments: PathArguments::None,
                                                 },
                                             ],
@@ -999,13 +999,13 @@ fn parse_for_all_with_state() {
                                     },
                                 },
                             ),
-                            span: Span,
+                            span: bytes(0..0),
                             commit_point: None,
                         },
                     ],
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
@@ -1029,16 +1029,16 @@ fn parse_if_let() {
                             leading_colon: None,
                             segments: [
                                 PathSegment {
-                                    ident: Ident(
-                                        PlaceExpr,
-                                    ),
+                                    ident: Ident {
+                                        sym: PlaceExpr,
+                                    },
                                     arguments: PathArguments::None,
                                 },
                                 PathSep,
                                 PathSegment {
-                                    ident: Ident(
-                                        Var,
-                                    ),
+                                    ident: Ident {
+                                        sym: Var,
+                                    },
                                     arguments: PathArguments::None,
                                 },
                             ],
@@ -1049,9 +1049,9 @@ fn parse_if_let() {
                                 attrs: [],
                                 by_ref: None,
                                 mutability: None,
-                                ident: Ident(
-                                    id,
-                                ),
+                                ident: Ident {
+                                    sym: id,
+                                },
                                 subpat: None,
                             },
                         ],
@@ -1063,9 +1063,9 @@ fn parse_if_let() {
                             leading_colon: None,
                             segments: [
                                 PathSegment {
-                                    ident: Ident(
-                                        place,
-                                    ),
+                                    ident: Ident {
+                                        sym: place,
+                                    },
                                     arguments: PathArguments::None,
                                 },
                             ],
@@ -1073,7 +1073,7 @@ fn parse_if_let() {
                     },
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
@@ -1091,9 +1091,9 @@ fn parse_comprehension_expression() {
             kind: Comprehension(
                 Comprehesion {
                     binding: Identifier {
-                        identifier: Ident(
-                            expected_names,
-                        ),
+                        identifier: Ident {
+                            sym: expected_names,
+                        },
                         ty: Some(
                             Type::Path {
                                 qself: None,
@@ -1101,9 +1101,9 @@ fn parse_comprehension_expression() {
                                     leading_colon: None,
                                     segments: [
                                         PathSegment {
-                                            ident: Ident(
-                                                Set,
-                                            ),
+                                            ident: Ident {
+                                                sym: Set,
+                                            },
                                             arguments: PathArguments::AngleBracketed {
                                                 colon2_token: None,
                                                 lt_token: Lt,
@@ -1115,9 +1115,9 @@ fn parse_comprehension_expression() {
                                                                 leading_colon: None,
                                                                 segments: [
                                                                     PathSegment {
-                                                                        ident: Ident(
-                                                                            FieldName,
-                                                                        ),
+                                                                        ident: Ident {
+                                                                            sym: FieldName,
+                                                                        },
                                                                         arguments: PathArguments::None,
                                                                     },
                                                                 ],
@@ -1133,9 +1133,9 @@ fn parse_comprehension_expression() {
                             },
                         ),
                     },
-                    loop_var: Ident(
-                        field,
-                    ),
+                    loop_var: Ident {
+                        sym: field,
+                    },
                     collection: Expr::Path {
                         attrs: [],
                         qself: None,
@@ -1143,9 +1143,9 @@ fn parse_comprehension_expression() {
                             leading_colon: None,
                             segments: [
                                 PathSegment {
-                                    ident: Ident(
-                                        fields,
-                                    ),
+                                    ident: Ident {
+                                        sym: fields,
+                                    },
                                     arguments: PathArguments::None,
                                 },
                             ],
@@ -1162,9 +1162,9 @@ fn parse_comprehension_expression() {
                                     leading_colon: None,
                                     segments: [
                                         PathSegment {
-                                            ident: Ident(
-                                                field,
-                                            ),
+                                            ident: Ident {
+                                                sym: field,
+                                            },
                                             arguments: PathArguments::None,
                                         },
                                     ],
@@ -1172,15 +1172,15 @@ fn parse_comprehension_expression() {
                             },
                             dot_token: Dot,
                             member: Member::Named(
-                                Ident(
-                                    name,
-                                ),
+                                Ident {
+                                    sym: name,
+                                },
                             ),
                         },
                     },
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
@@ -1200,9 +1200,9 @@ fn parse_comprehension_with_premises() {
             kind: Comprehension(
                 Comprehesion {
                     binding: Identifier {
-                        identifier: Ident(
-                            expected_names,
-                        ),
+                        identifier: Ident {
+                            sym: expected_names,
+                        },
                         ty: Some(
                             Type::Path {
                                 qself: None,
@@ -1210,9 +1210,9 @@ fn parse_comprehension_with_premises() {
                                     leading_colon: None,
                                     segments: [
                                         PathSegment {
-                                            ident: Ident(
-                                                Set,
-                                            ),
+                                            ident: Ident {
+                                                sym: Set,
+                                            },
                                             arguments: PathArguments::AngleBracketed {
                                                 colon2_token: None,
                                                 lt_token: Lt,
@@ -1224,9 +1224,9 @@ fn parse_comprehension_with_premises() {
                                                                 leading_colon: None,
                                                                 segments: [
                                                                     PathSegment {
-                                                                        ident: Ident(
-                                                                            u32,
-                                                                        ),
+                                                                        ident: Ident {
+                                                                            sym: u32,
+                                                                        },
                                                                         arguments: PathArguments::None,
                                                                     },
                                                                 ],
@@ -1242,9 +1242,9 @@ fn parse_comprehension_with_premises() {
                             },
                         ),
                     },
-                    loop_var: Ident(
-                        field,
-                    ),
+                    loop_var: Ident {
+                        sym: field,
+                    },
                     collection: Expr::Path {
                         attrs: [],
                         qself: None,
@@ -1252,9 +1252,9 @@ fn parse_comprehension_with_premises() {
                             leading_colon: None,
                             segments: [
                                 PathSegment {
-                                    ident: Ident(
-                                        fields,
-                                    ),
+                                    ident: Ident {
+                                        sym: fields,
+                                    },
                                     arguments: PathArguments::None,
                                 },
                             ],
@@ -1274,9 +1274,9 @@ fn parse_comprehension_with_premises() {
                                                     leading_colon: None,
                                                     segments: [
                                                         PathSegment {
-                                                            ident: Ident(
-                                                                expected_field_name,
-                                                            ),
+                                                            ident: Ident {
+                                                                sym: expected_field_name,
+                                                            },
                                                             arguments: PathArguments::None,
                                                         },
                                                     ],
@@ -1291,9 +1291,9 @@ fn parse_comprehension_with_premises() {
                                                         leading_colon: None,
                                                         segments: [
                                                             PathSegment {
-                                                                ident: Ident(
-                                                                    field,
-                                                                ),
+                                                                ident: Ident {
+                                                                    sym: field,
+                                                                },
                                                                 arguments: PathArguments::None,
                                                             },
                                                         ],
@@ -1309,9 +1309,9 @@ fn parse_comprehension_with_premises() {
                                                     attrs: [],
                                                     by_ref: None,
                                                     mutability: None,
-                                                    ident: Ident(
-                                                        a,
-                                                    ),
+                                                    ident: Ident {
+                                                        sym: a,
+                                                    },
                                                     subpat: None,
                                                 },
                                                 Comma,
@@ -1323,7 +1323,7 @@ fn parse_comprehension_with_premises() {
                                         },
                                     },
                                 ),
-                                span: Span,
+                                span: bytes(0..0),
                                 commit_point: None,
                             },
                         ],
@@ -1334,9 +1334,9 @@ fn parse_comprehension_with_premises() {
                                 leading_colon: None,
                                 segments: [
                                     PathSegment {
-                                        ident: Ident(
-                                            a,
-                                        ),
+                                        ident: Ident {
+                                            sym: a,
+                                        },
                                         arguments: PathArguments::None,
                                     },
                                 ],
@@ -1345,7 +1345,7 @@ fn parse_comprehension_with_premises() {
                     },
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
@@ -1366,9 +1366,9 @@ fn parse_comprehension_with_premises2() {
             kind: Comprehension(
                 Comprehesion {
                     binding: Identifier {
-                        identifier: Ident(
-                            expected_names,
-                        ),
+                        identifier: Ident {
+                            sym: expected_names,
+                        },
                         ty: Some(
                             Type::Path {
                                 qself: None,
@@ -1376,9 +1376,9 @@ fn parse_comprehension_with_premises2() {
                                     leading_colon: None,
                                     segments: [
                                         PathSegment {
-                                            ident: Ident(
-                                                Set,
-                                            ),
+                                            ident: Ident {
+                                                sym: Set,
+                                            },
                                             arguments: PathArguments::AngleBracketed {
                                                 colon2_token: None,
                                                 lt_token: Lt,
@@ -1390,9 +1390,9 @@ fn parse_comprehension_with_premises2() {
                                                                 leading_colon: None,
                                                                 segments: [
                                                                     PathSegment {
-                                                                        ident: Ident(
-                                                                            u32,
-                                                                        ),
+                                                                        ident: Ident {
+                                                                            sym: u32,
+                                                                        },
                                                                         arguments: PathArguments::None,
                                                                     },
                                                                 ],
@@ -1408,9 +1408,9 @@ fn parse_comprehension_with_premises2() {
                             },
                         ),
                     },
-                    loop_var: Ident(
-                        field,
-                    ),
+                    loop_var: Ident {
+                        sym: field,
+                    },
                     collection: Expr::Path {
                         attrs: [],
                         qself: None,
@@ -1418,9 +1418,9 @@ fn parse_comprehension_with_premises2() {
                             leading_colon: None,
                             segments: [
                                 PathSegment {
-                                    ident: Ident(
-                                        fields,
-                                    ),
+                                    ident: Ident {
+                                        sym: fields,
+                                    },
                                     arguments: PathArguments::None,
                                 },
                             ],
@@ -1440,9 +1440,9 @@ fn parse_comprehension_with_premises2() {
                                                     leading_colon: None,
                                                     segments: [
                                                         PathSegment {
-                                                            ident: Ident(
-                                                                expected_field_name,
-                                                            ),
+                                                            ident: Ident {
+                                                                sym: expected_field_name,
+                                                            },
                                                             arguments: PathArguments::None,
                                                         },
                                                     ],
@@ -1457,9 +1457,9 @@ fn parse_comprehension_with_premises2() {
                                                         leading_colon: None,
                                                         segments: [
                                                             PathSegment {
-                                                                ident: Ident(
-                                                                    field,
-                                                                ),
+                                                                ident: Ident {
+                                                                    sym: field,
+                                                                },
                                                                 arguments: PathArguments::None,
                                                             },
                                                         ],
@@ -1475,9 +1475,9 @@ fn parse_comprehension_with_premises2() {
                                                     attrs: [],
                                                     by_ref: None,
                                                     mutability: None,
-                                                    ident: Ident(
-                                                        a,
-                                                    ),
+                                                    ident: Ident {
+                                                        sym: a,
+                                                    },
                                                     subpat: None,
                                                 },
                                                 Comma,
@@ -1489,7 +1489,7 @@ fn parse_comprehension_with_premises2() {
                                         },
                                     },
                                 ),
-                                span: Span,
+                                span: bytes(0..0),
                                 commit_point: None,
                             },
                             Premise {
@@ -1504,9 +1504,9 @@ fn parse_comprehension_with_premises2() {
                                                     leading_colon: None,
                                                     segments: [
                                                         PathSegment {
-                                                            ident: Ident(
-                                                                a,
-                                                            ),
+                                                            ident: Ident {
+                                                                sym: a,
+                                                            },
                                                             arguments: PathArguments::None,
                                                         },
                                                     ],
@@ -1524,7 +1524,7 @@ fn parse_comprehension_with_premises2() {
                                         },
                                     },
                                 ),
-                                span: Span,
+                                span: bytes(0..0),
                                 commit_point: None,
                             },
                         ],
@@ -1535,9 +1535,9 @@ fn parse_comprehension_with_premises2() {
                                 leading_colon: None,
                                 segments: [
                                     PathSegment {
-                                        ident: Ident(
-                                            a,
-                                        ),
+                                        ident: Ident {
+                                            sym: a,
+                                        },
                                         arguments: PathArguments::None,
                                     },
                                 ],
@@ -1546,7 +1546,7 @@ fn parse_comprehension_with_premises2() {
                     },
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
@@ -1616,9 +1616,9 @@ fn parse_scope_with_empty_state() {
                                 leading_colon: None,
                                 segments: [
                                     PathSegment {
-                                        ident: Ident(
-                                            enter_universally,
-                                        ),
+                                        ident: Ident {
+                                            sym: enter_universally,
+                                        },
                                         arguments: PathArguments::None,
                                     },
                                 ],
@@ -1633,9 +1633,9 @@ fn parse_scope_with_empty_state() {
                                     leading_colon: None,
                                     segments: [
                                         PathSegment {
-                                            ident: Ident(
-                                                env,
-                                            ),
+                                            ident: Ident {
+                                                sym: env,
+                                            },
                                             arguments: PathArguments::None,
                                         },
                                     ],
@@ -1655,9 +1655,9 @@ fn parse_scope_with_empty_state() {
                                             leading_colon: None,
                                             segments: [
                                                 PathSegment {
-                                                    ident: Ident(
-                                                        binder,
-                                                    ),
+                                                    ident: Ident {
+                                                        sym: binder,
+                                                    },
                                                     arguments: PathArguments::None,
                                                 },
                                             ],
@@ -1665,9 +1665,9 @@ fn parse_scope_with_empty_state() {
                                     },
                                     dot_token: Dot,
                                     member: Member::Named(
-                                        Ident(
-                                            explicit_binder,
-                                        ),
+                                        Ident {
+                                            sym: explicit_binder,
+                                        },
                                     ),
                                 },
                             },
@@ -1681,9 +1681,9 @@ fn parse_scope_with_empty_state() {
                                 attrs: [],
                                 by_ref: None,
                                 mutability: None,
-                                ident: Ident(
-                                    env,
-                                ),
+                                ident: Ident {
+                                    sym: env,
+                                },
                                 subpat: None,
                             },
                             Comma,
@@ -1694,9 +1694,9 @@ fn parse_scope_with_empty_state() {
                                     leading_colon: None,
                                     segments: [
                                         PathSegment {
-                                            ident: Ident(
-                                                TraitBoundData,
-                                            ),
+                                            ident: Ident {
+                                                sym: TraitBoundData,
+                                            },
                                             arguments: PathArguments::None,
                                         },
                                     ],
@@ -1706,18 +1706,18 @@ fn parse_scope_with_empty_state() {
                                     FieldPat {
                                         attrs: [],
                                         member: Member::Named(
-                                            Ident(
-                                                where_clauses,
-                                            ),
+                                            Ident {
+                                                sym: where_clauses,
+                                            },
                                         ),
                                         colon_token: None,
                                         pat: Pat::Ident {
                                             attrs: [],
                                             by_ref: None,
                                             mutability: None,
-                                            ident: Ident(
-                                                where_clauses,
-                                            ),
+                                            ident: Ident {
+                                                sym: where_clauses,
+                                            },
                                             subpat: None,
                                         },
                                     },
@@ -1725,18 +1725,18 @@ fn parse_scope_with_empty_state() {
                                     FieldPat {
                                         attrs: [],
                                         member: Member::Named(
-                                            Ident(
-                                                trait_items,
-                                            ),
+                                            Ident {
+                                                sym: trait_items,
+                                            },
                                         ),
                                         colon_token: None,
                                         pat: Pat::Ident {
                                             attrs: [],
                                             by_ref: None,
                                             mutability: None,
-                                            ident: Ident(
-                                                trait_items,
-                                            ),
+                                            ident: Ident {
+                                                sym: trait_items,
+                                            },
                                             subpat: None,
                                         },
                                     },
@@ -1749,7 +1749,7 @@ fn parse_scope_with_empty_state() {
                     body: [],
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
@@ -1774,9 +1774,9 @@ fn parse_scope_with_state() {
                                 leading_colon: None,
                                 segments: [
                                     PathSegment {
-                                        ident: Ident(
-                                            enter_universally,
-                                        ),
+                                        ident: Ident {
+                                            sym: enter_universally,
+                                        },
                                         arguments: PathArguments::None,
                                     },
                                 ],
@@ -1791,9 +1791,9 @@ fn parse_scope_with_state() {
                                     leading_colon: None,
                                     segments: [
                                         PathSegment {
-                                            ident: Ident(
-                                                env,
-                                            ),
+                                            ident: Ident {
+                                                sym: env,
+                                            },
                                             arguments: PathArguments::None,
                                         },
                                     ],
@@ -1813,9 +1813,9 @@ fn parse_scope_with_state() {
                                             leading_colon: None,
                                             segments: [
                                                 PathSegment {
-                                                    ident: Ident(
-                                                        binder,
-                                                    ),
+                                                    ident: Ident {
+                                                        sym: binder,
+                                                    },
                                                     arguments: PathArguments::None,
                                                 },
                                             ],
@@ -1823,9 +1823,9 @@ fn parse_scope_with_state() {
                                     },
                                     dot_token: Dot,
                                     member: Member::Named(
-                                        Ident(
-                                            explicit_binder,
-                                        ),
+                                        Ident {
+                                            sym: explicit_binder,
+                                        },
                                     ),
                                 },
                             },
@@ -1839,9 +1839,9 @@ fn parse_scope_with_state() {
                                 attrs: [],
                                 by_ref: None,
                                 mutability: None,
-                                ident: Ident(
-                                    env,
-                                ),
+                                ident: Ident {
+                                    sym: env,
+                                },
                                 subpat: None,
                             },
                             Comma,
@@ -1852,9 +1852,9 @@ fn parse_scope_with_state() {
                                     leading_colon: None,
                                     segments: [
                                         PathSegment {
-                                            ident: Ident(
-                                                TraitBoundData,
-                                            ),
+                                            ident: Ident {
+                                                sym: TraitBoundData,
+                                            },
                                             arguments: PathArguments::None,
                                         },
                                     ],
@@ -1864,18 +1864,18 @@ fn parse_scope_with_state() {
                                     FieldPat {
                                         attrs: [],
                                         member: Member::Named(
-                                            Ident(
-                                                where_clauses,
-                                            ),
+                                            Ident {
+                                                sym: where_clauses,
+                                            },
                                         ),
                                         colon_token: None,
                                         pat: Pat::Ident {
                                             attrs: [],
                                             by_ref: None,
                                             mutability: None,
-                                            ident: Ident(
-                                                where_clauses,
-                                            ),
+                                            ident: Ident {
+                                                sym: where_clauses,
+                                            },
                                             subpat: None,
                                         },
                                     },
@@ -1883,18 +1883,18 @@ fn parse_scope_with_state() {
                                     FieldPat {
                                         attrs: [],
                                         member: Member::Named(
-                                            Ident(
-                                                trait_items,
-                                            ),
+                                            Ident {
+                                                sym: trait_items,
+                                            },
                                         ),
                                         colon_token: None,
                                         pat: Pat::Ident {
                                             attrs: [],
                                             by_ref: None,
                                             mutability: None,
-                                            ident: Ident(
-                                                trait_items,
-                                            ),
+                                            ident: Ident {
+                                                sym: trait_items,
+                                            },
                                             subpat: None,
                                         },
                                     },
@@ -1904,14 +1904,14 @@ fn parse_scope_with_state() {
                         ],
                     },
                     state: [
-                        Ident(
-                            a_vec,
-                        ),
+                        Ident {
+                            sym: a_vec,
+                        },
                     ],
                     body: [],
                 },
             ),
-            span: Span,
+            span: bytes(0..0),
             commit_point: None,
         }
     "#]]
