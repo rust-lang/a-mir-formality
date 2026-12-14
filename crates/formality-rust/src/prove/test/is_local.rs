@@ -12,9 +12,9 @@ fn test_forall_not_local() {
         crates/formality-rust/src/prove/prove_normalize.rs:22:1: no applicable rules for prove_normalize { p: !ty_1, assumptions: {}, env: Env { variables: [!ty_1], bias: Soundness, pending: [], allow_pending_outlives: false } }
 
         the rule "local trait" at (is_local.rs) failed because
-          condition evaluated to false: `decls.is_local_trait_id(&goal.trait_id)`
+          condition evaluated to false: `decls.is_local_trait_id(& goal.trait_id)`
             decls = program([], 222)
-            &goal.trait_id = Debug"#]]);
+            & goal.trait_id = Debug"#]]);
 }
 
 #[test]

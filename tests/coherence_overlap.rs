@@ -69,7 +69,7 @@ fn test_overlap_normalize_alias_to_LocalType() {
                                       the rule "assumption" at (prove_predicate.rs) failed because
                                         crates/formality-rust/src/prove/prove_via.rs:9:1: judgment had no applicable rules: `prove_via { goal: ! Iterator(!ty_0), via: Iterator(!ty_0), assumptions: {!ty_0 = <LocalType as Mirror>::T, Iterator(!ty_0)}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: false } }`
                                       the rule "negative impl" at (prove_predicate.rs) failed because
-                                        expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+                                        expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
                           the rule "not goal" at (coherence.rs) failed because
                             failed to prove {!ty_1 = <LocalType as Mirror>::T, Iterator(!ty_1)} given {}, got [Constraints { env: Env { variables: [!ty_1], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
                           the rule "same impl" at (coherence.rs) failed because
@@ -139,7 +139,7 @@ fn test_overlap_alias_not_normalizable() {
                                   the rule "assumption" at (prove_predicate.rs) failed because
                                     crates/formality-rust/src/prove/prove_via.rs:9:1: judgment had no applicable rules: `prove_via { goal: ! Iterator(!ty_0), via: Mirror(!ty_1), assumptions: {!ty_0 = <!ty_1 as Mirror>::T, Iterator(!ty_0), Mirror(!ty_1)}, env: Env { variables: [!ty_0, !ty_1], bias: Soundness, pending: [], allow_pending_outlives: false } }`
                                   the rule "negative impl" at (prove_predicate.rs) failed because
-                                    expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+                                    expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
                       the rule "inverted" at (coherence.rs) failed because
                         judgment `prove { goal: {! Mirror(!ty_1)}, assumptions: {!ty_0 = <!ty_1 as Mirror>::T, Iterator(!ty_0), Mirror(!ty_1)}, env: Env { variables: [!ty_0, !ty_1], bias: Soundness, pending: [], allow_pending_outlives: false }, decls: program([crate core { trait Iterator <ty> { } trait Mirror <ty> { type T : [] ; } impl <ty> Mirror for ^ty0_0 { type T = ^ty1_0 ; } struct LocalType { } trait LocalTrait <ty> { } impl <ty> LocalTrait for ^ty0_0 where ^ty0_0 : Iterator { } impl <ty> LocalTrait for <^ty0_0 as Mirror>::T where ^ty0_0 : Mirror { } }], 222) }` failed at the following rule(s):
                           failed at (function.rs) because
@@ -153,7 +153,7 @@ fn test_overlap_alias_not_normalizable() {
                                   the rule "assumption" at (prove_predicate.rs) failed because
                                     crates/formality-rust/src/prove/prove_via.rs:9:1: judgment had no applicable rules: `prove_via { goal: ! Mirror(!ty_1), via: Mirror(!ty_1), assumptions: {!ty_0 = <!ty_1 as Mirror>::T, Iterator(!ty_0), Mirror(!ty_1)}, env: Env { variables: [!ty_0, !ty_1], bias: Soundness, pending: [], allow_pending_outlives: false } }`
                                   the rule "negative impl" at (prove_predicate.rs) failed because
-                                    expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+                                    expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
                       the rule "not goal" at (coherence.rs) failed because
                         failed to prove {!ty_1 = <!ty_2 as Mirror>::T, Iterator(!ty_1), Mirror(!ty_2)} given {}, got [Constraints { env: Env { variables: [!ty_1, !ty_2], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
                       the rule "same impl" at (coherence.rs) failed because
@@ -186,7 +186,7 @@ fn test_overlap_alias_not_normalizable() {
                                   the rule "assumption" at (prove_predicate.rs) failed because
                                     crates/formality-rust/src/prove/prove_via.rs:9:1: judgment had no applicable rules: `prove_via { goal: ! Iterator(!ty_0), via: Mirror(!ty_1), assumptions: {!ty_0 = <!ty_1 as Mirror>::T, Iterator(!ty_0), Mirror(!ty_1)}, env: Env { variables: [!ty_0, !ty_1], bias: Soundness, pending: [], allow_pending_outlives: false } }`
                                   the rule "negative impl" at (prove_predicate.rs) failed because
-                                    expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+                                    expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
                       the rule "inverted" at (coherence.rs) failed because
                         judgment `prove { goal: {! Mirror(!ty_1)}, assumptions: {!ty_0 = <!ty_1 as Mirror>::T, Iterator(!ty_0), Mirror(!ty_1)}, env: Env { variables: [!ty_0, !ty_1], bias: Soundness, pending: [], allow_pending_outlives: false }, decls: program([crate core { trait Iterator <ty> { } trait Mirror <ty> { type T : [] ; } impl <ty> Mirror for ^ty0_0 { type T = ^ty1_0 ; } struct LocalType { } trait LocalTrait <ty> { } impl <ty> LocalTrait for ^ty0_0 where ^ty0_0 : Iterator { } impl <ty> LocalTrait for <^ty0_0 as Mirror>::T where ^ty0_0 : Mirror { } impl Iterator for u32 { } }], 222) }` failed at the following rule(s):
                           failed at (function.rs) because
@@ -200,7 +200,7 @@ fn test_overlap_alias_not_normalizable() {
                                   the rule "assumption" at (prove_predicate.rs) failed because
                                     crates/formality-rust/src/prove/prove_via.rs:9:1: judgment had no applicable rules: `prove_via { goal: ! Mirror(!ty_1), via: Mirror(!ty_1), assumptions: {!ty_0 = <!ty_1 as Mirror>::T, Iterator(!ty_0), Mirror(!ty_1)}, env: Env { variables: [!ty_0, !ty_1], bias: Soundness, pending: [], allow_pending_outlives: false } }`
                                   the rule "negative impl" at (prove_predicate.rs) failed because
-                                    expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+                                    expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
                       the rule "not goal" at (coherence.rs) failed because
                         failed to prove {!ty_1 = <!ty_2 as Mirror>::T, Iterator(!ty_1), Mirror(!ty_2)} given {}, got [Constraints { env: Env { variables: [!ty_1, !ty_2], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
                       the rule "same impl" at (coherence.rs) failed because
@@ -257,7 +257,7 @@ fn foo_crate_cannot_assume_CoreStruct_does_not_impl_CoreTrait() {
         crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! CoreTrait(!ty_0), via: CoreTrait(!ty_0), assumptions: {!ty_0 = CoreStruct, CoreTrait(!ty_0)}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: false } }
 
         the rule "negative impl" at (prove_predicate.rs) failed because
-          expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+          expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
 
         the rule "not goal" at (coherence.rs) failed because
           failed to prove {!ty_1 = CoreStruct, CoreTrait(!ty_1)} given {}, got [Constraints { env: Env { variables: [!ty_1], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
@@ -298,7 +298,7 @@ fn u32_T_where_T_Is_impls() {
         crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Is(!ty_0), via: u32 = !ty_0, assumptions: {u32 = !ty_0, Is(!ty_0)}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: false } }
 
         the rule "negative impl" at (prove_predicate.rs) failed because
-          expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+          expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
 
         the rule "not goal" at (coherence.rs) failed because
           failed to prove {u32 = !ty_1, Is(!ty_1)} given {}, got [Constraints { env: Env { variables: [!ty_1], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
@@ -357,7 +357,7 @@ fn u32_T_impls() {
           condition evaluated to false: `impl_a.trait_id() != impl_b.trait_id()`
 
         the rule "inverted" at (coherence.rs) failed because
-          expression evaluated to an empty collection: `a.where_clauses.iter().chain(&b.where_clauses).flat_map(|wc| wc.invert())`
+          expression evaluated to an empty collection: `a.where_clauses.iter().chain(& b.where_clauses).flat_map(| wc | wc.invert())`
 
         the rule "not goal" at (coherence.rs) failed because
           failed to prove {u32 = !ty_1} given {}, got [Constraints { env: Env { variables: [!ty_1], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
@@ -400,7 +400,7 @@ fn T_where_Bar_and_ref_T() {
         crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Bar(!ty_0), via: Bar(!ty_0), assumptions: {!ty_0 = &' static !ty_1, Bar(!ty_0)}, env: Env { variables: [!ty_0, !ty_1], bias: Soundness, pending: [], allow_pending_outlives: false } }
 
         the rule "negative impl" at (prove_predicate.rs) failed because
-          expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+          expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
 
         the rule "not goal" at (coherence.rs) failed because
           failed to prove {!ty_1 = &' static !ty_2, Bar(!ty_1)} given {}, got [Constraints { env: Env { variables: [!ty_1, !ty_2], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
@@ -443,7 +443,7 @@ fn T_where_Bar_and_mut_ref_T() {
         crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Bar(!ty_0), via: Bar(!ty_0), assumptions: {!ty_0 = &' static mut !ty_1, Bar(!ty_0)}, env: Env { variables: [!ty_0, !ty_1], bias: Soundness, pending: [], allow_pending_outlives: false } }
 
         the rule "negative impl" at (prove_predicate.rs) failed because
-          expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+          expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
 
         the rule "not goal" at (coherence.rs) failed because
           failed to prove {!ty_1 = &' static mut !ty_2, Bar(!ty_1)} given {}, got [Constraints { env: Env { variables: [!ty_1, !ty_2], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
@@ -486,7 +486,7 @@ fn T_where_Bar_and_nested_ref_T() {
         crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Bar(!ty_0), via: Bar(!ty_0), assumptions: {!ty_0 = &' static &' static !ty_1, Bar(!ty_0)}, env: Env { variables: [!ty_0, !ty_1], bias: Soundness, pending: [], allow_pending_outlives: false } }
 
         the rule "negative impl" at (prove_predicate.rs) failed because
-          expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+          expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
 
         the rule "not goal" at (coherence.rs) failed because
           failed to prove {!ty_1 = &' static &' static !ty_2, Bar(!ty_1)} given {}, got [Constraints { env: Env { variables: [!ty_1, !ty_2], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
@@ -517,7 +517,7 @@ fn T_and_T_bar() {
         crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Bar(!ty_1), via: Bar(!ty_1), assumptions: {!ty_0 = !ty_1, Bar(!ty_1)}, env: Env { variables: [!ty_0, !ty_1], bias: Soundness, pending: [], allow_pending_outlives: false } }
 
         the rule "negative impl" at (prove_predicate.rs) failed because
-          expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+          expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
 
         the rule "not goal" at (coherence.rs) failed because
           failed to prove {!ty_1 = !ty_2, Bar(!ty_2)} given {}, got [Constraints { env: Env { variables: [!ty_1, !ty_2], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
@@ -550,7 +550,7 @@ fn T_and_Local_Bar_T() {
         crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Bar(LocalType, !ty_1), via: Bar(LocalType, !ty_1), assumptions: {!ty_0 = !ty_1, Bar(LocalType, !ty_1)}, env: Env { variables: [!ty_0, !ty_1], bias: Soundness, pending: [], allow_pending_outlives: false } }
 
         the rule "negative impl" at (prove_predicate.rs) failed because
-          expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+          expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
 
         the rule "not goal" at (coherence.rs) failed because
           failed to prove {!ty_1 = !ty_2, Bar(LocalType, !ty_2)} given {}, got [Constraints { env: Env { variables: [!ty_1, !ty_2], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
@@ -621,7 +621,7 @@ fn is_local_with_unconstrained_self_ty_blanket_impl() {
                 crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Foo(<!ty_0 as Project>::Assoc, !ty_2), via: Foo(<!ty_0 as Project>::Assoc, !ty_2), assumptions: {!ty_0 = !ty_1, !ty_2 = LocalType, Foo(<!ty_0 as Project>::Assoc, !ty_2)}, env: Env { variables: [!ty_0, !ty_2, !ty_1], bias: Soundness, pending: [], allow_pending_outlives: false } }
 
                 the rule "negative impl" at (prove_predicate.rs) failed because
-                  expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+                  expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
 
                 the rule "not goal" at (coherence.rs) failed because
                   failed to prove {!ty_1 = !ty_3, !ty_2 = LocalType, Foo(<!ty_1 as Project>::Assoc, !ty_2)} given {}, got [Constraints { env: Env { variables: [!ty_1, !ty_2, !ty_3], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]

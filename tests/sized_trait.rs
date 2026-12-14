@@ -324,7 +324,7 @@ fn blanket_impl_for_sized_types_overlaps_with_impl_for_struct() {
         crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Sized(!ty_0), via: Sized(!ty_0), assumptions: {!ty_0 = S, Sized(!ty_0)}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: false } }
 
         the rule "negative impl" at (prove_predicate.rs) failed because
-          expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+          expression evaluated to an empty collection: `decls.neg_impl_decls(& trait_ref.trait_id)`
 
         the rule "not goal" at (coherence.rs) failed because
           failed to prove {!ty_1 = S, Sized(!ty_1)} given {}, got [Constraints { env: Env { variables: [!ty_1], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
