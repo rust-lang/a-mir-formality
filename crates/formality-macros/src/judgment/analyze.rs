@@ -1,4 +1,4 @@
-use crate::judgment::ast::{Ast, Premise, PremiseKind, Rule};
+use crate::judgment::ast::{Ast, PremiseKind, Premises, Rule};
 use syn::spanned::Spanned;
 
 /// Checks the judgment for semantical correctnes.
@@ -13,11 +13,7 @@ pub fn analyze(ast: Ast) -> syn::Result<Ast> {
 fn check_rule(ast: &Ast, rule: &Rule) -> syn::Result<()> {
     check_patterns_match(ast, rule)?;
     check_conclusion_matches(ast, rule)?;
-    check_multiple_commit_points(rule)?;
-
-    for premise in &rule.premises {
-        check_premise(premise)?;
-    }
+    check_commit_point(&rule.premises)?;
 
     Ok(())
 }
@@ -58,56 +54,35 @@ fn check_conclusion_matches(ast: &Ast, rule: &Rule) -> syn::Result<()> {
     }
 }
 
-fn check_multiple_commit_points(rule: &Rule) -> syn::Result<()> {
-    if rule
-        .premises
-        .iter()
-        .map(|p| if p.has_commit_point() { 1 } else { 0 })
-        .sum::<usize>()
-        > 1
-    {
-        return Err(syn::Error::new(
-            rule.span,
-            "Multiple commit points (!) in rule. At most one commit point possible.",
-        ));
-    }
+/// Check that all rules regarding match commit points are fulfilled in a [`Premises`].
+/// The rules are:
+/// - in a rule at most one commit point (!) can exists
+/// - a commit point can not exists inside a nested premise such as the bodies of `for_all` or `scope`
+fn check_commit_point(premises: &Premises) -> syn::Result<bool> {
+    premises
+        .into_iter()
+        .try_fold(false, |found_commit_point, premise| {
+            let has_commit_point = premise.has_commit_point();
 
-    Ok(())
-}
-
-/// Perform various checks based on [Rule]
-fn check_premise(premise: &Premise) -> syn::Result<()> {
-    check_scoped_commit_point(premise)?;
-
-    Ok(())
-}
-
-fn check_scoped_commit_point(premise: &Premise) -> syn::Result<()> {
-    match &premise.kind {
-        PremiseKind::ForAll(for_all) => {
-            for p in &for_all.body {
-                check_scoped_commit_point(p)?;
-            }
-        }
-
-        PremiseKind::Scope(scope) => {
-            if scope.body.iter().any(Premise::has_commit_point) {
+            if found_commit_point && has_commit_point {
                 return Err(syn::Error::new(
                     premise.span,
-                    "A match commit point `!` cannot be nested in a `scope`.",
+                    "Multiple commit points (!) in rule. At most one commit point possible.",
                 ));
             }
-        }
-        PremiseKind::Assert(_)
-        | PremiseKind::IfLet(_)
-        | PremiseKind::If(_)
-        | PremiseKind::Fail(_)
-        | PremiseKind::Implication(_)
-        | PremiseKind::Let(_)
-        | PremiseKind::Comprehension(_)
-        | PremiseKind::In(_)
-        | PremiseKind::Collect(_) => {}
-    }
 
-    Ok(())
+            let nested_commit_point_error = match &premise.kind {
+                PremiseKind::ForAll(for_all) => check_commit_point(&for_all.body)?
+                    .then_some("A match commit point `!` cannot be nested in a `for_all`."),
+                PremiseKind::Scope(scope) => check_commit_point(&scope.body)?
+                    .then_some("A match commit point `!` cannot be nested in a `scope`."),
+                _ => None,
+            };
+
+            if let Some(message) = nested_commit_point_error {
+                return Err(syn::Error::new(premise.span, message));
+            }
+
+            Ok(found_commit_point || has_commit_point)
+        })
 }
