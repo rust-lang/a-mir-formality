@@ -814,6 +814,7 @@ fn codegen_commit_point() {
         #[allow(clippy::needless_borrows_for_generic_args)]
         #[allow(clippy::needless_question_mark)]
         #[allow(clippy::suspicious_else_formatting)]
+        #[allow(unused_variables)]
         fn check_place_move(
             place: impl ::formality_core::Upcast<Place>,
         ) -> ::formality_core::ProvenSet<()> {

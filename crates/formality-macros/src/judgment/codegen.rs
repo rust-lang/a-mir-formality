@@ -38,6 +38,7 @@ pub fn emit(judgment: Ast) -> TokenStream {
         #[allow(clippy::needless_borrows_for_generic_args)]
         #[allow(clippy::needless_question_mark)]
         #[allow(clippy::suspicious_else_formatting)]
+        #[allow(unused_variables)]
         #attributes
         #signature_tokens {
             #judgment_struct
@@ -297,7 +298,7 @@ fn emit_match(judgment: &Judgment, rule: &Rule, premises: TokenStream) -> TokenS
                 Binding::Pattern {
                     pattern: Pat::Ident(syn::PatIdent { attrs:_, by_ref: _, mutability:_, ident, subpat: None }),
                 } => {
-                    quote! { { let #ident = #name; #acc}; }
+                    quote! { { let #ident = #name; #acc }; }
                 }
                 Binding::Pattern { pattern } => {
                     let ty = binding.ty();
