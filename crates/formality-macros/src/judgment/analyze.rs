@@ -54,28 +54,79 @@ fn check_conclusion_matches(ast: &Ast, rule: &Rule) -> syn::Result<()> {
     }
 }
 
-/// Check that all rules regarding match commit points are fulfilled in a [`Premises`].
-/// The rules are:
-/// - in a rule at most one commit point (!) can exists
-/// - a commit point can not exists inside a nested premise such as the bodies of `for_all` or `scope`
-fn check_commit_point(premises: &Premises) -> syn::Result<bool> {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CommitPointStatus {
+    Present,
+    Absent,
+}
+
+impl CommitPointStatus {
+    #[must_use]
+    pub const fn is_present(self) -> bool {
+        matches!(self, Self::Present)
+    }
+
+    #[must_use]
+    pub const fn from_bool(has_commit_point: bool) -> Self {
+        if has_commit_point {
+            Self::Present
+        } else {
+            Self::Absent
+        }
+    }
+
+    /// Returns [`CommitPointStatus::Present`] if either `self` or `other` is [`CommitPointStatus::Present`].
+    ///
+    /// Otherwise, returns [`CommitPointStatus::Absent`].
+    pub const fn or(self, other: Self) -> Self {
+        if self.is_present() || other.is_present() {
+            Self::Present
+        } else {
+            Self::Absent
+        }
+    }
+}
+
+/// Validates the placement of the commit-point (`!`) marker in a [`Premises`] list.
+///
+/// Returns:
+/// - `Ok(CommitPointStatus::Present)` if a commit point (`!`) is present at
+///   the current rule level and no commit-point rules are violated.
+/// - `Ok(CommitPointStatus::Absent)` if no commit point (`!`) is present at
+///   the current rule level.
+/// - `Err` if a commit-point rule is violated.
+///
+/// Enforced rules:
+/// - At most one commit point (`!`) may appear in the current rule-level
+///   premise list.
+/// - A commit point (`!`) may not appear inside a nested premise group, such
+///   as `for_all` or `scope`.
+fn check_commit_point(premises: &Premises) -> syn::Result<CommitPointStatus> {
     premises
         .into_iter()
-        .try_fold(false, |found_commit_point, premise| {
-            let has_commit_point = premise.has_commit_point();
+        .try_fold(CommitPointStatus::Absent, |found_commit_point, premise| {
+            let premise_commit_point = CommitPointStatus::from_bool(premise.has_commit_point());
 
-            if found_commit_point && has_commit_point {
+            if found_commit_point.is_present() && premise_commit_point.is_present() {
                 return Err(syn::Error::new(
                     premise.span,
                     "Multiple commit points (!) in rule. At most one commit point possible.",
                 ));
             }
 
-            let nested_commit_point_error = match &premise.kind {
-                PremiseKind::ForAll(for_all) => check_commit_point(&for_all.body)?
-                    .then_some("A match commit point `!` cannot be nested in a `for_all`."),
-                PremiseKind::Scope(scope) => check_commit_point(&scope.body)?
-                    .then_some("A match commit point `!` cannot be nested in a `scope`."),
+            let nested_commit_point_status = match &premise.kind {
+                PremiseKind::ForAll(for_all) => check_commit_point(&for_all.body)?,
+                PremiseKind::Scope(scope) => check_commit_point(&scope.body)?,
+                _ => CommitPointStatus::Absent,
+            };
+
+            let nested_commit_point_error = match (&premise.kind, nested_commit_point_status) {
+                (PremiseKind::ForAll(_), CommitPointStatus::Present) => {
+                    Some("A match commit point `!` cannot be nested in a `for_all`.")
+                }
+                (PremiseKind::Scope(_), CommitPointStatus::Present) => {
+                    Some("A match commit point `!` cannot be nested in a `scope`.")
+                }
                 _ => None,
             };
 
@@ -83,6 +134,6 @@ fn check_commit_point(premises: &Premises) -> syn::Result<bool> {
                 return Err(syn::Error::new(premise.span, message));
             }
 
-            Ok(found_commit_point || has_commit_point)
+            Ok(found_commit_point.or(premise_commit_point))
         })
 }

@@ -55,6 +55,20 @@ fn lower_premise(mut acc: Vec<Premise>, premise: Premise) -> Vec<Premise> {
     acc
 }
 
+/// Collection comprehensions desugar into ordinary `for_all` premises.
+/// So a comprehension like this:
+/// ```ignore
+/// (let b = for_all item in collection) => (...premises...)
+/// ```
+///
+/// is turned into multiple premises like in the following:
+/// ```ignore
+/// (let collected: Vec<_> = Vec::new())
+/// (for_all(item in collection) with(collected)
+///     ...original premises...
+///     (let collected = /* clone collected, append Upcast::upcast(&value) */))
+/// (let result: Target = collected.iter().cloned().collect())
+/// ```
 fn lower_comprehension(comprehension: Comprehesion, span: Span) -> Vec<Premise> {
     let counter = COUNTER.fetch_add(1, Ordering::SeqCst);
     let def_collected = comprehension_def_collect(counter, span);

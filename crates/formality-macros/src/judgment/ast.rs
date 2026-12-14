@@ -124,6 +124,10 @@ pub struct ForAll {
     pub body: VecDeque<Premise>,
 }
 
+/// `(fail "message")` or `(fail "format {}", arg)` -- explicitly fail the rule with
+/// a descriptive message. Used to document intentionally unsupported cases (e.g., moving
+/// out of a reference is not permitted) and to produce clear error messages.
+/// Unlike other conditions, this always terminates the rule -- it never continues.
 #[derive(Debug, Clone)]
 pub struct Fail {
     pub message: LitStr,
@@ -164,6 +168,10 @@ pub struct In {
     pub expression: Expr,
 }
 
+/// `(scope(<expr> => <pat>) with(<vars>) <conditions>)`: prove the nested
+/// conditions inside a scope. Each of their proofs leaves the scope with
+/// its values for `<vars>`, and the rest of the rule continues with the
+/// result.
 #[derive(Debug, Clone)]
 pub struct Scope {
     pub expression: Expr,

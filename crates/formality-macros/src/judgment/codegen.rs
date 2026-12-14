@@ -22,7 +22,7 @@ pub(crate) struct PremiseContext<'a> {
     pub rule_name: &'a LitStr,
     pub proof_trees: &'a Ident,
     /// Contains the tokens for commiting the current rule, or empty if there is no commit point in this premise.
-    /// See [emit_commit_point].
+    /// See [`emit_commit_point`].
     pub commit_point: TokenStream,
     pub remaining_premises: Premises,
 }
@@ -255,7 +255,6 @@ fn emit_rule(judgment: &Judgment, rule: &Rule) -> TokenStream {
     let matched = internal_ident("__matched");
 
     let premises = emit_premises(rule.premises.clone(), &rule.label.name, &child_proof_trees);
-
     let token_stream = emit_match(judgment, rule, premises);
 
     quote! {
@@ -319,6 +318,13 @@ fn emit_match(judgment: &Judgment, rule: &Rule, premises: TokenStream) -> TokenS
         )
 }
 
+/// Emits code for all premises in `premises`.
+///
+/// Pops the first premise from `premises` and dispatches to the appropriate emit function based on its [`PremiseKind`].
+/// Those emit functions recursively call this function with the remaining
+/// premises, generating code until `premises` is empty.
+///
+/// When `premises` is empty, an empty [`TokenStream`] is returned.
 fn emit_premises(mut premises: Premises, rule_name: &LitStr, proof_trees: &Ident) -> TokenStream {
     let Some(premise) = premises.pop_front() else {
         return TokenStream::new();
@@ -767,6 +773,9 @@ pub(crate) fn emit_implication(implication: Implication, state: PremiseContext) 
     }
 }
 
+/// Special case for `(expr => ())` - since `()` is a singleton type, there's at most
+/// one successful path. This avoids the closure in `each_proof`, which makes borrowing
+/// easier in the judgment body.
 fn emit_implication_unit(
     implication: Implication,
     PremiseContext {
