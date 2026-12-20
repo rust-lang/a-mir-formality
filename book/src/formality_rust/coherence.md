@@ -2,6 +2,13 @@
 
 Coherence checking lives in `check/coherence.rs` and runs as part of crate checking.
 
+## Coherence domains
+
+By default each crate has its own coherence domain. Use `coherence(domain = domain)`
+on a crate to share a domain with other crates that opt into `domain`. A trait
+or ADT defined by any visible member counts as local for coherence.
+Crates with `coherence(crate)` or no annotation remain separate.
+
 ## `check_coherence`
 
 {judgment}`check_coherence`
@@ -9,7 +16,8 @@ Coherence checking lives in `check/coherence.rs` and runs as part of crate check
 At a high level, `check_coherence`:
 
 * rejects duplicate impls in the current crate
-* checks the current crate's impls for overlap against all impls in the program
+* checks the current crate's impls against each other and its dependencies
+* repeats the overlap checks of earlier crates in the same domain
 * runs orphan checking for positive impls in the current crate
 * runs orphan checking for negative impls in the current crate
 
@@ -28,6 +36,33 @@ Negative impls have the same structure:
 For each pair of distinct declarations of the same trait, `overlap_check_impl`
 tries to prove that the impls cannot both apply. This includes positive and
 negative impls. Identical declarations in different crates count as distinct.
+
+Each crate checks its own impls. A crate in a named domain can also add an
+impl that makes two earlier impls overlap. It therefore repeats the comparisons
+made by earlier members of its domain, using all impls visible to the current
+crate. This includes comparisons with dependencies outside the domain.
+
+For example, the following program fails when checking `extension`.
+
+```text
+[
+    crate base coherence(domain = domain) {
+        trait Bound {}
+        trait Foo {}
+        struct Key {}
+        impl<T> Foo for T where T: Bound {}
+        impl Foo for Key {}
+    },
+    crate extension coherence(domain = domain) {
+        impl Bound for Key {}
+    },
+    crate binary {}
+]
+```
+
+When checking `base`, the two impls of `Foo` are disjoint because `Key`
+does not implement `Bound`. The impl in `extension` makes both apply to
+`Key`. Removing that impl leaves the binary coherent.
 
 ## Proving locality
 
