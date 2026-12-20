@@ -357,7 +357,7 @@ fn u32_T_impls() {
           condition evaluated to false: `impl_a.trait_id() != impl_b.trait_id()`
 
         the rule "inverted" at (coherence.rs) failed because
-          expression evaluated to an empty collection: `a.where_clauses.iter().chain(&b.where_clauses).flat_map(|wc| wc.invert())`
+          expression evaluated to an empty collection: `wc_a.iter().chain(wc_b).flat_map(|wc| wc.invert())`
 
         the rule "not goal" at (coherence.rs) failed because
           failed to prove {u32 = !ty_1} given {}, got [Constraints { env: Env { variables: [!ty_1], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
@@ -630,4 +630,57 @@ fn is_local_with_unconstrained_self_ty_blanket_impl() {
                   condition evaluated to false: `impl_a == impl_b`
                     impl_a = impl <ty, ty> Overlap <^ty0_1> for ^ty0_0 where <^ty0_0 as Project>::Assoc : Foo <^ty0_1> { }
                     impl_b = impl <ty> Overlap <LocalType> for ^ty0_0 { }"#]])
+}
+
+#[test]
+fn downstream_negative_impl_conflicts_with_upstream_blanket_impl() {
+    FormalityTest::new(crates![
+        crate core {
+            trait Foo {}
+            impl<T> Foo for T {}
+        },
+        crate client {
+            #![feature(negative_impls)]
+            struct Key {}
+            impl !Foo for Key {}
+        }
+    ])
+    .err(expect_test::expect![[r#"
+        the rule "different trait" at (coherence.rs) failed because
+          condition evaluated to false: `impl_a.trait_id() != impl_b.trait_id()`
+
+        the rule "inverted" at (coherence.rs) failed because
+          expression evaluated to an empty collection: `wc_a.iter().chain(wc_b).flat_map(|wc| wc.invert())`
+
+        the rule "not goal" at (coherence.rs) failed because
+          failed to prove {Key = !ty_1} given {}, got [Constraints { env: Env { variables: [!ty_1], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
+
+        the rule "same impl" at (coherence.rs) failed because
+          condition evaluated to false: `impl_a == impl_b`
+            impl_a = impl ! Foo for Key {}
+            impl_b = impl <ty> Foo for ^ty0_0 { }"#]]);
+}
+
+#[test]
+fn negative_blanket_impl_overlaps_a_specific_negative_impl() {
+    FormalityTest::new(crates![crate core {
+        #![feature(negative_impls)]
+        trait Foo {}
+        impl<T> !Foo for T {}
+        impl !Foo for u32 {}
+    }])
+    .err(expect_test::expect![[r#"
+        the rule "different trait" at (coherence.rs) failed because
+          condition evaluated to false: `impl_a.trait_id() != impl_b.trait_id()`
+
+        the rule "inverted" at (coherence.rs) failed because
+          expression evaluated to an empty collection: `wc_a.iter().chain(wc_b).flat_map(|wc| wc.invert())`
+
+        the rule "not goal" at (coherence.rs) failed because
+          failed to prove {!ty_1 = u32} given {}, got [Constraints { env: Env { variables: [!ty_1], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
+
+        the rule "same impl" at (coherence.rs) failed because
+          condition evaluated to false: `impl_a == impl_b`
+            impl_a = impl <ty> ! Foo for ^ty0_0 {}
+            impl_b = impl ! Foo for u32 {}"#]]);
 }

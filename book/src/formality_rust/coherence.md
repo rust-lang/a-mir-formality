@@ -25,7 +25,9 @@ Negative impls have the same structure:
 
 ## Overlap checking
 
-`overlap_check_impl` compares two impls of the same trait. It first skips identical impls and impls for different traits. For matching trait ids, it tries to prove that the impls cannot both apply. If that fails, it reports the impls as overlapping.
+For each pair of distinct declarations of the same trait, `overlap_check_impl`
+tries to prove that the impls cannot both apply. This includes positive and
+negative impls. Identical declarations in different crates count as distinct.
 
 ## Proving locality
 

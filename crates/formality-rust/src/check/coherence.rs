@@ -1,8 +1,11 @@
-use crate::grammar::{AtomicPredicate, Crate, NegTraitImpl, Predicates, TraitImpl};
+use crate::grammar::{
+    AtomicPredicate, Binder, Crate, CrateId, CrateItem, NegTraitImpl, Predicates, TraitId,
+    TraitImpl, TraitRef, WhereClause,
+};
 use crate::prove::{enter_universally, Env, Program};
 
 use super::{prove_goal, prove_not_goal};
-use formality_core::judgment_fn;
+use formality_core::{judgment_fn, term};
 
 judgment_fn! {
     /// Runs coherence checking (orphan, overlap, duplicates) for the current crate.
@@ -11,12 +14,11 @@ judgment_fn! {
         debug(program, current_crate)
 
         (
-            (let current_crate_impls = program.trait_impls_in_crate(&current_crate))
-            (let all_crate_impls = program.trait_impls())
-            (for_all(impl_a in current_crate_impls)
-                (for_all(impl_b in all_crate_impls)
-                    (overlap_check_impl(program, impl_a, impl_b) => ())))
-            (for_all(trait_impl in current_crate_impls)
+            (let all_impls: Vec<_> = program.program().crates.iter().flat_map(impls_in_crate).collect())
+            (for_all(impl_a in impls_in_crate(current_crate))
+                (for_all(impl_b in all_impls)
+                    (overlap_check_impl(program, &impl_a, impl_b) => ())))
+            (for_all(trait_impl in program.trait_impls_in_crate(&current_crate))
                 (orphan_check(program, trait_impl) => ()))
             (for_all(neg_trait_impl in program.neg_trait_impls_in_crate(&current_crate))
                 (orphan_check_neg(program, neg_trait_impl) => ()))
@@ -61,10 +63,54 @@ judgment_fn! {
     }
 }
 
+// Polarity matters when proving a bound, but the intersection of two
+// impls depends only on their trait references and where clauses.
+// Include the defining crate in equality. Duplicate declarations within
+// a crate have already been rejected by check_for_duplicate_items.
+#[term]
+#[customize(debug)]
+enum Impl {
+    Positive(CrateId, TraitImpl),
+    Negative(CrateId, NegTraitImpl),
+}
+
+impl std::fmt::Debug for Impl {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Impl::Positive(_, i) => i.fmt(f),
+            Impl::Negative(_, i) => i.fmt(f),
+        }
+    }
+}
+
+impl Impl {
+    fn trait_id(&self) -> &TraitId {
+        match self {
+            Impl::Positive(_, i) => i.trait_id(),
+            Impl::Negative(_, i) => &i.binder.peek().trait_id,
+        }
+    }
+
+    fn header(&self) -> Binder<(TraitRef, Vec<WhereClause>)> {
+        match self {
+            Impl::Positive(_, i) => i.binder.map(|a| (a.trait_ref(), a.where_clauses)),
+            Impl::Negative(_, i) => i.binder.map(|a| (a.trait_ref(), a.where_clauses)),
+        }
+    }
+}
+
+fn impls_in_crate(krate: &Crate) -> impl Iterator<Item = Impl> + '_ {
+    krate.items.iter().filter_map(move |item| match item {
+        CrateItem::TraitImpl(i) => Some(Impl::Positive(krate.id.clone(), i.clone())),
+        CrateItem::NegTraitImpl(i) => Some(Impl::Negative(krate.id.clone(), i.clone())),
+        _ => None,
+    })
+}
+
 judgment_fn! {
     /// Holds if `impl_a` and `impl_b` cannot apply to the same types.
     /// Trivially holds for the same impl or for impls of different traits.
-    fn overlap_check_impl(program: Program, impl_a: TraitImpl, impl_b: TraitImpl) => () {
+    fn overlap_check_impl(program: Program, impl_a: Impl, impl_b: Impl) => () {
         debug(program, impl_a, impl_b)
 
         // An impl cannot overlap with itself
@@ -101,9 +147,9 @@ judgment_fn! {
         (
             (if impl_a != impl_b)
             (if impl_a.trait_id() == impl_b.trait_id())
-            (scope(enter_universally(Env::default(), &impl_a.binder) => (env, a)) with()
-                (scope(enter_universally(env, &impl_b.binder) => (env, b)) with()
-                    (prove_not_goal(program, env, (), (Predicates::all_eq(&a.trait_ref().parameters, &b.trait_ref().parameters), &a.where_clauses, &b.where_clauses)) => ())))
+            (scope(enter_universally(Env::default(), &impl_a.header()) => (env, (a, wc_a))) with()
+                (scope(enter_universally(env, &impl_b.header()) => (env, (b, wc_b))) with()
+                    (prove_not_goal(program, env, (), (Predicates::all_eq(&a.parameters, &b.parameters), wc_a, wc_b)) => ())))
             --- ("not goal")
             (overlap_check_impl(program, impl_a, impl_b) => ())
         )
@@ -113,10 +159,10 @@ judgment_fn! {
         (
             (if impl_a != impl_b)
             (if impl_a.trait_id() == impl_b.trait_id())
-            (scope(enter_universally(Env::default(), &impl_a.binder) => (env, a)) with()
-                (scope(enter_universally(env, &impl_b.binder) => (env, b)) with()
-                    (wc in a.where_clauses.iter().chain(&b.where_clauses).flat_map(|wc| wc.invert()))
-                    (prove_goal(program, env, (Predicates::all_eq(&a.trait_ref().parameters, &b.trait_ref().parameters), &a.where_clauses, &b.where_clauses), wc) => ())))
+            (scope(enter_universally(Env::default(), &impl_a.header()) => (env, (a, wc_a))) with()
+                (scope(enter_universally(env, &impl_b.header()) => (env, (b, wc_b))) with()
+                    (wc in wc_a.iter().chain(wc_b).flat_map(|wc| wc.invert()))
+                    (prove_goal(program, env, (Predicates::all_eq(&a.parameters, &b.parameters), wc_a, wc_b), wc) => ())))
             --- ("inverted")
             (overlap_check_impl(program, impl_a, impl_b) => ())
         )
