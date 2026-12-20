@@ -24,6 +24,7 @@ fn test_parse_rust_like_trait_impl_syntax() {
             crates: [
                 Crate {
                     id: core,
+                    coherence_mode: Crate,
                     items: [
                         TraitImpl(
                             TraitImpl {
@@ -77,6 +78,7 @@ fn test_parse_rust_like_trait_syntax() {
             crates: [
                 Crate {
                     id: core,
+                    coherence_mode: Crate,
                     items: [
                         Trait(
                             Trait {
@@ -110,6 +112,7 @@ fn test_parse_rust_like_struct_syntax() {
             crates: [
                 Crate {
                     id: core,
+                    coherence_mode: Crate,
                     items: [
                         AdtItem(
                             Struct(
@@ -159,6 +162,7 @@ fn test_parse_trusted_fn() {
             crates: [
                 Crate {
                     id: core,
+                    coherence_mode: Crate,
                     items: [
                         Fn(
                             Fn {
@@ -205,6 +209,7 @@ fn test_parse_fn_without_return_type() {
             crates: [
                 Crate {
                     id: core,
+                    coherence_mode: Crate,
                     items: [
                         Fn(
                             Fn {

@@ -34,7 +34,7 @@ use crate::prove::{
 // Fundamental types cannot cover other types. Any time the term "covered type" is
 // used, `&T`, `&mut T`, and `Box<T>` are not considered covered.
 //
-// Local Type: A struct, enum, or union which was defined in the current crate.
+// Local Type: A struct, enum, or union defined in the current coherence domain.
 // This is not affected by type parameters. `struct Foo` is considered local, but
 // `Vec<Foo>` is not. `LocalType<ForeignType>` is local. Type aliases and trait
 // aliases do not affect locality.
@@ -318,7 +318,7 @@ judgment_fn! {
             (is_local_parameter(decls, env, assumptions, RigidTy { name, parameters }) => c)
         )
 
-        // ADTs are local if they were declared in this crate.
+        // ADTs are local if declared in this coherence domain.
         (
             (if decls.is_local_adt_id(a))
             --- ("local rigid type")
