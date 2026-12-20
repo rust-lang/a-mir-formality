@@ -216,6 +216,27 @@ fn may_spec_generic_caller_with_may_spec_bound() {
 }
 
 #[test]
+fn may_spec_caller_bound_does_not_prove_wrapper_impl_prerequisite() {
+    let program = crates![crate foo {
+        #![feature(branch_specialization)]
+        trait Keep {}
+        struct Wrap<T> { value: T }
+        struct OnlyStatic<'a> { value: &'a u32 }
+
+        impl<T> Keep for Wrap<T> where T: Keep {}
+        impl Keep for Wrap<OnlyStatic<'static>> {}
+
+        fn needs<T>() -> () where may_spec(T: Keep) {}
+        fn caller<T>() -> () where may_spec(T: Keep) {
+            needs::<Wrap<T>>();
+        }
+    }];
+
+    // OnlyStatic<'a> never implements Keep, but its wrapper implements Keep at 'static.
+    a_mir_formality::test_program_ok(program).expect_err("the wrapper's bound is undecided");
+}
+
+#[test]
 fn may_spec_subtrait_bound_does_not_decide_supertrait() {
     FormalityTest::new(crates![crate foo {
         trait Super {}

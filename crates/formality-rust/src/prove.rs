@@ -105,7 +105,7 @@ pub fn prove(
             decls.max_size
         );
         return ProvenSet::singleton((
-            Constraints::none(env).ambiguous(),
+            min.reconstitute(Constraints::none(env).ambiguous()),
             ProofTree::leaf("max term size exceeded"),
         ));
     }
