@@ -54,6 +54,14 @@ pub fn test_program_ok_with_feature_gates(
     input: &str,
     feature_gates: Vec<FeatureGateName>,
 ) -> anyhow::Result<ProofTree> {
+    let (_, proof_tree) = check_program_with_feature_gates(input, &feature_gates)?;
+    Ok(proof_tree)
+}
+
+fn check_program_with_feature_gates(
+    input: &str,
+    feature_gates: &[FeatureGateName],
+) -> anyhow::Result<(Crates, ProofTree)> {
     let mut program: Crates = try_term(input)?;
     for krate in program.crates.iter_mut() {
         krate.items = feature_gates
@@ -63,7 +71,7 @@ pub fn test_program_ok_with_feature_gates(
             .collect();
     }
     let proof_tree = check_all_crates(&program).check_proven()?;
-    Ok(proof_tree)
+    Ok((program, proof_tree))
 }
 
 pub fn test_where_clause(program: &str, assertion: &str) -> formality_core::ProvenSet<Constraints> {

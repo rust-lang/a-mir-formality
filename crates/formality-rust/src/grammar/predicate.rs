@@ -155,7 +155,7 @@ impl DowncastTo<()> for Predicates {
 /// The lowered form of a [`WhereClause`](crate::grammar::WhereClause), produced by
 /// [`ToPredicates`](crate::prove::ToPredicates). Used both for goals to prove and for
 /// assumptions. A predicate is either an [`AtomicPredicate`][] or a combinator
-/// (`ForAll`, `Implies`) over other predicates.
+/// (`ForAll`, `Implies`, `MaySpec`) over other predicates.
 #[term]
 pub enum Predicate {
     /// Means the predicate holds.
@@ -169,6 +169,9 @@ pub enum Predicate {
 
     #[grammar(if $v0 $v1)]
     Implies(Predicates, Arc<Predicate>),
+
+    #[grammar(@may_spec($v0))]
+    MaySpec(Arc<Predicate>),
 }
 
 // ---

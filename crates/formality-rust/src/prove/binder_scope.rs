@@ -118,16 +118,17 @@ impl Scope<()> for BinderScope {
 
 impl Scope<(Constraints,)> for BinderScopeWithConstraints {
     fn leave(&self, (c,): (Constraints,)) -> ProvenSet<(Constraints,)> {
-        self.pop(c).map(|(c, proof_tree)| ((c,), proof_tree))
+        self.pop((), c)
+            .map(|(((), c), proof_tree)| ((c,), proof_tree))
     }
 }
 
-/// A value proven along with the constraints must not mention the variables.
+/// A value can leave the binder only if all its free variables remain in scope.
 impl<V: Term> Scope<(V, Constraints)> for BinderScopeWithConstraints {
     fn leave(&self, (value, c): (V, Constraints)) -> ProvenSet<(V, Constraints)> {
-        self.pop(c).map(|(c, proof_tree)| {
+        self.pop(value, c).map(|((value, c), proof_tree)| {
             assert!(c.env().encloses(&value));
-            ((value.clone(), c), proof_tree)
+            ((value, c), proof_tree)
         })
     }
 }
@@ -153,23 +154,35 @@ impl BinderScope {
 }
 
 impl BinderScopeWithConstraints {
-    /// `c` without the scope's variables, and any created since, in its
-    /// environment and substitution.
+    /// Project the value and constraints out of the scope.
     ///
-    /// A where-clause still pending may mention one of them. It cannot stay
-    /// pending as is: whoever discharges it later has no such variable in
-    /// scope. So it is restated without the variable (`without_var`), then
-    /// proven, or deferred again, outside.
-    fn pop(&self, mut c: Constraints) -> ProvenSet<Constraints> {
+    /// A pending where-clause may mention a local variable. Restate it without
+    /// that variable (`without_var`), then prove or defer it outside the binder.
+    fn pop<V: Term>(&self, value: V, mut c: Constraints) -> ProvenSet<(V, Constraints)> {
         let popped = c.env.variables_since(self.scope.vars());
 
-        // The substitution may bind a variable the where-clauses mention.
+        // Apply the substitution before discarding bindings for local variables.
+        let value = c.substitution.apply(&value);
+        if let Some(v) = value
+            .free_variables()
+            .into_iter()
+            .find(|v| popped.contains(v))
+        {
+            return ProvenSet::failed(
+                "leave binder",
+                FailureLocation::caller(),
+                format!("`{value:?}` cannot be restated without `{v:?}`"),
+            );
+        }
         let pending = c.substitution.apply(&c.env.take_pending_on(&popped));
         c.substitution -= c.env.pop_vars(self.scope.vars());
         c.assert_valid();
 
         if pending.is_empty() {
-            return ProvenSet::singleton((c, ProofTree::leaf("nothing pending on the variables")));
+            return ProvenSet::singleton((
+                (value, c),
+                ProofTree::leaf("nothing pending on the variables"),
+            ));
         }
 
         // Innermost first: a variable may depend on those created before it.
@@ -187,6 +200,7 @@ impl BinderScopeWithConstraints {
             };
         }
         prove_after(&self.decls, c, &self.assumptions, pending)
+            .map(|(c, proof_tree)| ((value.clone(), c), proof_tree))
     }
 }
 
@@ -243,14 +257,41 @@ pub fn without_var(pending: &Predicates, v: Variable) -> Result<Predicates, Pred
 
 #[cfg(test)]
 mod test {
-    use super::without_var;
+    use super::{enter_existentially_with_constraints, without_var};
     use crate::grammar::{
-        AtomicPredicate, Lt, ParameterKind, Predicates, ScalarId, Ty, UniversalVar, VarIndex,
-        Variable,
+        AtomicPredicate, Binder, Lt, ParameterKind, Predicates, ScalarId, Ty, UniversalVar,
+        VarIndex, Variable,
     };
+    use crate::prove::{Constraints, Env, Program};
+    use crate::rust::term;
     use expect_test::expect;
-    use formality_core::Upcast;
+    use formality_core::{judgment::Scope, Upcast};
     use formality_macros::test;
+
+    #[test]
+    fn value_cannot_leave_with_local_lifetime() {
+        let binder: Binder<Ty> = term("<'a> &'a u32");
+        let (scope, (env, ty)) =
+            enter_existentially_with_constraints(Program::empty(), Env::default(), (), &binder);
+
+        scope
+            .leave((ty, Constraints::none(env)))
+            .assert_err(expect![[r#"
+            failed at (proven_set.rs) because
+              `&?lt_1 u32` cannot be restated without `?lt_1`"#]]);
+    }
+
+    #[test]
+    fn value_leaves_with_local_lifetime_substituted() {
+        let binder: Binder<Ty> = term("<'a> &'a u32");
+        let (scope, (env, ty)) =
+            enter_existentially_with_constraints(Program::empty(), Env::default(), (), &binder);
+        let c = Constraints::from(env, [(scope.scope.vars()[0], Lt::Static)]);
+
+        let ((value, constraints), _) = scope.leave((ty, c)).into_singleton().unwrap();
+        assert_eq!(value, term("&'static u32"));
+        assert_eq!(constraints, Constraints::none(Env::default()));
+    }
 
     /// A pending where-clause whose left side is a type *mentioning* the
     /// variable cannot be restated: the table reads a bare `v` on one side,

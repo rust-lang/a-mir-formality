@@ -1,5 +1,11 @@
 use a_mir_formality::{crates, FormalityTest};
 use formality_core::test;
+use formality_rust::{
+    grammar::Predicate,
+    prove::{prove, Program},
+    rust::term,
+};
+use std::sync::Arc;
 
 #[test]
 fn hr_trait_bound_on_fn_with_body() {
@@ -85,14 +91,8 @@ fn trait_bound_does_not_prove_hr_trait_bound() {
         error: could not compile `Foo` (lib) due to 1 previous error
     "#]])
     .err(expect_test::expect![[r#"
-        crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: !lt_1 = !lt_2, via: Trait(!ty_0, !lt_1), assumptions: {Trait(!ty_0, !lt_1)}, env: Env { variables: [!lt_1, !ty_0, !lt_2], bias: Soundness, pending: [], allow_pending_outlives: true } }
-
-        crates/formality-rust/src/prove/prove_normalize.rs:55:1: no applicable rules for prove_normalize_via { goal: !lt_1, via: Trait(!ty_0, !lt_1), assumptions: {Trait(!ty_0, !lt_1)}, env: Env { variables: [!lt_1, !ty_0, !lt_2], bias: Soundness, pending: [], allow_pending_outlives: true } }
-
-        crates/formality-rust/src/prove/prove_normalize.rs:55:1: no applicable rules for prove_normalize_via { goal: !lt_2, via: Trait(!ty_0, !lt_1), assumptions: {Trait(!ty_0, !lt_1)}, env: Env { variables: [!lt_1, !ty_0, !lt_2], bias: Soundness, pending: [], allow_pending_outlives: true } }
-
-        the rule "trait implied bound" at (prove_predicate.rs) failed because
-          expression evaluated to an empty collection: `decls.trait_invariants()`"#]]);
+        failed at (proven_set.rs) because
+          `!lt_2 : !lt_1` cannot be restated without `!lt_2`"#]]);
 }
 
 /// The bound puts no constraint on the loan's lifetime, so the loan ends after its last use.
@@ -213,4 +213,24 @@ fn static_bound_gives_any_lifetime() {
     .skip_execute()
     .rustc_ok()
     .ok();
+}
+
+#[test]
+fn erased_lifetime_does_not_enable_higher_ranked_impl() {
+    let program = Program {
+        crates: Arc::new(Program::program_from_items(vec![
+            term("struct Tag<'a> where {}"),
+            term("trait Rel<'b> where {}"),
+            term("impl<'a, 'b> Rel<'b> for Tag<'a> where 'b: 'a {}"),
+            term("trait Outer where {}"),
+            term("impl<'a> Outer for Tag<'a> where for<'b> Tag<'a>: Rel<'b> {}"),
+        ])),
+        ..Program::empty()
+    };
+
+    let source_goal: Predicate = term("Outer(Tag<'static>)");
+    assert!(!prove(program.clone(), (), (), source_goal).is_proven());
+
+    let erased_goal: Predicate = term("Outer(Tag<'erased>)");
+    assert!(!prove(program, (), (), erased_goal).is_proven());
 }

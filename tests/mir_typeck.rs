@@ -1044,9 +1044,9 @@ fn test_break_nonexistent_label() {
             error: could not compile `Foo` (lib) due to 1 previous error
         "#]])
         .err(expect_test::expect![[r#"
-                crates/formality-rust/src/check/borrow_check/nll.rs:176:1: no applicable rules for borrow_check_statement { state: flow_state([scope(none, None, {}, None, [], []), scope(none, None, {}, None, [], []), scope(none, None, {}, Some({}), [], []), scope(none, None, {}, None, [], [])], point_flow_state({}, {}, {}), {}, {}, {}), statement: break 'nonexistent ;, places_live_on_exit: {}, assumptions: {}, env: TypeckEnv { env: Env { variables: [], bias: Soundness, pending: [], allow_pending_outlives: false }, output_ty: Some(u32) } }
+            crates/formality-rust/src/check/borrow_check/nll.rs:175:1: no applicable rules for borrow_check_statement { state: flow_state([scope(none, None, {}, None, [], []), scope(none, None, {}, None, [], []), scope(none, None, {}, Some({}), [], []), scope(none, None, {}, None, [], [])], point_flow_state({}, {}, {}), {}, {}, {}), statement: break 'nonexistent ;, places_live_on_exit: {}, assumptions: {}, env: TypeckEnv { env: Env { variables: [], bias: Soundness, pending: [], allow_pending_outlives: false }, output_ty: Some(u32) } }
 
-                crates/formality-rust/src/check/borrow_check/nll.rs:176:1: no applicable rules for borrow_check_statement { state: flow_state([scope(none, None, {}, None, [], []), scope(none, None, {}, None, [], []), scope(none, None, {}, Some({}), [], []), scope(none, None, {}, None, [], [])], point_flow_state({}, {}, {}), {}, {}, {}), statement: break 'nonexistent ;, places_live_on_exit: {}, assumptions: {}, env: TypeckEnv { env: Env { variables: [], bias: Soundness, pending: [], allow_pending_outlives: false }, output_ty: Some(u32) } }"#]])
+            crates/formality-rust/src/check/borrow_check/nll.rs:175:1: no applicable rules for borrow_check_statement { state: flow_state([scope(none, None, {}, None, [], []), scope(none, None, {}, None, [], []), scope(none, None, {}, Some({}), [], []), scope(none, None, {}, None, [], [])], point_flow_state({}, {}, {}), {}, {}, {}), statement: break 'nonexistent ;, places_live_on_exit: {}, assumptions: {}, env: TypeckEnv { env: Env { variables: [], bias: Soundness, pending: [], allow_pending_outlives: false }, output_ty: Some(u32) } }"#]])
 }
 
 /// `continue` targeting a valid loop label should pass.
@@ -2403,4 +2403,38 @@ fn test_comparison_last_use_of_mut_ref_on_right() {
             outlived_by_loan = {?lt_1}
             &lifetime.upcast() = ?lt_1"#]],
     );
+}
+
+#[test]
+fn trait_impl_can_constrain_an_inferred_region() {
+    FormalityTest::new(crates![crate foo {
+        trait Static {}
+        impl Static for &'static u32 {}
+        fn needs<'b>(y: &'b u32) -> () where &'b u32: Static { }
+        fn caller(r: &'static u32) -> () {
+            exists<'b> {
+                let y: &'b u32 = r;
+                needs::<'b>(y);
+            }
+        }
+    }])
+    .skip_execute()
+    .ok()
+}
+
+#[test]
+fn trait_bound_and_impl_region_constraints_have_a_weakest_choice() {
+    FormalityTest::new(crates![crate foo {
+        trait Super {}
+        impl Super for &'static u32 {}
+        fn needs<'b>(y: &'b u32) -> () where &'b u32: Super { }
+        fn caller<'a>(x: &'a u32) -> () where &'a u32: Super {
+            exists<'b> {
+                let y: &'b u32 = x;
+                needs::<'b>(y);
+            }
+        }
+    }])
+    .skip_execute()
+    .ok()
 }

@@ -7,6 +7,7 @@ use crate::prove::{
     decls::Program,
     env::{Bias, Env},
     is_local::{is_local_trait_ref, may_be_remote},
+    may_spec::decide,
     prove,
     prove_after::prove_after,
     prove_const_has_type::prove_const_has_type,
@@ -42,6 +43,12 @@ judgment_fn! {
             (prove_predicate(decls, env, (assumptions, p1), p2) => c)
             --- ("implies")
             (prove_predicate(decls, env, assumptions, Predicate::Implies(p1, p2)) => c)
+        )
+
+        (
+            (decide(decls, env, assumptions, goal) => c)
+            ----------------------------- ("may_spec")
+            (prove_predicate(decls, env, assumptions, Predicate::MaySpec(goal)) => c)
         )
 
         (

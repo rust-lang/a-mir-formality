@@ -1,5 +1,5 @@
 use crate::grammar::{
-    AliasTy, AtomicPredicate, ExistentialVar, Parameter, Predicates, RigidTy, Substitution, Ty,
+    AliasTy, AtomicPredicate, ExistentialVar, Lt, Parameter, Predicates, RigidTy, Substitution, Ty,
     UniversalVar, Variable,
 };
 use crate::prove::Constrained;
@@ -62,6 +62,13 @@ judgment_fn! {
             (prove_existential_var_eq(decls, env, assumptions, v, r) => c)
             ----------------------------- ("existential")
             (prove_eq(decls, env, assumptions, Variable::ExistentialVar(v), r) => c)
+        )
+
+        // Lifetimes are equal if each outlives the other.
+        (
+            (prove(decls, env, assumptions, (AtomicPredicate::outlives(&a, &b), AtomicPredicate::outlives(&b, &a))) => c)
+            ----------------------------- ("mutual outlives")
+            (prove_eq(decls, env, assumptions, a: Lt, b: Lt) => c)
         )
 
         (

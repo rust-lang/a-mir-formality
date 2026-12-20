@@ -22,6 +22,8 @@ judgment_fn! {
     ) => Constraints {
         debug(goal, via, assumptions, env)
 
+        trivial(via == goal => Constraints::none(env))
+
         (
             // `c` = "clause", the name for something that we are assuming is true.
             (let (skel_c, parameters_c) = pred_1.debone())
@@ -61,6 +63,12 @@ judgment_fn! {
             (prove_after(decls, c, assumptions, wc_condition) => c)
             ----------------------------- ("implies")
             (prove_via(decls, env, assumptions, Predicate::Implies(wc_condition, wc_consequence), goal) => c)
+        )
+
+        (
+            (prove_via(decls, env, assumptions, via, goal) => c)
+            ----------------------------- ("may_spec")
+            (prove_via(decls, env, assumptions, Predicate::MaySpec(via), Predicate::MaySpec(goal)) => c)
         )
     }
 }

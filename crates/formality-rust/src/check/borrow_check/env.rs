@@ -2,8 +2,8 @@ use std::collections::BTreeSet;
 
 use crate::check::borrow_check::flow_state::{FlowState, PendingOutlives};
 
-use crate::check::borrow_check::outlives::verify_universal_outlives;
-use crate::grammar::{AtomicPredicate, Binder, Predicates, Ty};
+use crate::check::borrow_check::outlives::{transitively_outlived_by, verify_universal_outlives};
+use crate::grammar::{AtomicPredicate, Binder, Lt, Predicates, Ty};
 use crate::grammar::{Crates, Parameter};
 use crate::prove::{
     enter_existentially, enter_universally, prove_normalize, BinderScope, Constrained, Constraints,
@@ -185,8 +185,9 @@ impl TypeckEnv {
         // If we pick the second one, and `'a: 'b` does not hold, we get an error
         // in the borrow checker later on. But it wasn't necessary.\
         //
-        // So what we do is we look for a *minimal result* -- if there isn't one,
-        // for now, we fail with ambiguity.
+        // So what we do is we look for a *minimal result*, one whose constraints
+        // each of the others entails -- if there isn't one, for now, we fail
+        // with ambiguity.
 
         // Convert these to pending-outlives; if conversion fails, bail because we don't know
         // whether it would be more minimal than the others or not.
@@ -200,9 +201,6 @@ impl TypeckEnv {
             // We already filtered this above
             assert!(c.known_true);
 
-            // We don't have any existential variables, so there can't be a substitution
-            assert!(c.substitution().is_empty());
-
             match self.convert_to_pending_outlives(c) {
                 Some(p_o) => pending_outlives_sets.push((p_o, v, proof_tree)),
                 None => {
@@ -215,38 +213,37 @@ impl TypeckEnv {
             }
         }
 
-        // Find the minimal set of the remaining solutions.
-        let mut pending_outlives_iter = pending_outlives_sets.into_iter();
-        let Some(mut pending_outlives_minimal) = pending_outlives_iter.next() else {
+        if pending_outlives_sets.is_empty() {
             return ProvenSet::failed(
                 format!("prove_judgment({goal:?})"),
                 FailureLocation::caller(),
                 format!("final constraint set had only ambiguous elements: {cs:#?}"),
             );
-        };
-        for pending_outlives in pending_outlives_iter {
-            // If these outlives constraints are not ordered with respect to `pending_outlives_minimal`, then bail.
-            if !pending_outlives.0.is_subset(&pending_outlives_minimal.0)
-                && !pending_outlives_minimal.0.is_subset(&pending_outlives.0)
-            {
-                return ProvenSet::failed(
-                    format!("prove_judgment({goal:?})"),
-                    FailureLocation::caller(),
-                    format!(
-                        "no relationship between `{pending_outlives:?}` and `{pending_outlives_minimal:?}`"
-                    ),
-                );
-            }
-
-            // If this set of outlives is a subset of the previous minimal, then use it instead.
-            if pending_outlives.0.is_subset(&pending_outlives_minimal.0) {
-                pending_outlives_minimal = pending_outlives;
-            }
         }
 
-        // Accumulate the new constraints onto the input set
-        let (new_outlives, value, proof_tree) = pending_outlives_minimal;
-        let state = state.with_outlives(&new_outlives);
+        // A solution is weakest if every other solution entails it. Search
+        // all the candidates because two incomparable sets may both entail a
+        // third, weaker one.
+        let known = &state.current.outlives;
+        let Some((new_outlives, value, proof_tree)) =
+            pending_outlives_sets.iter().rfind(|(weaker, _, _)| {
+                pending_outlives_sets
+                    .iter()
+                    .all(|(stronger, _, _)| self.entails(known, stronger, weaker))
+            })
+        else {
+            let alternatives: Vec<_> = pending_outlives_sets
+                .iter()
+                .map(|(outlives, _, _)| outlives)
+                .collect();
+            return ProvenSet::failed(
+                format!("prove_judgment({goal:?})"),
+                FailureLocation::caller(),
+                format!("no weakest set of region constraints among {alternatives:?}"),
+            );
+        };
+
+        let state = state.with_outlives(new_outlives);
 
         // Verify that the accumulated outlives constraints between universal lifetime
         // variables are justified by the function's where-clause assumptions. This check
@@ -258,7 +255,28 @@ impl TypeckEnv {
             return ProvenSet::from(*e);
         }
 
-        ProvenSet::singleton(((value.clone(), state), proof_tree.clone()))
+        ProvenSet::singleton((((*value).clone(), state), (*proof_tree).clone()))
+    }
+
+    /// Do the constraints in `known` and `stronger` together entail every
+    /// constraint of `weaker`? By transitivity, and because `'static` outlives
+    /// every lifetime.
+    fn entails(
+        &self,
+        known: &Set<PendingOutlives>,
+        stronger: &Set<PendingOutlives>,
+        weaker: &Set<PendingOutlives>,
+    ) -> bool {
+        if weaker.is_subset(stronger) {
+            return true;
+        }
+
+        let given: Set<PendingOutlives> = known.iter().chain(stronger).cloned().collect();
+        let static_lt: Parameter = Lt::Static.upcast();
+        weaker.iter().all(|PendingOutlives { a, b }| {
+            let outlived = transitively_outlived_by(self, &given, a);
+            outlived.contains(b) || outlived.contains(&static_lt)
+        })
     }
 
     // Convert the pending goals into a series of `PendingOutlives`.
@@ -271,6 +289,26 @@ impl TypeckEnv {
     // any other sort of where-clause is found.
     fn convert_to_pending_outlives(&self, c: &Constraints) -> Option<BTreeSet<PendingOutlives>> {
         let mut c_outlives = BTreeSet::default();
+
+        // The type checker has no existential *type* variables, so a
+        // substitution can only bind one of the body's region variables: the
+        // prover equated it with another lifetime (e.g. an impl for
+        // `&'static u32` matched against `&'x u32`). Regions are the borrow
+        // checker's to infer, so hand it the equality as a pair of outlives
+        // constraints rather than substituting.
+        for (v, p) in c.substitution().iter() {
+            let v: Parameter = v.upcast();
+            match (&v, &p) {
+                (Parameter::Lt(_), Parameter::Lt(_)) => {
+                    c_outlives.insert(PendingOutlives {
+                        a: v.clone(),
+                        b: p.clone(),
+                    });
+                    c_outlives.insert(PendingOutlives { a: p, b: v });
+                }
+                _ => panic!("type checker has no existential type variables, but `{v:?}` was substituted with `{p:?}`"),
+            }
+        }
 
         for pending in c.env.pending() {
             match pending.downcast::<AtomicPredicate>() {
