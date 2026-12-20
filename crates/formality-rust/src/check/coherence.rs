@@ -14,10 +14,15 @@ judgment_fn! {
         debug(program, current_crate)
 
         (
-            (let all_impls: Vec<_> = program.program().crates.iter().flat_map(impls_in_crate).collect())
-            (for_all(impl_a in impls_in_crate(current_crate))
-                (for_all(impl_b in all_impls)
-                    (overlap_check_impl(program, &impl_a, impl_b) => ())))
+            // Recheck the pairs originally checked by each member of this domain.
+            // A new impl may satisfy a bound that kept an earlier pair disjoint.
+            (for_all(member in program.coherence_local_crates())
+                (let (krate, dependencies) = member)
+                (let local: Vec<_> = impls_in_crate(krate).collect())
+                (let upstream: Vec<_> = dependencies.iter().flat_map(impls_in_crate).collect())
+                (for_all(impl_a in local)
+                    (for_all(impl_b in upstream.iter().chain(local))
+                        (overlap_check_impl(program, impl_a, impl_b) => ()))))
             (for_all(trait_impl in program.trait_impls_in_crate(&current_crate))
                 (orphan_check(program, trait_impl) => ()))
             (for_all(neg_trait_impl in program.neg_trait_impls_in_crate(&current_crate))

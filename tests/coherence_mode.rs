@@ -96,10 +96,24 @@ fn later_impl_can_activate_an_earlier_overlap() {
     FormalityTest::new(program("impl Bound for u32 {}"))
         .skip_execute()
         .ok();
-    // FIXME: Reject the two earlier Foo impls once Key implements Bound.
-    FormalityTest::new(program("impl Bound for Key {}"))
-        .skip_execute()
-        .ok();
+    FormalityTest::new(program("impl Bound for Key {}")).err(expect![[r#"
+        the rule "different trait" at (coherence.rs) failed because
+          condition evaluated to false: `impl_a.trait_id() != impl_b.trait_id()`
+
+        crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Bound(!ty_0), via: !ty_0 = Key, assumptions: {!ty_0 = Key, Bound(!ty_0)}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: false } }
+
+        crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Bound(!ty_0), via: Bound(!ty_0), assumptions: {!ty_0 = Key, Bound(!ty_0)}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: false } }
+
+        the rule "negative impl" at (prove_predicate.rs) failed because
+          expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+
+        the rule "not goal" at (coherence.rs) failed because
+          failed to prove {!ty_1 = Key, Bound(!ty_1)} given {}, got [Constraints { env: Env { variables: [!ty_1], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
+
+        the rule "same impl" at (coherence.rs) failed because
+          condition evaluated to false: `impl_a == impl_b`
+            impl_a = impl <ty> Foo for ^ty0_0 where ^ty0_0 : Bound { }
+            impl_b = impl Foo for Key { }"#]]);
 }
 
 #[test]
@@ -139,10 +153,24 @@ fn later_negative_impl_conflicts_only_when_the_positive_bounds_hold() {
         )
     };
     FormalityTest::new(program("")).skip_execute().ok();
-    // FIXME: Reject the positive and negative Foo impls once Key implements Bound.
-    FormalityTest::new(program("impl Bound for Key {}"))
-        .skip_execute()
-        .ok();
+    FormalityTest::new(program("impl Bound for Key {}")).err(expect![[r#"
+        the rule "different trait" at (coherence.rs) failed because
+          condition evaluated to false: `impl_a.trait_id() != impl_b.trait_id()`
+
+        crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Bound(!ty_0), via: Bound(!ty_0), assumptions: {Key = !ty_0, Bound(!ty_0)}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: false } }
+
+        crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Bound(!ty_0), via: Key = !ty_0, assumptions: {Key = !ty_0, Bound(!ty_0)}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: false } }
+
+        the rule "negative impl" at (prove_predicate.rs) failed because
+          expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+
+        the rule "not goal" at (coherence.rs) failed because
+          failed to prove {Key = !ty_1, Bound(!ty_1)} given {}, got [Constraints { env: Env { variables: [!ty_1], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
+
+        the rule "same impl" at (coherence.rs) failed because
+          condition evaluated to false: `impl_a == impl_b`
+            impl_a = impl ! Foo for Key {}
+            impl_b = impl <ty> Foo for ^ty0_0 where ^ty0_0 : Bound { }"#]]);
 }
 
 #[test]
@@ -202,8 +230,22 @@ fn recheck_against_an_upstream_blanket_impl_only_in_the_same_domain() {
     // In 'unrelated', neither Bound nor Key is local. Rechecking there
     // would incorrectly reject the pair based on a possible remote impl.
     FormalityTest::new(program("")).skip_execute().ok();
-    // FIXME: Recheck the blanket impl against the impl in base when later adds the bound.
-    FormalityTest::new(program("impl Bound for Key {}"))
-        .skip_execute()
-        .ok();
+    FormalityTest::new(program("impl Bound for Key {}")).err(expect![[r#"
+        the rule "different trait" at (coherence.rs) failed because
+          condition evaluated to false: `impl_a.trait_id() != impl_b.trait_id()`
+
+        crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Bound(!ty_0), via: Bound(!ty_0), assumptions: {Key = !ty_0, Bound(!ty_0)}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: false } }
+
+        crates/formality-rust/src/prove/prove_via.rs:9:1: no applicable rules for prove_via { goal: ! Bound(!ty_0), via: Key = !ty_0, assumptions: {Key = !ty_0, Bound(!ty_0)}, env: Env { variables: [!ty_0], bias: Soundness, pending: [], allow_pending_outlives: false } }
+
+        the rule "negative impl" at (prove_predicate.rs) failed because
+          expression evaluated to an empty collection: `decls.neg_impl_decls(&trait_ref.trait_id)`
+
+        the rule "not goal" at (coherence.rs) failed because
+          failed to prove {Key = !ty_1, Bound(!ty_1)} given {}, got [Constraints { env: Env { variables: [!ty_1], bias: Soundness, pending: [], allow_pending_outlives: false }, known_true: false, substitution: {} }]
+
+        the rule "same impl" at (coherence.rs) failed because
+          condition evaluated to false: `impl_a == impl_b`
+            impl_a = impl Foo for Key { }
+            impl_b = impl <ty> Foo for ^ty0_0 where ^ty0_0 : Bound { }"#]]);
 }
