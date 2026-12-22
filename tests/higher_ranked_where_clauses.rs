@@ -150,17 +150,17 @@ fn hr_trait_bound_loan_still_live() {
     "#]])
     .err(expect_test::expect![[r#"
         the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = v : u32
-            &access.place = v : u32
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = v : u32
+            & access.place = v : u32
 
         the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
             outlived_by_loan = {?lt_2}
-            &lifetime.upcast() = ?lt_2
+            & lifetime.upcast() = ?lt_2
 
         the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v`"#]]);
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v`"#]]);
 }
 
 #[test]

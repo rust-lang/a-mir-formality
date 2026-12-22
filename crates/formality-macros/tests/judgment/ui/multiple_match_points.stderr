@@ -1,0 +1,5 @@
+error: Multiple commit points (!) in rule. At most one commit point possible.
+  --> tests/judgment/ui/multiple_match_points.rs:11:13
+   |
+11 |             (if input < 10)!
+   |             ^^^^^^^^^^^^^^^
