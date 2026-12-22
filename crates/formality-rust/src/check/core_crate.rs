@@ -14,6 +14,7 @@ struct LangItems {
 pub fn krate() -> Crate {
     Crate {
         id: CrateId::new("core"),
+        coherence_mode: Default::default(),
         items: [
             copy::lang_items(),
             field_projections::lang_items(),
