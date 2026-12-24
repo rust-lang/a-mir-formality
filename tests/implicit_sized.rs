@@ -31,7 +31,7 @@ fn negative_blanket_impl_parameter() {
 
             pub trait Marker { }
 
-            impl<T00> !Marker for T00 {}"#]]
+            impl<T00: ?Sized> !Marker for T00 {}"#]]
     );
 }
 

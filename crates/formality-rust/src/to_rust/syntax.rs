@@ -111,8 +111,8 @@ impl Generics {
     /// since `Self` is not `Sized`). A program with an explicit `T: Sized` bound
     /// therefore prints as `T: ?Sized + Sized`, which is redundant but valid.
     ///
-    /// It is not used for fns, enums or impls: a by-value fn parameter of type `T`
-    /// requires `T: Sized`.
+    /// It is also used for negative impls. It is not used for fns, enums or positive impls
+    /// (an impl parameter that is an associated type's value needs `Sized`, see #557/#540).
     fn fmt_params_relaxed(&self, f: &mut Formatter<'_>) -> fmt::Result {
         self.fmt_params_with(f, true)
     }
@@ -873,7 +873,7 @@ impl Pretty for NegImplItem {
         }
 
         f.write_str("impl")?;
-        self.generics.fmt_params(f)?;
+        self.generics.fmt_params_relaxed(f)?;
         write!(f, " !{}", self.trait_name)?;
         fmt_generic_args(f, &self.trait_args, false)?;
         write!(f, " for {}", self.self_ty)?;
