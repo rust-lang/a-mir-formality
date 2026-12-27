@@ -1026,9 +1026,7 @@ fn multiplication_with_subtraction() {
     .ok();
 }
 
-// FIXME(#478): Normalize Derefable::Target before MiniRust type translation.
 #[test]
-#[ignore = "FIXME(#478): codegen cannot translate Derefable::Target yet"]
 fn multiplication_with_dereference() {
     FormalityTest::new(crates![crate Foo {
         fn multiply_left<'a>(r: &'a i32) -> i32 {
@@ -1052,10 +1050,7 @@ fn multiplication_with_dereference() {
     .ok();
 }
 
-// FIXME(#511): Copy/move proof search rejects the second read of *r.
-// This also reproduces with addition. Execution additionally needs #478.
 #[test]
-#[ignore = "FIXME(#511): repeated Copy dereference rejected; codegen also needs #478"]
 fn multiplication_reuses_copy_referent() {
     FormalityTest::new(crates![crate Foo {
         fn main() -> () {

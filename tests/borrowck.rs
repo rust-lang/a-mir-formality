@@ -209,8 +209,14 @@ fn reinit_after_move() {
             let z: Datum = x;
             return z;
         }
+
+        fn main() -> () {
+            let result: Datum = foo();
+            println!(result.value);
+        }
     }])
-    .skip_execute()
+    .rustc_ok()
+    .expect_output("1\n")
     .borrowck_ok()
 }
 
@@ -276,17 +282,23 @@ fn conditional_init_one_branch() {
 #[test]
 fn conditional_init_both_branches() {
     FormalityTest::new(crates![crate Foo {
-        fn foo() -> u32 {
+        fn foo(condition: bool) -> u32 {
             let x: u32;
-            if true {
+            if condition {
                 x = 1_u32;
             } else {
                 x = 2_u32;
             }
             return x;
         }
+
+        fn main() -> () {
+            println!(foo(true));
+            println!(foo(false));
+        }
     }])
-    .skip_execute()
+    .rustc_ok()
+    .expect_output("1\n2\n")
     .borrowck_ok()
 }
 
@@ -490,8 +502,14 @@ fn partial_move_use_sibling() {
             let b: Datum = x.second;
             return b;
         }
+
+        fn main() -> () {
+            let result: Datum = foo();
+            println!(result.value);
+        }
     }])
-    .skip_execute()
+    .rustc_ok()
+    .expect_output("2\n")
     .borrowck_ok()
 }
 
