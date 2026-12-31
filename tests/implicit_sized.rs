@@ -31,7 +31,7 @@ fn negative_blanket_impl_parameter() {
 
             pub trait Marker { }
 
-            impl<T00> !Marker for T00 {}"#]]
+            impl<T00: ?Sized> !Marker for T00 {}"#]]
     );
 }
 
@@ -88,6 +88,19 @@ fn associated_type_accepts_possibly_unsized_argument() {
         trait Family { type Item<T>: []; }
         impl Family for u32 { type Item<T> = u32; }
         trait UseFamily { fn item() -> <u32 as Family>::Item<Self>; }
+        fn main() -> () {}
+    }])
+    .rustc_ok()
+    .ok();
+}
+
+// A negative blanket impl is accepted by formality and compiles under rustc.
+#[test]
+fn negative_blanket_impl_compiles_with_rustc() {
+    FormalityTest::new(crates![crate Foo {
+        #![feature(negative_impls)]
+        trait Marker {}
+        impl<T> !Marker for T {}
         fn main() -> () {}
     }])
     .rustc_ok()
