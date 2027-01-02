@@ -465,10 +465,10 @@ mod test {
                 the rule "access_permitted" at (nll.rs) failed because
                   condition evaluated to false: `match access.kind
                   {
-                      AccessKind::Write =>
-                      check_place_writable(&state, &access.place.to_place_expression()),
-                      AccessKind::Read | AccessKind::Move =>
-                      check_place_initialized(&state, &access.place.to_place_expression()),
+                      AccessKind :: Write =>
+                      check_place_writable(& state, & access.place.to_place_expression()),
+                      AccessKind :: Read | AccessKind :: Move =>
+                      check_place_initialized(& state, & access.place.to_place_expression()),
                   }`"#]]);
         assert_eq!(rustc_runs() - before, 1);
     }
@@ -482,10 +482,10 @@ mod test {
                 the rule "access_permitted" at (nll.rs) failed because
                   condition evaluated to false: `match access.kind
                   {
-                      AccessKind::Write =>
-                      check_place_writable(&state, &access.place.to_place_expression()),
-                      AccessKind::Read | AccessKind::Move =>
-                      check_place_initialized(&state, &access.place.to_place_expression()),
+                      AccessKind :: Write =>
+                      check_place_writable(& state, & access.place.to_place_expression()),
+                      AccessKind :: Read | AccessKind :: Move =>
+                      check_place_initialized(& state, & access.place.to_place_expression()),
                   }`"#]],
         );
     }
@@ -515,29 +515,29 @@ mod test {
             "#]])
             .borrowck_err(BorrowCheckFailure::Nll, expect_test::expect![[r#"
                 the rule "borrow of disjoint places" at (nll.rs) failed because
-                  condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                    &loan.place = *(m : &!lt_1 mut Map) : <&!lt_1 mut Map as Derefable>::Target
-                    &access.place = *(m : &!lt_1 mut Map) : <&!lt_1 mut Map as Derefable>::Target
+                  condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                    & loan.place = *(m : &!lt_1 mut Map) : <&!lt_1 mut Map as Derefable>::Target
+                    & access.place = *(m : &!lt_1 mut Map) : <&!lt_1 mut Map as Derefable>::Target
 
                 the rule "loan_cannot_outlive" at (nll.rs) failed because
-                  condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+                  condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                     outlived_by_loan = {!lt_1, ?lt_2, ?lt_3}
-                    &lifetime.upcast() = !lt_1
+                    & lifetime.upcast() = !lt_1
 
                 the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
-                  condition evaluated to false: `outlived_by_loan.iter().all(|p| match p
+                  condition evaluated to false: `outlived_by_loan.iter().all(| p | match p
                   {
-                      Parameter::Ty(_) => false, Parameter::Lt(lt) => match lt.as_ref()
+                      Parameter :: Ty(_) => false, Parameter :: Lt(lt) => match lt.as_ref()
                       {
-                          Lt::Static => false, Lt::Variable(Variable::UniversalVar(_)) => false,
-                          Lt::Variable(Variable::ExistentialVar(_)) => true,
-                          Lt::Variable(Variable::BoundVar(_)) =>
-                          panic!("cannot outlive a bound var"), Lt::Erased => true,
-                      }, Parameter::Const(_) => panic!("cannot outlive a constant"),
+                          Lt :: Static => false, Lt :: Variable(Variable :: UniversalVar(_)) =>
+                          false, Lt :: Variable(Variable :: ExistentialVar(_)) => true, Lt ::
+                          Variable(Variable :: BoundVar(_)) => panic!
+                          ("cannot outlive a bound var"), Lt :: Erased => true,
+                      }, Parameter :: Const(_) => panic! ("cannot outlive a constant"),
                   })`
 
                 the rule "write-indirect" at (nll.rs) failed because
-                  pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `m`
+                  pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `m`
 
                 the rule "write-indirect" at (nll.rs) failed because
                   condition evaluated to false: `place_accessed.is_prefix_of(place_loaned_ref)`

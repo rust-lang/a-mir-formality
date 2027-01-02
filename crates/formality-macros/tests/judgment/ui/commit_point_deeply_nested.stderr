@@ -1,0 +1,6 @@
+error: A match commit point `!` cannot be nested in a `for_all`.
+  --> tests/judgment/ui/commit_point_deeply_nested.rs:42:17
+   |
+42 | /                 (for_all (i in 0..10)
+43 | |                    (let x = i)!))
+   | |________________________________^

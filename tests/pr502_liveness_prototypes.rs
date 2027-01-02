@@ -56,18 +56,18 @@ fn nested_later_read_keeps_loan_live() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = v : u32
-            &access.place = v : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = v : u32
+                & access.place = v : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v`"#]],
     );
 }
 
@@ -99,20 +99,20 @@ fn reordered_fields_borrow_before_read_rejected() {
     "#]])
     .borrowck_err(BorrowCheckFailure::All, expect_test::expect![[r#"
         the rule "struct" at (nll.rs) failed because
-          condition evaluated to false: `field.name == field_exprs[i].name`
+          condition evaluated to false: `field.name == field_exprs [i].name`
 
         the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = v : u32
-            &access.place = v : u32
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = v : u32
+            & access.place = v : u32
 
         the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
             outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1
+            & lifetime.upcast() = ?lt_1
 
         the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v`"#]]);
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v`"#]]);
 }
 
 #[test]
@@ -164,17 +164,17 @@ fn read_after_call_keeps_loan_live() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = v : u32
-            &access.place = v : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = v : u32
+                & access.place = v : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v`"#]],
     );
 }

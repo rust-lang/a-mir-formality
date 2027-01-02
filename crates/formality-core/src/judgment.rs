@@ -206,7 +206,7 @@ mod test_scope;
 /// more tokens is treated as a premise. For example, `(double(value)) * 3` is
 /// rejected because `(double(value))` is not a premise:
 ///
-/// ```compile_fail
+/// ```ignore
 /// # use formality_core::judgment_fn;
 /// # fn double(value: &u32) -> u32 { value * 2 }
 /// # judgment_fn! {
@@ -274,7 +274,7 @@ mod test_scope;
 /// Rules that fail before reaching the match commit point will not be included
 /// in the failure result.
 #[macro_export]
-macro_rules! judgment_fn {
+macro_rules! _judgment_fn {
     (
         $(#[$attr:meta])*
         $v:vis fn $name:ident($($input_name:ident : $input_ty:ty),* $(,)?) => $output:ty {

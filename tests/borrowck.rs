@@ -124,23 +124,23 @@ fn use_of_uninitialized_variable() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`"#]],
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`"#]],
     )
 }
 
@@ -172,14 +172,14 @@ fn use_of_moved_variable() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`"#]],
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`"#]],
     )
 }
 
@@ -246,23 +246,23 @@ fn conditional_init_one_branch() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`"#]],
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`"#]],
     )
 }
 
@@ -355,19 +355,19 @@ fn conditional_init_no_else() {
         the rule "access_permitted" at (nll.rs) failed because
           condition evaluated to false: `match access.kind
           {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
+              AccessKind :: Write =>
+              check_place_writable(& state, & access.place.to_place_expression()),
+              AccessKind :: Read | AccessKind :: Move =>
+              check_place_initialized(& state, & access.place.to_place_expression()),
           }`
 
         the rule "access_permitted" at (nll.rs) failed because
           condition evaluated to false: `match access.kind
           {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
+              AccessKind :: Write =>
+              check_place_writable(& state, & access.place.to_place_expression()),
+              AccessKind :: Read | AccessKind :: Move =>
+              check_place_initialized(& state, & access.place.to_place_expression()),
           }`"#]])
 }
 
@@ -406,10 +406,10 @@ fn move_in_then_branch_no_else() {
         the rule "access_permitted" at (nll.rs) failed because
           condition evaluated to false: `match access.kind
           {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
+              AccessKind :: Write =>
+              check_place_writable(& state, & access.place.to_place_expression()),
+              AccessKind :: Read | AccessKind :: Move =>
+              check_place_initialized(& state, & access.place.to_place_expression()),
           }`"#]])
 }
 
@@ -458,14 +458,14 @@ fn assign_field_of_uninitialized() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`"#]],
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`"#]],
     )
 }
 
@@ -550,14 +550,14 @@ fn partial_move_use_whole() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-                the rule "access_permitted" at (nll.rs) failed because
-                  condition evaluated to false: `match access.kind
-                  {
-                      AccessKind::Write =>
-                      check_place_writable(&state, &access.place.to_place_expression()),
-                      AccessKind::Read | AccessKind::Move =>
-                      check_place_initialized(&state, &access.place.to_place_expression()),
-                  }`"#]],
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`"#]],
     )
 }
 
@@ -598,14 +598,14 @@ fn move_same_field_twice() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-                the rule "access_permitted" at (nll.rs) failed because
-                  condition evaluated to false: `match access.kind
-                  {
-                      AccessKind::Write =>
-                      check_place_writable(&state, &access.place.to_place_expression()),
-                      AccessKind::Read | AccessKind::Move =>
-                      check_place_initialized(&state, &access.place.to_place_expression()),
-                  }`"#]],
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`"#]],
     )
 }
 
@@ -646,14 +646,14 @@ fn move_whole_then_access_field() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-                the rule "access_permitted" at (nll.rs) failed because
-                  condition evaluated to false: `match access.kind
-                  {
-                      AccessKind::Write =>
-                      check_place_writable(&state, &access.place.to_place_expression()),
-                      AccessKind::Read | AccessKind::Move =>
-                      check_place_initialized(&state, &access.place.to_place_expression()),
-                  }`"#]],
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`"#]],
     )
 }
 
@@ -690,23 +690,23 @@ fn move_parent_then_access_child() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`"#]],
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`"#]],
     )
 }
 
@@ -2251,14 +2251,14 @@ fn move_out_of_borrowed_place() {
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = x : Datum
-                &access.place = x : Datum
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : Datum
+                & access.place = x : Datum
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1"#]],
+                & lifetime.upcast() = ?lt_1"#]],
     )
 }
 
@@ -2319,23 +2319,23 @@ fn uninitialized_return() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`"#]],
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`"#]],
     )
 }
 /// Test the holding a shared reference to a local
@@ -2363,18 +2363,18 @@ fn mutable_ref_prevents_mutation() {
             }
         }
     }]).borrowck_err(BorrowCheckFailure::All, expect_test::expect![[r#"
-            the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = v1 : i32
-                &access.place = v1 : i32
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = v1 : i32
+            & access.place = v1 : i32
 
-            the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-            the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v1`"#]])
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v1`"#]])
 }
 
 /// Test the holding a shared reference to a local
@@ -2401,18 +2401,18 @@ fn shared_ref_prevents_mutation() {
             }
         }
     }]).borrowck_err(BorrowCheckFailure::All, expect_test::expect![[r#"
-            the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = v1 : i32
-                &access.place = v1 : i32
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = v1 : i32
+            & access.place = v1 : i32
 
-            the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-            the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v1`"#]])
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v1`"#]])
 }
 
 /// The variables of an `exists` block leave the scope with it, so the block
@@ -2437,18 +2437,18 @@ fn exists_block_variables_leave_the_env() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = v1 : i32
-            &access.place = v1 : i32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = v1 : i32
+                & access.place = v1 : i32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v1`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v1`"#]],
     )
 }
 
@@ -2489,29 +2489,29 @@ fn min_problem_case_3() {
         BorrowCheckFailure::Nll,
         expect_test::expect![[r#"
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = *(m : &!lt_1 mut Map) : <&!lt_1 mut Map as Derefable>::Target
-                &access.place = *(m : &!lt_1 mut Map) : <&!lt_1 mut Map as Derefable>::Target
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = *(m : &!lt_1 mut Map) : <&!lt_1 mut Map as Derefable>::Target
+                & access.place = *(m : &!lt_1 mut Map) : <&!lt_1 mut Map as Derefable>::Target
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {!lt_1, ?lt_2, ?lt_3}
-                &lifetime.upcast() = !lt_1
+                & lifetime.upcast() = !lt_1
 
             the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
-              condition evaluated to false: `outlived_by_loan.iter().all(|p| match p
+              condition evaluated to false: `outlived_by_loan.iter().all(| p | match p
               {
-                  Parameter::Ty(_) => false, Parameter::Lt(lt) => match lt.as_ref()
+                  Parameter :: Ty(_) => false, Parameter :: Lt(lt) => match lt.as_ref()
                   {
-                      Lt::Static => false, Lt::Variable(Variable::UniversalVar(_)) => false,
-                      Lt::Variable(Variable::ExistentialVar(_)) => true,
-                      Lt::Variable(Variable::BoundVar(_)) =>
-                      panic!("cannot outlive a bound var"), Lt::Erased => true,
-                  }, Parameter::Const(_) => panic!("cannot outlive a constant"),
+                      Lt :: Static => false, Lt :: Variable(Variable :: UniversalVar(_)) =>
+                      false, Lt :: Variable(Variable :: ExistentialVar(_)) => true, Lt ::
+                      Variable(Variable :: BoundVar(_)) => panic!
+                      ("cannot outlive a bound var"), Lt :: Erased => true,
+                  }, Parameter :: Const(_) => panic! ("cannot outlive a constant"),
               })`
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `m`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `m`
 
             the rule "write-indirect" at (nll.rs) failed because
               condition evaluated to false: `place_accessed.is_prefix_of(place_loaned_ref)`
@@ -2547,18 +2547,18 @@ fn drop_while_borrowed() {
             }
         }
     }]).borrowck_err(BorrowCheckFailure::All, expect_test::expect![[r#"
-            the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = v1 : i32
-                &access.place = v1 : i32
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = v1 : i32
+            & access.place = v1 : i32
 
-            the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-            the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v1`"#]])
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v1`"#]])
 }
 
 /// Test that dropping a variable is fine when the borrow is no longer live.
@@ -2619,18 +2619,18 @@ fn drop_while_mutably_borrowed() {
             }
         }
     }]).borrowck_err(BorrowCheckFailure::All, expect_test::expect![[r#"
-            the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = v1 : i32
-                &access.place = v1 : i32
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = v1 : i32
+            & access.place = v1 : i32
 
-            the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-            the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v1`"#]])
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v1`"#]])
 }
 
 /// Test that break out of a block drops locals in the exited scopes.
@@ -2661,18 +2661,18 @@ fn drop_on_break_while_borrowed() {
             }
         }
     }]).borrowck_err(BorrowCheckFailure::All, expect_test::expect![[r#"
-            the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = v1 : i32
-                &access.place = v1 : i32
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = v1 : i32
+            & access.place = v1 : i32
 
-            the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-            the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v1`"#]])
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v1`"#]])
 }
 
 #[test]
@@ -2813,25 +2813,25 @@ fn return_reference_to_local() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
-          condition evaluated to false: `outlived_by_loan.iter().all(|p| match p
-          {
-              Parameter::Ty(_) => false, Parameter::Lt(lt) => match lt.as_ref()
+            the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
+              condition evaluated to false: `outlived_by_loan.iter().all(| p | match p
               {
-                  Lt::Static => false, Lt::Variable(Variable::UniversalVar(_)) => false,
-                  Lt::Variable(Variable::ExistentialVar(_)) => true,
-                  Lt::Variable(Variable::BoundVar(_)) =>
-                  panic!("cannot outlive a bound var"), Lt::Erased => true,
-              }, Parameter::Const(_) => panic!("cannot outlive a constant"),
-          })`
+                  Parameter :: Ty(_) => false, Parameter :: Lt(lt) => match lt.as_ref()
+                  {
+                      Lt :: Static => false, Lt :: Variable(Variable :: UniversalVar(_)) =>
+                      false, Lt :: Variable(Variable :: ExistentialVar(_)) => true, Lt ::
+                      Variable(Variable :: BoundVar(_)) => panic!
+                      ("cannot outlive a bound var"), Lt :: Erased => true,
+                  }, Parameter :: Const(_) => panic! ("cannot outlive a constant"),
+              })`
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`"#]],
     );
 }
 
@@ -2858,25 +2858,25 @@ fn return_reference_to_parameter() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
-          condition evaluated to false: `outlived_by_loan.iter().all(|p| match p
-          {
-              Parameter::Ty(_) => false, Parameter::Lt(lt) => match lt.as_ref()
+            the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
+              condition evaluated to false: `outlived_by_loan.iter().all(| p | match p
               {
-                  Lt::Static => false, Lt::Variable(Variable::UniversalVar(_)) => false,
-                  Lt::Variable(Variable::ExistentialVar(_)) => true,
-                  Lt::Variable(Variable::BoundVar(_)) =>
-                  panic!("cannot outlive a bound var"), Lt::Erased => true,
-              }, Parameter::Const(_) => panic!("cannot outlive a constant"),
-          })`
+                  Parameter :: Ty(_) => false, Parameter :: Lt(lt) => match lt.as_ref()
+                  {
+                      Lt :: Static => false, Lt :: Variable(Variable :: UniversalVar(_)) =>
+                      false, Lt :: Variable(Variable :: ExistentialVar(_)) => true, Lt ::
+                      Variable(Variable :: BoundVar(_)) => panic!
+                      ("cannot outlive a bound var"), Lt :: Erased => true,
+                  }, Parameter :: Const(_) => panic! ("cannot outlive a constant"),
+              })`
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`"#]],
     );
 }
 
@@ -2914,25 +2914,25 @@ fn parameter_borrowed_for_static() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
-          condition evaluated to false: `outlived_by_loan.iter().all(|p| match p
-          {
-              Parameter::Ty(_) => false, Parameter::Lt(lt) => match lt.as_ref()
+            the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
+              condition evaluated to false: `outlived_by_loan.iter().all(| p | match p
               {
-                  Lt::Static => false, Lt::Variable(Variable::UniversalVar(_)) => false,
-                  Lt::Variable(Variable::ExistentialVar(_)) => true,
-                  Lt::Variable(Variable::BoundVar(_)) =>
-                  panic!("cannot outlive a bound var"), Lt::Erased => true,
-              }, Parameter::Const(_) => panic!("cannot outlive a constant"),
-          })`
+                  Parameter :: Ty(_) => false, Parameter :: Lt(lt) => match lt.as_ref()
+                  {
+                      Lt :: Static => false, Lt :: Variable(Variable :: UniversalVar(_)) =>
+                      false, Lt :: Variable(Variable :: ExistentialVar(_)) => true, Lt ::
+                      Variable(Variable :: BoundVar(_)) => panic!
+                      ("cannot outlive a bound var"), Lt :: Erased => true,
+                  }, Parameter :: Const(_) => panic! ("cannot outlive a constant"),
+              })`
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`"#]],
     );
 }
 
@@ -3309,32 +3309,36 @@ fn continue_drops_borrowed_local_false_edge() {
                 r; // only an error because of false edges, assumption that all loops terminate
             }
         }
-    }]).borrowck_err(BorrowCheckFailure::All, expect_test::expect![[r#"
-            the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = y : i32
-                &access.place = y : i32
+    }])
+    .borrowck_err(
+        BorrowCheckFailure::All,
+        expect_test::expect![[r#"
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = y : i32
+            & access.place = y : i32
 
-            the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-            the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `y`
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `y`
 
-            the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = y : i32
-                &access.place = y : i32
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = y : i32
+            & access.place = y : i32
 
-            the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-            the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `y`"#]]);
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `y`"#]],
+    );
 }
 
 /// `continue` drops locals declared inside the loop body.
@@ -3359,41 +3363,41 @@ fn continue_drops_borrowed_local_loop_carried() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-                the rule "access_permitted" at (nll.rs) failed because
-                  condition evaluated to false: `match access.kind
-                  {
-                      AccessKind::Write =>
-                      check_place_writable(&state, &access.place.to_place_expression()),
-                      AccessKind::Read | AccessKind::Move =>
-                      check_place_initialized(&state, &access.place.to_place_expression()),
-                  }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-                the rule "access_permitted" at (nll.rs) failed because
-                  condition evaluated to false: `match access.kind
-                  {
-                      AccessKind::Write =>
-                      check_place_writable(&state, &access.place.to_place_expression()),
-                      AccessKind::Read | AccessKind::Move =>
-                      check_place_initialized(&state, &access.place.to_place_expression()),
-                  }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-                the rule "access_permitted" at (nll.rs) failed because
-                  condition evaluated to false: `match access.kind
-                  {
-                      AccessKind::Write =>
-                      check_place_writable(&state, &access.place.to_place_expression()),
-                      AccessKind::Read | AccessKind::Move =>
-                      check_place_initialized(&state, &access.place.to_place_expression()),
-                  }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-                the rule "access_permitted" at (nll.rs) failed because
-                  condition evaluated to false: `match access.kind
-                  {
-                      AccessKind::Write =>
-                      check_place_writable(&state, &access.place.to_place_expression()),
-                      AccessKind::Read | AccessKind::Move =>
-                      check_place_initialized(&state, &access.place.to_place_expression()),
-                  }`"#]],
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`"#]],
     )
 }
 
@@ -3457,181 +3461,181 @@ fn loop_liveness_can_skip_overwrite_before_read() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`
 
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`"#]],
     );
 }
 
@@ -3699,57 +3703,57 @@ fn loop_liveness_break_to_inner_reaches_reference_read() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`"#]],
     );
 }
 
@@ -3822,31 +3826,31 @@ fn end_of_loop_body_drops_borrowed_local_loop_carried() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`"#]],
     );
 }
 
@@ -3879,32 +3883,36 @@ fn break_drops_borrowed_local() {
                 return *r;
             }
         }
-    }]).borrowck_err(BorrowCheckFailure::All, expect_test::expect![[r#"
-            the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = x : i32
-                &access.place = x : i32
+    }])
+    .borrowck_err(
+        BorrowCheckFailure::All,
+        expect_test::expect![[r#"
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = x : i32
+            & access.place = x : i32
 
-            the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-            the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`
 
-            the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = x : i32
-                &access.place = x : i32
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = x : i32
+            & access.place = x : i32
 
-            the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-            the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`"#]])
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`"#]],
+    )
 }
 
 /// `r` isn't used after the loop, so dropping `x` at the `break` is fine.
@@ -4027,32 +4035,36 @@ fn write_to_borrowed_before_continue() {
                 return *p;
             }
         }
-    }]).borrowck_err(BorrowCheckFailure::All, expect_test::expect![[r#"
-            the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = a : u32
-                &access.place = a : u32
+    }])
+    .borrowck_err(
+        BorrowCheckFailure::All,
+        expect_test::expect![[r#"
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = a : u32
+            & access.place = a : u32
 
-            the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-            the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `a`
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `a`
 
-            the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = a : u32
-                &access.place = a : u32
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = a : u32
+            & access.place = a : u32
 
-            the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-            the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `a`"#]])
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `a`"#]],
+    )
 }
 
 /// `p` is read again on the next iteration, so writing `a` at the end of the body is an error.
@@ -4074,57 +4086,57 @@ fn write_to_borrowed_at_end_of_loop_body() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = a : u32
-            &access.place = a : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = a : u32
+                & access.place = a : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `a`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `a`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = a : u32
-            &access.place = a : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = a : u32
+                & access.place = a : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `a`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `a`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = a : u32
-            &access.place = a : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = a : u32
+                & access.place = a : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `a`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `a`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = a : u32
-            &access.place = a : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = a : u32
+                & access.place = a : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2, ?lt_3}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2, ?lt_3}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `a`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `a`"#]],
     );
 }
 
@@ -4165,29 +4177,29 @@ fn if_false_borrowck() {
         BorrowCheckFailure::Nll,
         expect_test::expect![[r#"
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = *(m : &!lt_1 mut Map) : <&!lt_1 mut Map as Derefable>::Target
-                &access.place = *(m : &!lt_1 mut Map) : <&!lt_1 mut Map as Derefable>::Target
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = *(m : &!lt_1 mut Map) : <&!lt_1 mut Map as Derefable>::Target
+                & access.place = *(m : &!lt_1 mut Map) : <&!lt_1 mut Map as Derefable>::Target
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {!lt_1, ?lt_2, ?lt_3}
-                &lifetime.upcast() = !lt_1
+                & lifetime.upcast() = !lt_1
 
             the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
-              condition evaluated to false: `outlived_by_loan.iter().all(|p| match p
+              condition evaluated to false: `outlived_by_loan.iter().all(| p | match p
               {
-                  Parameter::Ty(_) => false, Parameter::Lt(lt) => match lt.as_ref()
+                  Parameter :: Ty(_) => false, Parameter :: Lt(lt) => match lt.as_ref()
                   {
-                      Lt::Static => false, Lt::Variable(Variable::UniversalVar(_)) => false,
-                      Lt::Variable(Variable::ExistentialVar(_)) => true,
-                      Lt::Variable(Variable::BoundVar(_)) =>
-                      panic!("cannot outlive a bound var"), Lt::Erased => true,
-                  }, Parameter::Const(_) => panic!("cannot outlive a constant"),
+                      Lt :: Static => false, Lt :: Variable(Variable :: UniversalVar(_)) =>
+                      false, Lt :: Variable(Variable :: ExistentialVar(_)) => true, Lt ::
+                      Variable(Variable :: BoundVar(_)) => panic!
+                      ("cannot outlive a bound var"), Lt :: Erased => true,
+                  }, Parameter :: Const(_) => panic! ("cannot outlive a constant"),
               })`
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `m`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `m`
 
             the rule "write-indirect" at (nll.rs) failed because
               condition evaluated to false: `place_accessed.is_prefix_of(place_loaned_ref)`
@@ -4225,19 +4237,23 @@ fn write_to_borrowed_before_zero_iteration_loop() {
                 return *p;
             }
         }
-    }]).borrowck_err(BorrowCheckFailure::All, expect_test::expect![[r#"
-            the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = a : u32
-                &access.place = a : u32
+    }])
+    .borrowck_err(
+        BorrowCheckFailure::All,
+        expect_test::expect![[r#"
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = a : u32
+            & access.place = a : u32
 
-            the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-            the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `a`"#]])
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `a`"#]],
+    )
 }
 
 /// Test call to a generic function using turbofish syntax.
@@ -4409,19 +4425,23 @@ fn call_mut_under_shared_borrow() {
                 return *p;
             }
         }
-    }]).borrowck_err(BorrowCheckFailure::All, expect_test::expect![[r#"
-            the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = v : u32
-                &access.place = v : u32
+    }])
+    .borrowck_err(
+        BorrowCheckFailure::All,
+        expect_test::expect![[r#"
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = v : u32
+            & access.place = v : u32
 
-            the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-            the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v`"#]])
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v`"#]],
+    )
 }
 
 // mutably borrowing two distinct fields of a struct -> assert_ok!
@@ -4458,21 +4478,21 @@ fn struct_conflicting_field_borrows() {
             }
         }
     }]).borrowck_err(BorrowCheckFailure::All, expect_test::expect![[r#"
-                the rule "borrow of disjoint places" at (nll.rs) failed because
-                  condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                    &loan.place = p : Point . x[Point , struct] : u32
-                    &access.place = p : Point . x[Point , struct] : u32
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = p : Point . x[Point , struct] : u32
+            & access.place = p : Point . x[Point , struct] : u32
 
-                the rule "loan_cannot_outlive" at (nll.rs) failed because
-                  condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                    outlived_by_loan = {?lt_1, ?lt_2}
-                    &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1, ?lt_2}
+            & lifetime.upcast() = ?lt_1
 
-                the rule "write-indirect" at (nll.rs) failed because
-                  pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `p`
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `p`
 
-                the rule "write-indirect" at (nll.rs) failed because
-                  pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `p : Point . x[Point , struct]`"#]])
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `p : Point . x[Point , struct]`"#]])
 }
 
 // constructing a struct reading a local variable that is mutably borrowed -> borrow error
@@ -4494,25 +4514,25 @@ fn struct_construction_with_borrowed_local() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = v1 : u32
-            &access.place = v1 : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = v1 : u32
+                & access.place = v1 : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = v1 : u32
-            &access.place = v1 : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = v1 : u32
+                & access.place = v1 : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2}
-            &lifetime.upcast() = ?lt_1"#]],
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2}
+                & lifetime.upcast() = ?lt_1"#]],
     )
 }
 
@@ -4532,18 +4552,18 @@ fn struct_with_mutable_reference_locks_local() {
             }
         }
     }]).borrowck_err(BorrowCheckFailure::All, expect_test::expect![[r#"
-                the rule "borrow of disjoint places" at (nll.rs) failed because
-                  condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                    &loan.place = v1 : u32
-                    &access.place = v1 : u32
+        the rule "borrow of disjoint places" at (nll.rs) failed because
+          condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+            & loan.place = v1 : u32
+            & access.place = v1 : u32
 
-                the rule "loan_cannot_outlive" at (nll.rs) failed because
-                  condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-                    outlived_by_loan = {?lt_1}
-                    &lifetime.upcast() = ?lt_1
+        the rule "loan_cannot_outlive" at (nll.rs) failed because
+          condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+            outlived_by_loan = {?lt_1}
+            & lifetime.upcast() = ?lt_1
 
-                the rule "write-indirect" at (nll.rs) failed because
-                  pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v1`"#]])
+        the rule "write-indirect" at (nll.rs) failed because
+          pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v1`"#]])
 }
 
 // Divergent paths (aka return) should not propagate outlives, liveness
@@ -4592,29 +4612,29 @@ fn outlive_before_return_does_not_affect_merged_paths() {
         BorrowCheckFailure::Nll,
         expect_test::expect![[r#"
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = *(a : &!lt_1 mut u8) : <&!lt_1 mut u8 as Derefable>::Target
-                &access.place = *(a : &!lt_1 mut u8) : <&!lt_1 mut u8 as Derefable>::Target
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = *(a : &!lt_1 mut u8) : <&!lt_1 mut u8 as Derefable>::Target
+                & access.place = *(a : &!lt_1 mut u8) : <&!lt_1 mut u8 as Derefable>::Target
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {!lt_1, ?lt_2, ?lt_3, ?lt_4, ?lt_5}
-                &lifetime.upcast() = !lt_1
+                & lifetime.upcast() = !lt_1
 
             the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
-              condition evaluated to false: `outlived_by_loan.iter().all(|p| match p
+              condition evaluated to false: `outlived_by_loan.iter().all(| p | match p
               {
-                  Parameter::Ty(_) => false, Parameter::Lt(lt) => match lt.as_ref()
+                  Parameter :: Ty(_) => false, Parameter :: Lt(lt) => match lt.as_ref()
                   {
-                      Lt::Static => false, Lt::Variable(Variable::UniversalVar(_)) => false,
-                      Lt::Variable(Variable::ExistentialVar(_)) => true,
-                      Lt::Variable(Variable::BoundVar(_)) =>
-                      panic!("cannot outlive a bound var"), Lt::Erased => true,
-                  }, Parameter::Const(_) => panic!("cannot outlive a constant"),
+                      Lt :: Static => false, Lt :: Variable(Variable :: UniversalVar(_)) =>
+                      false, Lt :: Variable(Variable :: ExistentialVar(_)) => true, Lt ::
+                      Variable(Variable :: BoundVar(_)) => panic!
+                      ("cannot outlive a bound var"), Lt :: Erased => true,
+                  }, Parameter :: Const(_) => panic! ("cannot outlive a constant"),
               })`
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `a`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `a`
 
             the rule "write-indirect" at (nll.rs) failed because
               condition evaluated to false: `place_accessed.is_prefix_of(place_loaned_ref)`
@@ -4689,31 +4709,31 @@ fn loan_cannot_outlive_lifetime_fail() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2, ?lt_3}
-            &lifetime.upcast() = ?lt_3
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2, ?lt_3}
+                & lifetime.upcast() = ?lt_3
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2, ?lt_3}
-            &lifetime.upcast() = ?lt_3
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2, ?lt_3}
+                & lifetime.upcast() = ?lt_3
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`"#]],
     )
 }
 
@@ -4883,18 +4903,18 @@ fn local_shadowing_fn_name_stays_live() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1, ?lt_2}
-            &lifetime.upcast() = ?lt_2
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1, ?lt_2}
+                & lifetime.upcast() = ?lt_2
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`"#]],
     );
 }
 
@@ -5089,17 +5109,17 @@ fn issue_63908_remove_last_node_iterative() {
         .skip_execute()
         .borrowck_err(BorrowCheckFailure::Alpha, expect_test::expect![[r#"
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = *(cursor : &?lt_2 mut List) : <&?lt_2 mut List as Derefable>::Target
-                &access.place = *(cursor : &?lt_2 mut List) : <&?lt_2 mut List as Derefable>::Target
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = *(cursor : &?lt_2 mut List) : <&?lt_2 mut List as Derefable>::Target
+                & access.place = *(cursor : &?lt_2 mut List) : <&?lt_2 mut List as Derefable>::Target
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {?lt_2, ?lt_3}
-                &lifetime.upcast() = ?lt_2
+                & lifetime.upcast() = ?lt_2
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `cursor`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `cursor`
 
             the rule "write-indirect" at (nll.rs) failed because
               condition evaluated to false: `place_accessed.is_prefix_of(place_loaned_ref)`
@@ -5207,17 +5227,17 @@ fn issue_57165_conditional() {
                 state1 = flow_state([scope(none, None, {}, None, [], []), scope(none, None, {}, None, [], []), scope(some(U(4)), None, {}, None, [(b, X), (p, &?lt_1 mut X)], [b : X, p : &?lt_1 mut X]), scope(some(U(4)), Some('l), {}, Some({* p}), [], [])], point_flow_state({pending_outlives(?lt_1, ?lt_3), pending_outlives(?lt_2, ?lt_1), pending_outlives(?lt_3, ?lt_4), pending_outlives(?lt_4, ?lt_1)}, {loan(?lt_2, b : X, mut), loan(?lt_3, *(p : &?lt_1 mut X) : <&?lt_1 mut X as Derefable>::Target, mut)}, {}), {labeled_flow_state('l, point_flow_state({pending_outlives(?lt_1, ?lt_3), pending_outlives(?lt_2, ?lt_1)}, {loan(?lt_2, b : X, mut), loan(?lt_3, *(p : &?lt_1 mut X) : <&?lt_1 mut X as Derefable>::Target, mut)}, {}))}, {}, {pending_outlives(?lt_1, ?lt_3), pending_outlives(?lt_2, ?lt_1), pending_outlives(?lt_3, ?lt_4), pending_outlives(?lt_4, ?lt_1)})
 
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = *(p : &?lt_1 mut X) : <&?lt_1 mut X as Derefable>::Target
-                &access.place = *(p : &?lt_1 mut X) : <&?lt_1 mut X as Derefable>::Target
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = *(p : &?lt_1 mut X) : <&?lt_1 mut X as Derefable>::Target
+                & access.place = *(p : &?lt_1 mut X) : <&?lt_1 mut X as Derefable>::Target
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {?lt_1, ?lt_3, ?lt_4}
-                &lifetime.upcast() = ?lt_1
+                & lifetime.upcast() = ?lt_1
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `p`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `p`
 
             the rule "write-indirect" at (nll.rs) failed because
               condition evaluated to false: `place_accessed.is_prefix_of(place_loaned_ref)`
@@ -5225,17 +5245,17 @@ fn issue_57165_conditional() {
                 place_loaned_ref = p : &?lt_1 mut X
 
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = *(p : &?lt_1 mut X) : <&?lt_1 mut X as Derefable>::Target
-                &access.place = *(p : &?lt_1 mut X) : <&?lt_1 mut X as Derefable>::Target
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = *(p : &?lt_1 mut X) : <&?lt_1 mut X as Derefable>::Target
+                & access.place = *(p : &?lt_1 mut X) : <&?lt_1 mut X as Derefable>::Target
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {?lt_1, ?lt_3, ?lt_4}
-                &lifetime.upcast() = ?lt_1
+                & lifetime.upcast() = ?lt_1
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `p`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `p`
 
             the rule "write-indirect" at (nll.rs) failed because
               condition evaluated to false: `place_accessed.is_prefix_of(place_loaned_ref)`
@@ -5473,32 +5493,32 @@ fn issue_46859_decoder_next() {
                 state1 = flow_state([scope(some(U(1)), None, {}, None, [(d, &!lt_1 mut Decoder)], [d : &!lt_1 mut Decoder]), scope(some(U(1)), None, {}, None, [], []), scope(some(U(3)), None, {}, None, [], []), scope(some(U(3)), Some('l), {}, Some({(* d) . buf_read}), [], [])], point_flow_state({pending_outlives(!lt_1, ?lt_2), pending_outlives(?lt_2, ?lt_3), pending_outlives(?lt_3, !lt_1)}, {loan(?lt_2, *(d : &!lt_1 mut Decoder) : <&!lt_1 mut Decoder as Derefable>::Target . buf_read[Decoder , struct] : u32, mut)}, {}), {}, {}, {pending_outlives(!lt_1, ?lt_2), pending_outlives(?lt_2, ?lt_3), pending_outlives(?lt_3, !lt_1)})
 
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = *(d : &!lt_1 mut Decoder) : <&!lt_1 mut Decoder as Derefable>::Target . buf_read[Decoder , struct] : u32
-                &access.place = *(d : &!lt_1 mut Decoder) : <&!lt_1 mut Decoder as Derefable>::Target . buf_read[Decoder , struct] : u32
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = *(d : &!lt_1 mut Decoder) : <&!lt_1 mut Decoder as Derefable>::Target . buf_read[Decoder , struct] : u32
+                & access.place = *(d : &!lt_1 mut Decoder) : <&!lt_1 mut Decoder as Derefable>::Target . buf_read[Decoder , struct] : u32
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {!lt_1, ?lt_2, ?lt_3}
-                &lifetime.upcast() = !lt_1
+                & lifetime.upcast() = !lt_1
 
             the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
-              condition evaluated to false: `outlived_by_loan.iter().all(|p| match p
+              condition evaluated to false: `outlived_by_loan.iter().all(| p | match p
               {
-                  Parameter::Ty(_) => false, Parameter::Lt(lt) => match lt.as_ref()
+                  Parameter :: Ty(_) => false, Parameter :: Lt(lt) => match lt.as_ref()
                   {
-                      Lt::Static => false, Lt::Variable(Variable::UniversalVar(_)) => false,
-                      Lt::Variable(Variable::ExistentialVar(_)) => true,
-                      Lt::Variable(Variable::BoundVar(_)) =>
-                      panic!("cannot outlive a bound var"), Lt::Erased => true,
-                  }, Parameter::Const(_) => panic!("cannot outlive a constant"),
+                      Lt :: Static => false, Lt :: Variable(Variable :: UniversalVar(_)) =>
+                      false, Lt :: Variable(Variable :: ExistentialVar(_)) => true, Lt ::
+                      Variable(Variable :: BoundVar(_)) => panic!
+                      ("cannot outlive a bound var"), Lt :: Erased => true,
+                  }, Parameter :: Const(_) => panic! ("cannot outlive a constant"),
               })`
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `*(d : &!lt_1 mut Decoder) : <&!lt_1 mut Decoder as Derefable>::Target . buf_read[Decoder , struct]`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `*(d : &!lt_1 mut Decoder) : <&!lt_1 mut Decoder as Derefable>::Target . buf_read[Decoder , struct]`
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `d`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `d`
 
             the rule "write-indirect" at (nll.rs) failed because
               condition evaluated to false: `place_accessed.is_prefix_of(place_loaned_ref)`
@@ -5506,32 +5526,32 @@ fn issue_46859_decoder_next() {
                 place_loaned_ref = d : &!lt_1 mut Decoder
 
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = *(d : &!lt_1 mut Decoder) : <&!lt_1 mut Decoder as Derefable>::Target . buf_read[Decoder , struct] : u32
-                &access.place = *(d : &!lt_1 mut Decoder) : <&!lt_1 mut Decoder as Derefable>::Target . buf_read[Decoder , struct] : u32
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = *(d : &!lt_1 mut Decoder) : <&!lt_1 mut Decoder as Derefable>::Target . buf_read[Decoder , struct] : u32
+                & access.place = *(d : &!lt_1 mut Decoder) : <&!lt_1 mut Decoder as Derefable>::Target . buf_read[Decoder , struct] : u32
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {!lt_1, ?lt_2, ?lt_3}
-                &lifetime.upcast() = !lt_1
+                & lifetime.upcast() = !lt_1
 
             the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
-              condition evaluated to false: `outlived_by_loan.iter().all(|p| match p
+              condition evaluated to false: `outlived_by_loan.iter().all(| p | match p
               {
-                  Parameter::Ty(_) => false, Parameter::Lt(lt) => match lt.as_ref()
+                  Parameter :: Ty(_) => false, Parameter :: Lt(lt) => match lt.as_ref()
                   {
-                      Lt::Static => false, Lt::Variable(Variable::UniversalVar(_)) => false,
-                      Lt::Variable(Variable::ExistentialVar(_)) => true,
-                      Lt::Variable(Variable::BoundVar(_)) =>
-                      panic!("cannot outlive a bound var"), Lt::Erased => true,
-                  }, Parameter::Const(_) => panic!("cannot outlive a constant"),
+                      Lt :: Static => false, Lt :: Variable(Variable :: UniversalVar(_)) =>
+                      false, Lt :: Variable(Variable :: ExistentialVar(_)) => true, Lt ::
+                      Variable(Variable :: BoundVar(_)) => panic!
+                      ("cannot outlive a bound var"), Lt :: Erased => true,
+                  }, Parameter :: Const(_) => panic! ("cannot outlive a constant"),
               })`
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `*(d : &!lt_1 mut Decoder) : <&!lt_1 mut Decoder as Derefable>::Target . buf_read[Decoder , struct]`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `*(d : &!lt_1 mut Decoder) : <&!lt_1 mut Decoder as Derefable>::Target . buf_read[Decoder , struct]`
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `d`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `d`
 
             the rule "write-indirect" at (nll.rs) failed because
               condition evaluated to false: `place_accessed.is_prefix_of(place_loaned_ref)`
@@ -5596,32 +5616,32 @@ fn issue_92985_filtering_lending_iterator() {
                 state1 = flow_state([scope(some(U(1)), None, {}, None, [(f, &!lt_1 mut Filter)], [f : &!lt_1 mut Filter]), scope(some(U(1)), None, {}, None, [], []), scope(some(U(4)), None, {}, None, [], []), scope(some(U(4)), Some('l), {}, Some({(* f) . iter, (* f) . predicate}), [], [])], point_flow_state({pending_outlives(!lt_1, ?lt_2), pending_outlives(!lt_1, ?lt_3), pending_outlives(?lt_2, !lt_1), pending_outlives(?lt_2, ?lt_4)}, {loan(?lt_2, *(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct] : u32, mut), loan(?lt_3, *(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . predicate[Filter , struct] : u32, mut)}, {}), {labeled_flow_state('l, point_flow_state({pending_outlives(!lt_1, ?lt_2), pending_outlives(!lt_1, ?lt_3), pending_outlives(?lt_2, !lt_1), pending_outlives(?lt_2, ?lt_4)}, {loan(?lt_2, *(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct] : u32, mut)}, {}))}, {}, {pending_outlives(!lt_1, ?lt_2), pending_outlives(!lt_1, ?lt_3), pending_outlives(?lt_2, !lt_1), pending_outlives(?lt_2, ?lt_4)})
 
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = *(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct] : u32
-                &access.place = *(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct] : u32
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = *(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct] : u32
+                & access.place = *(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct] : u32
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {!lt_1, ?lt_2, ?lt_3, ?lt_4}
-                &lifetime.upcast() = !lt_1
+                & lifetime.upcast() = !lt_1
 
             the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
-              condition evaluated to false: `outlived_by_loan.iter().all(|p| match p
+              condition evaluated to false: `outlived_by_loan.iter().all(| p | match p
               {
-                  Parameter::Ty(_) => false, Parameter::Lt(lt) => match lt.as_ref()
+                  Parameter :: Ty(_) => false, Parameter :: Lt(lt) => match lt.as_ref()
                   {
-                      Lt::Static => false, Lt::Variable(Variable::UniversalVar(_)) => false,
-                      Lt::Variable(Variable::ExistentialVar(_)) => true,
-                      Lt::Variable(Variable::BoundVar(_)) =>
-                      panic!("cannot outlive a bound var"), Lt::Erased => true,
-                  }, Parameter::Const(_) => panic!("cannot outlive a constant"),
+                      Lt :: Static => false, Lt :: Variable(Variable :: UniversalVar(_)) =>
+                      false, Lt :: Variable(Variable :: ExistentialVar(_)) => true, Lt ::
+                      Variable(Variable :: BoundVar(_)) => panic!
+                      ("cannot outlive a bound var"), Lt :: Erased => true,
+                  }, Parameter :: Const(_) => panic! ("cannot outlive a constant"),
               })`
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `*(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct]`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `*(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct]`
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `f`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `f`
 
             the rule "write-indirect" at (nll.rs) failed because
               condition evaluated to false: `place_accessed.is_prefix_of(place_loaned_ref)`
@@ -5629,32 +5649,32 @@ fn issue_92985_filtering_lending_iterator() {
                 place_loaned_ref = f : &!lt_1 mut Filter
 
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = *(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct] : u32
-                &access.place = *(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct] : u32
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = *(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct] : u32
+                & access.place = *(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct] : u32
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {!lt_1, ?lt_2, ?lt_3, ?lt_4}
-                &lifetime.upcast() = !lt_1
+                & lifetime.upcast() = !lt_1
 
             the rule "loan_not_required_by_universal_regions" at (nll.rs) failed because
-              condition evaluated to false: `outlived_by_loan.iter().all(|p| match p
+              condition evaluated to false: `outlived_by_loan.iter().all(| p | match p
               {
-                  Parameter::Ty(_) => false, Parameter::Lt(lt) => match lt.as_ref()
+                  Parameter :: Ty(_) => false, Parameter :: Lt(lt) => match lt.as_ref()
                   {
-                      Lt::Static => false, Lt::Variable(Variable::UniversalVar(_)) => false,
-                      Lt::Variable(Variable::ExistentialVar(_)) => true,
-                      Lt::Variable(Variable::BoundVar(_)) =>
-                      panic!("cannot outlive a bound var"), Lt::Erased => true,
-                  }, Parameter::Const(_) => panic!("cannot outlive a constant"),
+                      Lt :: Static => false, Lt :: Variable(Variable :: UniversalVar(_)) =>
+                      false, Lt :: Variable(Variable :: ExistentialVar(_)) => true, Lt ::
+                      Variable(Variable :: BoundVar(_)) => panic!
+                      ("cannot outlive a bound var"), Lt :: Erased => true,
+                  }, Parameter :: Const(_) => panic! ("cannot outlive a constant"),
               })`
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `*(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct]`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `*(f : &!lt_1 mut Filter) : <&!lt_1 mut Filter as Derefable>::Target . iter[Filter , struct]`
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `f`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `f`
 
             the rule "write-indirect" at (nll.rs) failed because
               condition evaluated to false: `place_accessed.is_prefix_of(place_loaned_ref)`
@@ -5929,18 +5949,18 @@ fn compound_assignment_while_borrowed() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `x`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `x`"#]],
     );
 }
 
@@ -5973,14 +5993,14 @@ fn compound_assignment_of_uninitialized() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "access_permitted" at (nll.rs) failed because
-          condition evaluated to false: `match access.kind
-          {
-              AccessKind::Write =>
-              check_place_writable(&state, &access.place.to_place_expression()),
-              AccessKind::Read | AccessKind::Move =>
-              check_place_initialized(&state, &access.place.to_place_expression()),
-          }`"#]],
+            the rule "access_permitted" at (nll.rs) failed because
+              condition evaluated to false: `match access.kind
+              {
+                  AccessKind :: Write =>
+                  check_place_writable(& state, & access.place.to_place_expression()),
+                  AccessKind :: Read | AccessKind :: Move =>
+                  check_place_initialized(& state, & access.place.to_place_expression()),
+              }`"#]],
     );
 }
 
@@ -6026,25 +6046,25 @@ fn expanded_compound_assignment_reads_lhs_too_early() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1"#]],
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1"#]],
     );
 }
 
@@ -6078,25 +6098,25 @@ fn compound_assignment_with_future_mutable_use() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1"#]],
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1"#]],
     );
 }
 
@@ -6130,25 +6150,25 @@ fn compound_assignment_keeps_destination_reference_live() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1"#]],
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1"#]],
     );
 }
 
@@ -6186,18 +6206,18 @@ fn later_argument_keeps_shared_borrow_live() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = v : u32
-            &access.place = v : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = v : u32
+                & access.place = v : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v`"#]],
     );
 }
 
@@ -6235,21 +6255,21 @@ fn later_field_keeps_shared_borrow_live() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "struct" at (nll.rs) failed because
-          condition evaluated to false: `field.name == field_exprs[i].name`
+            the rule "struct" at (nll.rs) failed because
+              condition evaluated to false: `field.name == field_exprs [i].name`
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = v : u32
-            &access.place = v : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = v : u32
+                & access.place = v : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v`"#]],
     );
 }
 
@@ -6375,30 +6395,30 @@ fn exists_block_keeps_outlives_through_its_variable() {
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = v0 : u32
-                &access.place = v0 : u32
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = v0 : u32
+                & access.place = v0 : u32
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_2
+                & lifetime.upcast() = ?lt_2
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v0`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v0`
 
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = v0 : u32
-                &access.place = v0 : u32
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = v0 : u32
+                & access.place = v0 : u32
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {?lt_1, ?lt_2}
-                &lifetime.upcast() = ?lt_2
+                & lifetime.upcast() = ?lt_2
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v0`"#]],
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v0`"#]],
     )
 }
 
@@ -6422,18 +6442,18 @@ fn exists_block_keeps_loan_with_its_variable() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = v0 : u32
-            &access.place = v0 : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = v0 : u32
+                & access.place = v0 : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "write-indirect" at (nll.rs) failed because
-          pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v0`"#]],
+            the rule "write-indirect" at (nll.rs) failed because
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v0`"#]],
     )
 }
 
@@ -6463,30 +6483,30 @@ fn exists_block_keeps_loan_with_each_region_its_variable_outlives() {
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = v0 : u32
-                &access.place = v0 : u32
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = v0 : u32
+                & access.place = v0 : u32
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {?lt_2}
-                &lifetime.upcast() = ?lt_2
+                & lifetime.upcast() = ?lt_2
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v0`
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v0`
 
             the rule "borrow of disjoint places" at (nll.rs) failed because
-              condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-                &loan.place = v0 : u32
-                &access.place = v0 : u32
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = v0 : u32
+                & access.place = v0 : u32
 
             the rule "loan_cannot_outlive" at (nll.rs) failed because
-              condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
                 outlived_by_loan = {?lt_2}
-                &lifetime.upcast() = ?lt_2
+                & lifetime.upcast() = ?lt_2
 
             the rule "write-indirect" at (nll.rs) failed because
-              pattern `TypedPlaceExpressionData::Deref(place_loaned_ref)` did not match value `v0`"#]],
+              pattern `TypedPlaceExpressionData :: Deref(place_loaned_ref)` did not match value `v0`"#]],
     )
 }
 
@@ -6558,25 +6578,25 @@ fn bitwise_or_reads_lhs_while_borrowed() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1"#]],
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1"#]],
     );
 }
 
@@ -6610,25 +6630,25 @@ fn bitwise_or_operand_keeps_loan_live() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1"#]],
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1"#]],
     );
 }
 
@@ -6664,25 +6684,25 @@ fn bitwise_and_reads_lhs_while_borrowed() {
     .borrowck_err(
         BorrowCheckFailure::All,
         expect_test::expect![[r#"
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1
 
-        the rule "borrow of disjoint places" at (nll.rs) failed because
-          condition evaluated to false: `place_disjoint_from_place(&loan.place, &access.place)`
-            &loan.place = x : u32
-            &access.place = x : u32
+            the rule "borrow of disjoint places" at (nll.rs) failed because
+              condition evaluated to false: `place_disjoint_from_place(& loan.place, & access.place)`
+                & loan.place = x : u32
+                & access.place = x : u32
 
-        the rule "loan_cannot_outlive" at (nll.rs) failed because
-          condition evaluated to false: `!outlived_by_loan.contains(&lifetime.upcast())`
-            outlived_by_loan = {?lt_1}
-            &lifetime.upcast() = ?lt_1"#]],
+            the rule "loan_cannot_outlive" at (nll.rs) failed because
+              condition evaluated to false: `! outlived_by_loan.contains(& lifetime.upcast())`
+                outlived_by_loan = {?lt_1}
+                & lifetime.upcast() = ?lt_1"#]],
     );
 }
 
