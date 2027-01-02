@@ -177,7 +177,7 @@ pub enum Bar {
             expect_test::expect![[r#"
                 pub trait Baz { }
 
-                pub enum Bar<T00> where T00: Baz {
+                pub enum Bar<T00: ?Sized> where T00: Baz {
                     A { t: T00 },
                     B(T00),
                 }"#]]
