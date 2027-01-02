@@ -32,7 +32,8 @@ pub fn check_workspace(
     let root_toml = create_workspace(crates, root_direcotry)?;
 
     let output = std::process::Command::new("cargo")
-        .env("RUSTFLAGS", "-A warnings")
+        // Fixed width so stderr snapshots do not depend on the local terminal.
+        .env("RUSTFLAGS", "-A warnings --diagnostic-width=140")
         .args([
             "check",
             "--workspace",
