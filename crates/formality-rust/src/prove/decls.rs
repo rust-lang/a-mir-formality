@@ -1,8 +1,8 @@
 use crate::grammar::{
     AdtId, AliasName, AliasTy, AssociatedTyValue, AssociatedTyValueBoundData, AtomicPredicate,
-    Binder, Crate, CrateId, CrateItem, Crates, ImplItem, NegTraitImpl, NegTraitImplBoundData,
-    Parameter, Predicate, Predicates, Trait, TraitBoundData, TraitId, TraitImpl,
-    TraitImplBoundData, TraitRef, Ty,
+    Binder, CoherenceMode, Crate, CrateId, CrateItem, Crates, ImplItem, NegTraitImpl,
+    NegTraitImplBoundData, Parameter, Predicate, Predicates, Trait, TraitBoundData, TraitId,
+    TraitImpl, TraitImplBoundData, TraitRef, Ty,
 };
 use crate::prove::ToPredicates;
 use formality_core::{seq, Downcasted, Set, To, Upcast, Upcasted};
@@ -23,28 +23,39 @@ impl Program {
         &self.crates
     }
 
+    /// Each coherence-local crate and the dependencies it saw when it was checked.
+    /// Only coherence treats other domain members as local. Drop still uses the
+    /// actual defining crate.
+    pub(crate) fn coherence_local_crates(&self) -> impl Iterator<Item = (&Crate, &[Crate])> {
+        let current = self.crates.crates.split_last();
+        std::iter::successors(current, |(krate, dependencies)| {
+            if krate.coherence_mode == CoherenceMode::Crate {
+                return None;
+            }
+            let i = dependencies
+                .iter()
+                .rposition(|other| other.coherence_mode == krate.coherence_mode)?;
+            Some((&dependencies[i], &dependencies[..i]))
+        })
+    }
+
+    fn coherence_local_items(&self) -> impl Iterator<Item = &CrateItem> {
+        self.coherence_local_crates()
+            .flat_map(|(krate, _)| &krate.items)
+    }
+
     pub fn is_local_trait_id(&self, trait_id: &TraitId) -> bool {
-        self.crates
-            .crates
-            .last()
-            .into_iter()
-            .flat_map(|c| c.items.iter())
-            .any(|item| match item {
-                CrateItem::Trait(t) => t.id == *trait_id,
-                _ => false,
-            })
+        self.coherence_local_items().any(|item| match item {
+            CrateItem::Trait(t) => t.id == *trait_id,
+            _ => false,
+        })
     }
 
     pub fn is_local_adt_id(&self, adt_id: &AdtId) -> bool {
-        self.crates
-            .crates
-            .last()
-            .into_iter()
-            .flat_map(|c| c.items.iter())
-            .any(|item| match item {
-                CrateItem::AdtItem(s) => s.name() == adt_id,
-                _ => false,
-            })
+        self.coherence_local_items().any(|item| match item {
+            CrateItem::AdtItem(s) => s.name() == adt_id,
+            _ => false,
+        })
     }
 
     pub fn trait_impls(&self) -> Vec<TraitImpl> {
@@ -236,6 +247,7 @@ impl Program {
         Crates {
             crates: vec![Crate {
                 id: CrateId::new("test"),
+                coherence_mode: Default::default(),
                 items,
             }],
         }

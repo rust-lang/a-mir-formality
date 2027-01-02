@@ -5,6 +5,7 @@ id!(AdtId);
 id!(TraitId);
 id!(AssociatedItemId);
 id!(CrateId);
+id!(DomainId);
 id!(FieldId);
 id!(VariantId);
 
