@@ -67,9 +67,8 @@ fn function_accepts_possibly_unsized_type_argument() {
     .ok();
 }
 
-// FIXME(#557): Storing a reference should not require its referent to be sized.
+// Storing a reference does not require its referent to be sized.
 #[test]
-#[should_panic(expected = "required by an implicit `Sized` bound in `View`")]
 fn enum_accepts_possibly_unsized_referent() {
     FormalityTest::new(crates![crate Foo {
         enum View<'a, T> where T: 'a { Ref { value: &'a T } }
